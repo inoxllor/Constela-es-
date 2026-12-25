@@ -26,12 +26,9 @@ Abra http://localhost:3000. A câmara e o microfone só funcionam em `localhost`
 
 ## Pôr online
 
-[Publicar no Render](https://render.com/deploy?repo=https://github.com/inoxllor/Constela-es-) usa o ficheiro `render.yaml` deste repositório e pede:
+[Publicar no Render](https://render.com/deploy?repo=https://github.com/inoxllor/Constela-es-) usa o ficheiro `render.yaml` deste repositório e pede só o `ACCESS_CODE`: o código que o terapeuta escreve para abrir sessões. Escolha um longo.
 
-| Variável | Para quê |
-| --- | --- |
-| `ACCESS_CODE` | Código que o terapeuta escreve para abrir sessões. Obrigatório. Escolha um longo. |
-| `CLOUDFLARE_TURN_KEY_ID` e `CLOUDFLARE_TURN_API_TOKEN` | Retransmissão de vídeo para redes que bloqueiam a ligação direta, comum em dados móveis. Opcional, mas recomendada antes de sessões reais. |
+Antes de sessões reais, acrescente também a retransmissão de vídeo (TURN), porque algumas redes, sobretudo de dados móveis, bloqueiam a ligação direta. Crie uma chave TURN em Cloudflare Realtime e, no Render, em *Environment*, defina `CLOUDFLARE_TURN_KEY_ID` e `CLOUDFLARE_TURN_API_TOKEN`.
 
 `SESSION_SECRET` é gerado automaticamente. Em vez da Cloudflare pode usar outro servidor TURN com `TURN_URLS`, `TURN_USERNAME` e `TURN_CREDENTIAL`.
 
