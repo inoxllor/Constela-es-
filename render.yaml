@@ -12,3 +12,10 @@ services:
         value: production
       - key: SESSION_SECRET
         generateValue: true
+      # Contas de terapeuta: preencher os três no painel do Render (ver README).
+      - key: DATABASE_URL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false

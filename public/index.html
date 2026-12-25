@@ -19,12 +19,28 @@
       <h1>O mesmo campo, visto pelos dois ao mesmo tempo</h1>
       <p>Sessões de constelação familiar à distância. Terapeuta e cliente veem-se, ouvem-se e movem os mesmos representantes, no telemóvel ou no computador.</p>
       <form id="open">
-        <div id="codeBox" hidden>
+        <h2 id="formTitle" hidden></h2>
+        <p id="formText" class="help" hidden></p>
+        <div id="emailBox" class="field" hidden>
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="username" maxlength="254">
+        </div>
+        <div id="inviteBox" class="field" hidden>
+          <label for="invite">Código de autorização</label>
+          <input id="invite" type="password" autocomplete="off">
+        </div>
+        <div id="codeBox" class="field" hidden>
           <label for="code">Código de terapeuta</label>
           <input id="code" type="password" autocomplete="current-password">
         </div>
-        <button class="primary">Entrar no painel</button>
+        <p id="info" class="sent" role="status" hidden></p>
+        <button id="submit" class="primary">Entrar no painel</button>
         <p id="error" class="note" role="alert"></p>
+        <div id="modes" class="modes" hidden>
+          <button type="button" class="plain" data-mode="entrar">Já tenho código</button>
+          <button type="button" class="plain" data-mode="registar">Criar conta</button>
+          <button type="button" class="plain" data-mode="recuperar">Perdi o código</button>
+        </div>
       </form>
       <p class="help">É cliente? Use a ligação que o seu terapeuta lhe enviou. Não precisa de conta.</p>
     </div>
@@ -44,6 +60,7 @@
   <section class="privacy">
     <h2>O que fica entre os dois</h2>
     <p>A chamada segue cifrada entre os dois aparelhos e nada é gravado. Os nomes e as posições ficam na memória do servidor durante a sessão, e uma cópia fica guardada no aparelho do terapeuta até ser apagada no painel.</p>
+    <p>Da conta de terapeuta guarda-se o email e a impressão do código, que não permite lê-lo.</p>
     <p>A constelação familiar não substitui acompanhamento médico ou psicológico. Numa emergência, ligue 112.</p>
   </section>
 </main>

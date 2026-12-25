@@ -62,6 +62,21 @@ Abra http://localhost:3000. A câmara e o microfone só funcionam em `localhost`
 
 O terapeuta abre sessões com um código. `npm run codigo` gera um novo, mostra-o uma única vez e guarda só a impressão dele em `acesso.json`. Para usar antes um código seu, defina a variável `ACCESS_CODE` no Render.
 
+### Contas de terapeuta
+
+Com uma base de dados e um serviço de email configurados, cada terapeuta passa a ter a sua conta:
+
+- **Criar conta**: escreve o email e o código de autorização (o código geral acima) e recebe por email um código gerado ao acaso, que passa a ser o seu. O código geral deixa de abrir o painel e serve só para autorizar contas novas.
+- **Perdi o código**: recebe um código novo. O anterior e as entradas noutros aparelhos terminam quando o novo é usado.
+
+No Render, em *Environment*, defina:
+
+- `DATABASE_URL`: endereço de uma base Postgres, por exemplo [Neon](https://neon.com). A base gratuita do próprio Render é apagada ao fim de 30 dias.
+- `BREVO_API_KEY`: chave de API da [Brevo](https://www.brevo.com), que envia os emails. O plano gratuito do Render não permite SMTP.
+- `MAIL_FROM`: o remetente que confirmou na Brevo.
+
+Enquanto faltar algum, o site continua a usar só o código geral. A base guarda o email, a impressão do código e a data de criação, e mais nada. As sessões, estudos e frases continuam no navegador, não na conta.
+
 Antes de sessões reais, acrescente também a retransmissão de vídeo (TURN), porque algumas redes, sobretudo de dados móveis, bloqueiam a ligação direta. Crie uma chave TURN em Cloudflare Realtime e, no Render, em *Environment*, defina `CLOUDFLARE_TURN_KEY_ID` e `CLOUDFLARE_TURN_API_TOKEN`.
 
 `SESSION_SECRET` é gerado automaticamente. Em vez da Cloudflare pode usar outro servidor TURN com `TURN_URLS`, `TURN_USERNAME` e `TURN_CREDENTIAL`.

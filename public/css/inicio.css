@@ -6,8 +6,11 @@ main { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
 h1 { font-size: clamp(2.375rem, 5.2vw, 3.875rem); }
 .words > p:not(.help) { font-size: 1.25rem; }
 #open { display: grid; gap: 0.75rem; justify-items: start; max-width: 20rem; }
-#codeBox { width: 100%; display: grid; gap: 0.25rem; }
-#codeBox label { font-weight: 700; }
+.field { width: 100%; display: grid; gap: 0.25rem; }
+.field label { font-weight: 700; }
+#open h2 { font-size: 1.625rem; }
+.sent { background: #e5ebe4; border-radius: 10px; padding: 0.625rem 0.875rem; }
+.modes { display: flex; flex-wrap: wrap; margin-left: -0.875rem; }
 #demo { width: 100%; aspect-ratio: 1.15; display: block; }
 h2 { font-size: 2rem; }
 .how { margin-top: 3rem; }
