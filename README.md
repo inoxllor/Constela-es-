@@ -12,11 +12,18 @@ Em `/painel`, depois de entrar com o código de terapeuta:
 
 O ficheiro leva o nome da sessão, os representantes e a permissão de movimento. Não leva vídeo, som nem convites, e não está cifrado: guarde-o como guarda outros dados de clientes.
 
+## Frases e soluções
+
+O terapeuta recebe sugestões que mudam com as posições no campo e pode consultar a base completa, na sessão ou em `/frases`. Os textos estão em `public/js/base.js`; as regras que reconhecem os padrões estão em `public/js/leitura.js`. O cliente não as vê, e o cálculo é feito só no aparelho do terapeuta.
+
+As frases que o terapeuta acrescenta ficam no navegador dele, com exportação e importação em ficheiro.
+
 ## Numa sessão
 
 - **Colocar**: escolher quem entra, tocar no campo e arrastar para dar a direção.
 - **Mover e rodar**: arrastar a figura; puxar a esfera branca à frente dela para a rodar.
 - **Campo**: cada representante tem um campo próprio, de força ajustável. As linhas de cada um alongam-se para onde ele olha e juntam-se às dos outros quando se aproximam.
+- **Pontos cardeais**: o Norte está marcado a dourado na orla do campo.
 - **Postura**: de pé, a olhar o chão ou deitado.
 - **Ver a partir daqui**: ver o campo pelos olhos de um representante.
 - **O cliente pode mover**: o terapeuta liga e desliga no menu *Mais*.

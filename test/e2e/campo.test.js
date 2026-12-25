@@ -52,6 +52,14 @@ test('os dois colocam, movem, rodam e mudam os representantes', { timeout: 12000
   await shot(host, 'campo-computador');
   await guest.click('[data-pose=pe]');
 
+  // Só o terapeuta recebe sugestões, que acompanham o campo
+  await host.click('#hintsOpen');
+  await host.waitForSelector('#hintList article');
+  assert.match(await host.innerText('#hintList'), /Mãe/);
+  assert.equal(await guest.isVisible('#hintsOpen'), false);
+  assert.equal((await guest.textContent('#hintList')).trim(), '');
+  assert.match(await guest.textContent('#heading'), /^(N|S|E|O|NE|NO|SE|SO)$/);
+
   // Vista de cima, a partir do representante e conversa
   await guest.click('#lookFrom');
   await shot(guest, 'olhar-telemovel');

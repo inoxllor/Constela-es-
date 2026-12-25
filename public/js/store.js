@@ -1,5 +1,6 @@
 // O que fica guardado no aparelho do terapeuta: as sessões e a entrada no painel.
 import { cleanList } from './objects.js';
+import { cleanPhrase } from './base.js';
 
 const PREFIX = 'constelacao:';
 const TOKEN = 'terapeuta';
@@ -31,6 +32,43 @@ export const allSessions = () =>
 export const hostPath = (s) => `/sessao#${s.id}.t.${s.hostKey}`;
 export const guestLink = (s) => `${location.origin}/sessao#${s.id}.c.${s.guestKey}`;
 export const isExpired = (s) => parseInt(s.id.split('-')[1], 36) * 1000 < Date.now();
+
+const PHRASES = 'frases';
+const PHRASES_FORMAT = 'constelacoes-frases';
+
+/** Frases escritas pelo terapeuta. */
+export const phrases = {
+  all() {
+    try { return (JSON.parse(localStorage.getItem(PHRASES)) ?? []).map(cleanPhrase).filter(Boolean); } catch { return []; }
+  },
+  write(list) { localStorage.setItem(PHRASES, JSON.stringify(list.slice(0, 2000))); },
+  save(raw) {
+    const p = cleanPhrase(raw);
+    if (!p) return null;
+    const list = this.all();
+    const i = list.findIndex((x) => x.id === p.id);
+    if (i < 0) list.push(p);
+    else list[i] = p;
+    this.write(list);
+    return p;
+  },
+  remove(id) { this.write(this.all().filter((p) => p.id !== id)); },
+  export() {
+    const data = { formato: PHRASES_FORMAT, versao: 1, frases: this.all() };
+    download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `frases-${new Date().toISOString().slice(0, 10)}.json`);
+  },
+  /** Junta as frases do ficheiro às que já existem. */
+  async import(file) {
+    let data;
+    try { data = file.size < 2e6 ? JSON.parse(await file.text()) : null; } catch { /* tratado a seguir */ }
+    if (data?.formato !== PHRASES_FORMAT || !Array.isArray(data.frases)) throw new Error('Este ficheiro não tem frases guardadas aqui. Escolha o ficheiro que exportou nesta página.');
+    const merged = new Map(this.all().map((p) => [p.id, p]));
+    const incoming = data.frases.map(cleanPhrase).filter(Boolean);
+    for (const p of incoming) merged.set(p.id, p);
+    this.write([...merged.values()]);
+    return incoming.length;
+  },
+};
 
 /** Pedido ao servidor em nome do terapeuta. */
 export async function ask(path, body = {}) {

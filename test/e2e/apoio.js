@@ -9,7 +9,7 @@ const SHOTS = process.env.SHOTS;
 
 const ENV = { ACCESS_CODE: 'raizes', SESSION_SECRET: 'teste' };
 
-export async function startSession(t) {
+export async function startSession(t, { alone = false } = {}) {
   let app = createApp(ENV);
   const port = await app.listen(0);
   const base = `http://localhost:${port}`;
@@ -65,6 +65,8 @@ export async function startSession(t) {
   await host.waitForSelector('#inviteDialog[open]');
   await shot(host, 'convite');
   const link = await host.inputValue('#link');
+
+  if (alone) return { host, base, errors, shot, objects, until, put };
 
   // Cliente no telemóvel
   const guest = await open({ ...devices['Pixel 7'], deviceScaleFactor: SHOTS ? 2 : 1 });

@@ -2,7 +2,10 @@ import { createField } from './field.js';
 import { connect } from './net.js';
 import { createCall } from './call.js';
 import { createMedia } from './media.js';
-import { download, exportSession, importSession, readSession, saveSession } from './store.js';
+import { download, exportSession, importSession, phrases, readSession, saveSession } from './store.js';
+import { fill } from './base.js';
+import { mountBase, situationBody } from './base-ui.js';
+import { compass, readField } from './leitura.js';
 import { COLORS, COLOR_NAMES, KINDS, PRESETS } from './shared.js';
 
 const $ = (id) => document.getElementById(id);
@@ -114,10 +117,6 @@ async function enter() {
       onPlace: place,
       onLookEnd: renderView,
     });
-    const measure = () => {
-      const wide = innerWidth >= 800;
-      field.setInsets({ top: wide ? 40 : $('videos').offsetHeight + 24, bottom: document.querySelector('.dock').offsetHeight + 24 });
-    };
     measure();
     addEventListener('resize', measure);
   } catch (err) {
@@ -326,6 +325,8 @@ function renderPeople({ waiting, guest, expelled }) {
 function changed() {
   renderControls();
   if (!isHost) return;
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(renderHints, 500);
   clearTimeout(saveTimer);
   saveTimer = setTimeout(save, 400);
 }
@@ -447,7 +448,10 @@ for (const b of $('poses').children) b.addEventListener('click', () => { edit({ 
 $('label').addEventListener('input', (e) => edit({ label: e.target.value }, false));
 $('label').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 $('fieldSize').addEventListener('input', (e) => edit({ field: Number(e.target.value) / 100 }, false));
-const turn = (deg) => edit({ a: field.get(field.selected()).a + (deg * Math.PI) / 180 });
+const turn = (deg) => {
+  edit({ a: field.get(field.selected()).a + (deg * Math.PI) / 180 });
+  renderPanel();
+};
 $('turnLeft').addEventListener('click', () => turn(-15));
 $('turnRight').addEventListener('click', () => turn(15));
 $('deselect').addEventListener('click', () => field.select(null));
@@ -462,16 +466,33 @@ function removeSelected() {
   field.remove(id);
 }
 
+/** O campo ajusta-se ao espaço entre os vídeos e a barra, ou as sugestões no telemóvel. */
+function measure() {
+  const wide = innerWidth >= 800;
+  field?.setInsets({
+    top: wide ? 40 : $('videos').offsetHeight + 24,
+    bottom: document.querySelector('.dock').offsetHeight + 24 + (wide || $('hints').hidden ? 0 : $('hints').offsetHeight + 8),
+  });
+}
+
+/** No telemóvel, sobe o campo para o painel aberto não o tapar. */
+function updateLift() {
+  field.setLift(!$('panel').hidden && innerWidth < 800 ? ($('panel').offsetHeight + 8) / 2 : 0);
+}
+
 function renderPanel() {
   if (!field) return;
   const obj = field.get(field.selected());
   // Durante um arrasto o painel fica escondido, para o campo estar à vista.
   $('panel').hidden = !obj || !!field.looking() || !!field.dragging();
-  field.setLift($('panel').hidden || innerWidth >= 800 ? 0 : ($('panel').offsetHeight + 8) / 2);
+  updateLift();
   if (!obj) return;
   closeSheets();
   if (document.activeElement !== $('label')) $('label').value = obj.label;
   $('label').placeholder = KINDS[obj.kind].name;
+  const point = compass(obj.a);
+  $('heading').textContent = point.short;
+  $('heading').setAttribute('aria-label', `Virado para ${point.name}`);
   $('fieldSize').value = Math.round(obj.field * 100);
   $('poses').hidden = !KINDS[obj.kind].person;
   for (const b of $('poses').children) b.setAttribute('aria-pressed', String(b.dataset.pose === obj.pose));
@@ -483,6 +504,7 @@ function renderPanel() {
 function renderView() {
   const id = field.looking();
   $('lookBar').hidden = !id;
+  if (isHost) renderHints();
   if (id) {
     const o = field.get(id);
     $('lookText').textContent = `Está a ver a partir de ${o.label || KINDS[o.kind].name}. Arraste para olhar à volta.`;
@@ -490,9 +512,65 @@ function renderView() {
   renderPanel();
 }
 
+// ---------- Sugestões (só para o terapeuta) ----------
+
+let hintTimer;
+let hintsShown = '';
+
+function showHints(open) {
+  const was = !$('hints').hidden;
+  $('hints').hidden = !open;
+  $('hintsOpen').hidden = !isHost || open;
+  $('hintsOpen').setAttribute('aria-expanded', String(open));
+  if (was !== open) measure();
+}
+$('hintsOpen').addEventListener('click', () => {
+  field.select(null);
+  closeSheets();
+  renderHints();
+  if (!readField(field.list()).length) showBase(true);
+  showHints(true);
+});
+$('hintsClose').addEventListener('click', () => showHints(false));
+
+let base = null;
+function showBase(on) {
+  if (on) {
+    if (base) base.render();
+    else base = mountBase($('baseBox'), { onChange: renderHints });
+  }
+  $('now').hidden = on;
+  $('baseBox').hidden = !on;
+  $('tabNow').setAttribute('aria-pressed', String(!on));
+  $('tabBase').setAttribute('aria-pressed', String(on));
+  $('hints').scrollTop = 0;
+}
+$('tabNow').addEventListener('click', () => { showBase(false); renderHints(); });
+$('tabBase').addEventListener('click', () => showBase(true));
+
+function renderHints() {
+  if (!isHost || !field) return;
+  const hints = readField(field.list());
+  $('hintsOpen').hidden = !$('hints').hidden || !!field.looking();
+  $('hintsOpen').textContent = hints.length ? `Sugestões (${hints.length})` : 'Frases e soluções';
+  const own = phrases.all();
+  const now = JSON.stringify([hints, own]);
+  if (now === hintsShown) return;
+  hintsShown = now;
+  $('hintList').replaceChildren(...[...hints, fill('afirmacoes')].map((s) => {
+    const card = document.createElement('article');
+    const title = document.createElement('h3');
+    title.textContent = s.title;
+    card.className = s.law === 'Recurso' ? 'resource' : '';
+    card.append(title, ...situationBody(s, own.filter((p) => p.situation === s.id)));
+    return card;
+  }));
+}
+
 // ---------- Barra e menu ----------
 
-function closeSheets() {
+function closeSheets({ keepHints = innerWidth >= 800 } = {}) {
+  if (!keepHints) showHints(false);
   $('addSheet').hidden = true;
   $('menu').hidden = true;
   $('add').setAttribute('aria-expanded', 'false');
@@ -502,6 +580,7 @@ function toggleSheet(sheet, opener) {
   const open = sheet.hidden;
   closeSheets();
   if (!open) return;
+  if (innerWidth < 800) showHints(false);
   field.select(null);
   stopPlacing();
   sheet.hidden = false;
@@ -611,7 +690,7 @@ function toast(text) {
 
 document.addEventListener('keydown', (e) => {
   if (!field || $('session').hidden || document.querySelector('dialog[open]')) return;
-  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   if (e.key === 'Escape') {
     if (field.looking()) field.lookFrom(null);
     else if (placing) stopPlacing();

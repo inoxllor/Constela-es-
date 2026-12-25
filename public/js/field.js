@@ -1,5 +1,6 @@
 import * as THREE from '/vendor/three/three.module.js';
 import { FIELD_RADIUS, KINDS, MAX_OBJECTS } from './shared.js';
+import { CARDINALS } from './leitura.js';
 import { applyPose, buildFigure, disposeTree } from './figures.js';
 
 const GROUND = '#d5ded6';
@@ -152,6 +153,26 @@ export function createField(canvas, {
   shadows.position.y = 0.004;
   shadows.receiveShadow = true;
   scene.add(rug, felt, shadows);
+
+  // Pontos cardeais na orla do campo, sempre direitos para quem olha.
+  const cardinals = CARDINALS.map(({ text, x, z }) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 96;
+    const ctx = c.getContext('2d');
+    ctx.font = `${text === 'N' ? 700 : 500} 72px "Alegreya Sans", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = text === 'N' ? '#f3b53f' : '#e6eee7';
+    ctx.fillText(text, 48, 52);
+    const map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false }));
+    const k = (FIELD_RADIUS + 0.22) / FIELD_RADIUS;
+    s.position.set(x * k, 0.12, z * k);
+    s.visible = interactive;
+    scene.add(s);
+    return s;
+  });
 
   const ring = (color, inner, outer) => {
     const m = new THREE.Mesh(
@@ -565,6 +586,10 @@ export function createField(canvas, {
     placeCamera();
     camera.updateMatrixWorld();
     const perPx = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / (canvas.clientHeight || 1);
+    for (const s of cardinals) {
+      const depth = -v.copy(s.position).applyMatrix4(camera.matrixWorldInverse).z;
+      s.scale.setScalar(Math.max(0.3, Math.min(0.75, depth * perPx * 26)));
+    }
     for (const [id, it] of items) {
       if (!it.label) continue;
       it.label.visible = id !== looking;

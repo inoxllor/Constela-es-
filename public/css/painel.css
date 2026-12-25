@@ -28,3 +28,6 @@ dialog h2 { font-size: 1.625rem; }
   .new { grid-template-columns: minmax(0, 24rem) auto auto; justify-content: start; }
   .new label { grid-column: 1 / -1; }
 }
+.top nav { display: flex; }
+.reading { max-width: 44rem; }
+@media (min-width: 800px) { .reading .base-tools { grid-template-columns: 1fr 15rem auto; } }

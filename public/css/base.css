@@ -45,7 +45,7 @@ input:not([type]), input[type='password'] {
 .primary:hover:not(:disabled) { background: var(--felt-deep); }
 .primary.danger { background: var(--brick); }
 .plain {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; text-decoration: none;
   min-height: 44px; padding: 0.375rem 0.875rem; border-radius: 10px; font-weight: 500; color: var(--felt-deep);
 }
 .plain:hover:not(:disabled) { background: #e5ebe4; }

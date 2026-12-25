@@ -8,6 +8,7 @@
 <title>Sessão · Constelações</title>
 <link rel="icon" href="/img/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/frases.css">
 <link rel="stylesheet" href="/css/sessao.css">
 <script type="module" src="/js/sessao.js"></script>
 </head>
@@ -90,6 +91,21 @@
       <p id="lookText"></p><button type="button" id="lookBack" class="plain">Voltar ao campo</button>
     </div>
 
+    <button type="button" id="hintsOpen" class="hints-open host-only" aria-expanded="false" hidden>Sugestões</button>
+    <section id="hints" class="sheet hints" aria-label="Sugestões para o terapeuta" hidden>
+      <div class="row">
+        <div class="segments" role="group" aria-label="O que mostrar">
+          <button type="button" id="tabNow" aria-pressed="true">Sugestões</button><button type="button" id="tabBase" aria-pressed="false">Consultar base</button>
+        </div>
+        <button type="button" id="hintsClose" class="icon" aria-label="Fechar"><svg><use href="#i-close"/></svg></button></div>
+      <div id="now">
+      <p class="help">Só o terapeuta as vê. São hipóteses a partir das posições: o que o cliente sente vem primeiro.</p>
+      <div id="hintList"></div>
+      <p class="help">Para leituras mais certas, ponha o papel no nome: “Mãe”, “Avô”, “Ana (filha)”.</p>
+      </div>
+      <div id="baseBox" hidden></div>
+    </section>
+
     <section id="panel" class="sheet panel" aria-label="Representante" hidden>
       <div class="row">
         <input id="label" data-edit maxlength="32" aria-label="Nome do representante" autocomplete="off" enterkeyhint="done">
@@ -98,6 +114,7 @@
       <div class="row">
         <div class="group" data-edit>
           <button type="button" id="turnLeft" class="icon" aria-label="Rodar 15 graus para um lado"><svg><use href="#i-left"/></svg></button>
+          <output id="heading" class="heading"></output>
           <button type="button" id="turnRight" class="icon" aria-label="Rodar 15 graus para o outro lado"><svg><use href="#i-right"/></svg></button>
         </div>
         <div id="poses" class="segments" role="group" aria-label="Postura" data-edit>
