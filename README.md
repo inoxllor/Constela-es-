@@ -2,6 +2,16 @@
 
 Sessões de constelação familiar à distância. Terapeuta e cliente entram na mesma sessão, veem-se, ouvem-se e movem os mesmos representantes num campo 3D partilhado em tempo real.
 
+## Painel do terapeuta
+
+Em `/painel`, depois de entrar com o código de terapeuta:
+
+- criar sessões, copiar convites e ver quem está em cada uma;
+- autorizar, recusar ou expulsar o cliente, também a partir da própria sessão (um cliente de cada vez);
+- pausar e continuar noutro dia, exportar uma sessão para um ficheiro `.json` e importá-la noutro aparelho.
+
+O ficheiro leva o nome da sessão, os representantes e a permissão de movimento. Não leva vídeo, som nem convites, e não está cifrado: guarde-o como guarda outros dados de clientes.
+
 ## Numa sessão
 
 - **Colocar**: escolher quem entra, tocar no campo e arrastar para dar a direção.
@@ -42,8 +52,8 @@ O servidor guarda as sessões em memória, por isso deve correr numa única inst
 
 - O áudio e o vídeo vão cifrados entre os dois aparelhos (WebRTC). Quando passam por um servidor TURN, este só vê dados cifrados. Nada é gravado.
 - Nomes e posições ficam na memória do servidor até a sessão terminar, ou 24 horas depois de ambos saírem.
-- O aparelho do terapeuta guarda uma cópia do campo para o repor se o servidor reiniciar. É apagada ao terminar a sessão.
-- Quem tiver a ligação do convite pode entrar. Expira ao fim de 30 dias.
+- O navegador do terapeuta guarda as sessões até serem apagadas no painel. Quem usar esse navegador consegue vê-las.
+- O cliente só vê o campo depois de autorizado. O convite expira ao fim de 30 dias.
 
 ## Testes
 
@@ -54,7 +64,8 @@ npm run test:e2e   # dois navegadores reais; requer o Playwright instalado
 
 ## Estrutura
 
-- `lib/`: servidor (sessões, chaves dos convites, validação, TURN)
+- `lib/`: servidor (sessões, entrada do terapeuta, chaves dos convites, TURN)
 - `public/js/field.js` e `figures.js`: o campo 3D
 - `public/js/call.js`: a chamada de áudio e vídeo
 - `public/js/sessao.js`: o ecrã da sessão
+- `public/js/painel.js` e `store.js`: o painel e o que fica guardado no aparelho do terapeuta

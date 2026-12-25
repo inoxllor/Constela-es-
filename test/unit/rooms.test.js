@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanObject } from '../../lib/objects.js';
+import { cleanObject } from '../../public/js/objects.js';
 import { createRooms } from '../../lib/rooms.js';
 
 function setup() {
@@ -10,9 +10,11 @@ function setup() {
     const m = { sid, info: { name: sid }, got: [], closed: null, send: (x) => m.got.push(structuredClone(x)), close: (c, r) => { m.closed = r; } };
     return m;
   };
-  const join = (role, sid) => {
-    const m = person(sid);
+  /** O cliente entra já autorizado, exceto com { wait: true }. */
+  const join = (role, sid, { wait = false, ...more } = {}) => {
+    const m = Object.assign(person(sid), role === 'guest' ? { pid: `p-${sid}` } : {}, more);
     const room = rooms.join('s', role, m);
+    if (role === 'guest' && !wait) rooms.act('s', 'admit', m.pid);
     return { ...m, m, room, do: (msg) => rooms.handle(room, role, m, msg), leave: () => rooms.leave(room, role, m), last: (k) => m.got.filter((x) => x.t === k).at(-1) };
   };
   return { rooms, join, wait: (ms) => { t += ms; } };
@@ -101,6 +103,71 @@ test('um segundo separador substitui o primeiro sem o cliente ver uma saída', (
   assert.equal(g.last('peer').peer.sid, 'h2');
   h1.do({ t: 'add', obj: mae });
   assert.equal(h2.room.list().length, 0);
+});
+
+test('o cliente só entra depois de autorizado', () => {
+  const { join } = setup();
+  const h = join('host', 'h');
+  h.do({ t: 'add', obj: mae });
+  const g = join('guest', 'Ana', { wait: true });
+  assert.deepEqual(g.m.got.map((x) => x.t), ['waiting'], 'não recebe nada do campo');
+  assert.deepEqual(h.last('people').waiting, [{ pid: 'p-Ana', name: 'Ana' }]);
+  for (const m of [{ t: 'admit', pid: 'p-Ana' }, { t: 'del', id: mae.id }, { t: 'sig', d: 1 }]) g.do(m);
+  assert.equal(g.last('welcome'), undefined);
+  assert.equal(h.last('sig'), undefined);
+  h.do({ t: 'admit', pid: 'p-Ana' });
+  assert.equal(g.last('welcome').objects.length, 1);
+  assert.equal(h.last('people').guest.name, 'Ana');
+
+  const second = join('guest', 'Rui', { wait: true });
+  h.do({ t: 'admit', pid: 'p-Rui' });
+  assert.equal(second.last('welcome'), undefined, 'um cliente de cada vez');
+  h.do({ t: 'refuse', pid: 'p-Rui' });
+  assert.equal(second.m.closed, 'refused');
+});
+
+test('quem é expulso só volta com nova autorização', () => {
+  const { join } = setup();
+  const h = join('host', 'h');
+  h.do({ t: 'restore', objects: [] });
+  const g = join('guest', 'Ana', { hasTicket: true });
+  g.do({ t: 'expel', pid: 'p-Ana' });
+  assert.equal(g.m.closed, null, 'o cliente não expulsa ninguém');
+  h.do({ t: 'expel', pid: 'p-Ana' });
+  assert.equal(g.m.closed, 'expelled');
+  assert.equal(h.last('peer').peer, null);
+  g.do({ t: 'add', obj: mae });
+  assert.equal(h.room.list().length, 0);
+  const again = join('guest', 'Ana', { wait: true, hasTicket: true });
+  assert.equal(again.last('welcome'), undefined);
+  h.do({ t: 'admit', pid: 'p-Ana' });
+  assert.equal(again.last('welcome').t, 'welcome');
+});
+
+test('depois de um reinício volta quem estava autorizado, mas não quem foi expulso', () => {
+  const { join } = setup();
+  const bad = join('guest', 'Rui', { wait: true, hasTicket: true });
+  const good = join('guest', 'Ana', { wait: true, hasTicket: true });
+  const h = join('host', 'h');
+  assert.equal(good.last('welcome'), undefined, 'espera pela lista do terapeuta');
+  h.do({ t: 'restore', objects: [mae], expelled: ['p-Rui'] });
+  assert.equal(good.last('welcome').objects.length, 1);
+  assert.equal(bad.last('welcome'), undefined);
+  good.leave();
+  assert.equal(join('guest', 'Ana', { wait: true, hasTicket: true }).last('welcome').t, 'welcome', 'recarregar não pede outra vez');
+});
+
+test('carregar um ficheiro substitui o campo e pode ser anulado', () => {
+  const { join } = setup();
+  const h = join('host', 'h');
+  const g = join('guest', 'g');
+  h.do({ t: 'add', obj: mae });
+  g.do({ t: 'load', objects: [] });
+  assert.equal(h.room.list().length, 1);
+  h.do({ t: 'load', objects: [{ ...mae, id: 'cccccc', label: 'Avó' }, { lixo: true }] });
+  assert.deepEqual(g.last('state').objects.map((o) => o.label), ['Avó']);
+  h.do({ t: 'undo' });
+  assert.deepEqual(g.last('state').objects.map((o) => o.label), ['Mãe']);
 });
 
 test('terminar fecha os dois e impede nova entrada', () => {

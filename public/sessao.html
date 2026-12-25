@@ -51,6 +51,14 @@
   </form>
 </main>
 
+<main id="waitRoom" class="lobby" hidden>
+  <div>
+    <h1>À espera de autorização</h1>
+    <p>O terapeuta já foi avisado e vai deixar entrar assim que puder. Mantenha esta página aberta.</p>
+    <button type="button" id="waitLeave" class="plain">Desistir e sair</button>
+  </div>
+</main>
+
 <main id="session" class="session" hidden>
   <canvas id="field" aria-label="Campo da constelação" tabindex="0"></canvas>
 
@@ -69,6 +77,7 @@
   </section>
 
   <p id="offline" class="banner" role="status" hidden>A restabelecer a ligação…</p>
+  <section id="knock" class="knock" aria-label="Pedidos de entrada" aria-live="polite" hidden></section>
   <p id="toast" class="toast" role="status" hidden></p>
 
   <div class="lower">
@@ -117,8 +126,13 @@
     <section id="menu" class="sheet menu" aria-label="Mais opções" hidden>
       <button type="button" id="invite" class="host-only">Convidar o cliente</button>
       <label class="host-only check"><span>O cliente pode mover</span><input type="checkbox" id="guestMoves" role="switch"></label>
+      <button type="button" id="expel" class="host-only danger">Expulsar o cliente</button>
+      <button type="button" id="exportFile" class="host-only">Exportar a sessão</button>
+      <button type="button" id="importFile" class="host-only">Importar para este campo</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
       <button type="button" id="saveImage">Guardar imagem do campo</button>
       <button type="button" id="clear" class="host-only">Limpar o campo</button>
+      <button type="button" id="toPanel" class="host-only">Pausar e voltar ao painel</button>
       <button type="button" id="leave" class="danger"><span class="host-only">Terminar a sessão</span><span class="guest-only">Sair da sessão</span></button>
     </section>
 
@@ -145,10 +159,18 @@
   </dialog>
   <dialog id="endDialog">
     <h2>Terminar a sessão?</h2>
-    <p>A chamada acaba para os dois e o campo é apagado. Se quiser ficar com ele, guarde primeiro a imagem.</p>
+    <p>A chamada acaba para os dois e o convite deixa de funcionar. O campo fica guardado no seu painel, para continuar noutro dia.</p>
     <form method="dialog" class="actions">
       <button id="endYes" class="primary danger">Terminar a sessão</button>
       <button class="plain">Continuar</button>
+    </form>
+  </dialog>
+  <dialog id="expelDialog">
+    <h2>Expulsar o cliente?</h2>
+    <p>A chamada termina já para essa pessoa. Se voltar a abrir o convite, tem de pedir autorização outra vez.</p>
+    <form method="dialog" class="actions">
+      <button id="expelYes" class="primary danger">Expulsar</button>
+      <button class="plain">Cancelar</button>
     </form>
   </dialog>
   <dialog id="leaveDialog">
@@ -165,7 +187,7 @@
   <div>
     <h1 id="noticeTitle"></h1>
     <p id="noticeText"></p>
-    <a class="primary" href="/">Ir para o início</a>
+    <a id="noticeLink" class="primary" href="/">Ir para o início</a>
   </div>
 </main>
 </body>

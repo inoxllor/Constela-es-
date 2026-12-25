@@ -2,6 +2,7 @@ import { createField } from './field.js';
 import { connect } from './net.js';
 import { createCall } from './call.js';
 import { createMedia } from './media.js';
+import { download, exportSession, importSession, readSession, saveSession } from './store.js';
 import { COLORS, COLOR_NAMES, KINDS, PRESETS } from './shared.js';
 
 const $ = (id) => document.getElementById(id);
@@ -9,9 +10,19 @@ const [sessionId, roleCode, key] = location.hash.slice(1).split('.');
 const role = { t: 'host', c: 'guest' }[roleCode];
 const isHost = role === 'host';
 const peerWord = isHost ? 'cliente' : 'terapeuta';
-const storageKey = `constelacao:${sessionId}`;
 const sid = Math.random().toString(36).slice(2, 12);
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
+
+// Permite ao cliente recarregar a página sem voltar a pedir autorização.
+const passKey = `entrada:${sessionId}`;
+function readPass() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(passKey));
+    if (saved?.pass) return saved;
+  } catch { /* começa de novo */ }
+  return { pass: newId() + newId(), ticket: '' };
+}
+const entry = isHost ? {} : readPass();
 
 let net = null;
 let field = null;
@@ -20,6 +31,8 @@ let guestCanMove = true;
 let canUndo = false;
 let peer = null;
 let guestLink = '';
+let guestPid = null;
+let invited = false;
 let myName = '';
 let wakeLock = null;
 
@@ -59,7 +72,9 @@ for (const b of document.querySelectorAll('[data-media]')) b.addEventListener('c
 function showNotice(title, text) {
   $('lobby').hidden = true;
   $('session').hidden = true;
+  $('waitRoom').hidden = true;
   $('notice').hidden = false;
+  if (isHost) Object.assign($('noticeLink'), { href: '/painel', textContent: 'Ir para o painel' });
   $('noticeTitle').textContent = title;
   $('noticeText').textContent = text;
 }
@@ -69,7 +84,7 @@ if (!sessionId || !role || !key) {
 } else {
   $('lobbyTitle').textContent = isHost ? 'A sua sessão está pronta' : 'A sua sessão vai começar';
   $('lobbyText').textContent = isHost
-    ? 'Confirme a câmara e o microfone. O convite para o cliente aparece logo que entrar.'
+    ? 'Confirme a câmara e o microfone. Quando o cliente abrir o convite, é avisado e decide se o deixa entrar.'
     : 'Confirme a câmara e o microfone antes de entrar. Procure um lugar sossegado, sem interrupções.';
   $('nameHelp').textContent = `É o nome que o ${peerWord} vai ver.`;
   document.body.dataset.role = role;
@@ -110,7 +125,7 @@ async function enter() {
     return showNotice('Este navegador não consegue mostrar o campo', 'Experimente com o Chrome, o Safari ou o Firefox atualizados.');
   }
   net = connect({
-    hello: () => ({ id: sessionId, role, key, sid, name: myName, mic: media.has('audio'), cam: media.has('video') }),
+    hello: () => ({ id: sessionId, role, key, sid, name: myName, ...entry, mic: media.has('audio'), cam: media.has('video') }),
     onMessage,
     onStatus(ok) {
       online = ok;
@@ -120,11 +135,17 @@ async function enter() {
     onClosed(reason) {
       leave();
       const texts = {
-        ended: ['A sessão terminou', 'O campo foi apagado do servidor. Reserve um momento para si antes de voltar ao dia.'],
+        ended: ['A sessão terminou', isHost
+          ? 'O campo ficou guardado no seu painel. Pode exportá-lo ou continuar noutro dia.'
+          : 'Reserve um momento para si antes de voltar ao dia.'],
+        refused: ['O terapeuta não autorizou a entrada', 'Se achar que foi engano, fale com o seu terapeuta e abra o convite outra vez.'],
+        expelled: ['Já não está nesta sessão', 'O terapeuta terminou a sua participação. Se precisar de voltar, fale primeiro com ele.'],
+        full: ['Há demasiados pedidos de entrada', 'Espere um pouco e abra o convite outra vez.'],
         replaced: ['A sessão continua noutro separador', 'Esta ligação foi aberta noutro separador ou aparelho. Pode fechar esta página.'],
         expired: ['Este convite já expirou', 'Os convites duram 30 dias. É preciso abrir uma sessão nova.'],
         invalid: ['Este convite não é válido', 'Confirme se copiou a ligação completa ou peça outra ao seu terapeuta.'],
       };
+      if (reason === 'expelled' || reason === 'refused') sessionStorage.removeItem(passKey);
       showNotice(...(texts[reason] ?? texts.invalid));
     },
   });
@@ -190,15 +211,29 @@ const lastSent = new Map();
 
 function onMessage(m) {
   switch (m.t) {
+    case 'waiting':
+      $('waitRoom').hidden = false;
+      $('session').hidden = true;
+      $('offline').hidden = true;
+      break;
     case 'welcome': {
+      $('waitRoom').hidden = true;
+      $('session').hidden = false;
       call.setIce(m.ice);
-      if (m.guestPath) guestLink = location.origin + m.guestPath;
-      const saved = isHost && m.fresh ? readSaved() : null;
-      applyState(m);
-      if (saved) net.send({ t: 'restore', ...saved });
+      if (m.ticket) {
+        entry.ticket = m.ticket;
+        try { sessionStorage.setItem(passKey, JSON.stringify(entry)); } catch { /* sem armazenamento */ }
+      }
+      if (m.guestPath) {
+        guestLink = location.origin + m.guestPath;
+        store({ hostKey: key, guestKey: m.guestPath.split('.').at(-1), ended: false });
+      }
+      const saved = isHost && m.fresh ? readSession(sessionId) : null;
+      applyState(saved ? { ...m, objects: saved.objects, guestCanMove: saved.guestCanMove !== false } : m);
+      if (saved) net.send({ t: 'restore', objects: saved.objects, guestCanMove: saved.guestCanMove, expelled: saved.expelled });
       setPeer(m.peer);
       net.send({ t: 'media', mic: media.has('audio'), cam: media.has('video') });
-      if (isHost && !m.peer && !saved && !m.objects.length) openInvite();
+      if (isHost && !m.peer && !invited) openInvite();
       break;
     }
     case 'state': applyState(m); break;
@@ -219,7 +254,8 @@ function onMessage(m) {
     case 'peer': setPeer(m.peer); break;
     case 'media': if (peer) Object.assign(peer, { mic: m.mic, cam: m.cam }); renderPeer(); break;
     case 'sig': call.receive(m.d); break;
-    case 'ended': forget(); break;
+    case 'people': renderPeople(m); break;
+    case 'ended': if (isHost) { save(); store({ ended: true }); } break;
   }
 }
 
@@ -251,23 +287,47 @@ function setPeer(next) {
   renderPeer();
 }
 
-// O terapeuta guarda o campo neste aparelho até terminar a sessão, para o repor
+// O terapeuta guarda o campo neste aparelho: aparece no painel e repõe a sessão
 // se o servidor reiniciar a meio.
 let saveTimer;
-function readSaved() {
-  try { return JSON.parse(localStorage.getItem(storageKey)); } catch { return null; }
+function store(patch) {
+  try { saveSession(sessionId, patch); } catch { toast('Este aparelho não tem espaço para guardar a sessão. Exporte-a no menu Mais.'); }
 }
-function forget() {
+function save() {
   clearTimeout(saveTimer);
-  try { localStorage.removeItem(storageKey); } catch { /* sem armazenamento */ }
+  store({ objects: field.list(), guestCanMove, savedAt: Date.now() });
+}
+
+// ---------- Quem entra e quem sai ----------
+
+function renderPeople({ waiting, guest, expelled }) {
+  store({ expelled });
+  guestPid = guest?.pid ?? null;
+  if (waiting.length && $('inviteDialog').open) $('inviteDialog').close();
+  $('knock').hidden = !waiting.length;
+  $('knock').replaceChildren(...waiting.map((p) => {
+    const row = document.createElement('div');
+    const text = document.createElement('p');
+    const name = document.createElement('strong');
+    name.textContent = p.name;
+    text.append(name, guest ? ' quer entrar, mas já há um cliente na sessão' : ' quer entrar');
+    const make = (label, className, t) => {
+      const b = document.createElement('button');
+      Object.assign(b, { type: 'button', textContent: label, className, onclick: () => net.send({ t, pid: p.pid }) });
+      return b;
+    };
+    const yes = make('Autorizar', 'primary', 'admit');
+    yes.disabled = !!guest;
+    row.append(text, make('Recusar', 'plain', 'refuse'), yes);
+    return row;
+  }));
+  renderControls();
 }
 function changed() {
   renderControls();
   if (!isHost) return;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    try { localStorage.setItem(storageKey, JSON.stringify({ objects: field.list(), guestCanMove })); } catch { /* cheio */ }
-  }, 400);
+  saveTimer = setTimeout(save, 400);
 }
 
 // ---------- Edição ----------
@@ -468,12 +528,35 @@ $('talk').addEventListener('click', () => {
 $('guestMoves').addEventListener('change', (e) => net.send({ t: 'lock', guestCanMove: e.target.checked }));
 $('saveImage').addEventListener('click', async () => {
   closeSheets();
-  const blob = await field.snapshot();
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `constelacao-${new Date().toISOString().slice(0, 10)}.png`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  download(await field.snapshot(), `constelacao-${new Date().toISOString().slice(0, 10)}.png`);
+});
+$('exportFile').addEventListener('click', () => {
+  closeSheets();
+  save();
+  exportSession(readSession(sessionId));
+});
+$('importFile').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', async () => {
+  const [file] = $('file').files;
+  $('file').value = '';
+  closeSheets();
+  if (!file) return;
+  try {
+    const { objects } = await importSession(file);
+    net.send({ t: 'load', objects });
+    toast('Sessão importada para este campo. Pode anular para voltar atrás.');
+  } catch (err) { toast(err.message); }
+});
+$('expel').addEventListener('click', () => { closeSheets(); $('expelDialog').showModal(); });
+$('expelYes').addEventListener('click', () => net.send({ t: 'expel', pid: guestPid }));
+$('toPanel').addEventListener('click', () => {
+  save();
+  leave();
+  location.href = '/painel';
+});
+$('waitLeave').addEventListener('click', () => {
+  leave();
+  showNotice('Saiu da sala de espera', 'Pode voltar a pedir para entrar com a mesma ligação.');
 });
 $('clear').addEventListener('click', () => {
   closeSheets();
@@ -489,6 +572,7 @@ $('leaveYes').addEventListener('click', () => {
 });
 
 function openInvite() {
+  invited = true;
   closeSheets();
   $('link').value = guestLink;
   $('share').hidden = !navigator.share;
@@ -512,6 +596,7 @@ function renderControls() {
   $('undo').disabled = !canMove() || !canUndo;
   $('guestMoves').checked = guestCanMove;
   $('clear').disabled = !list.length;
+  $('expel').disabled = !guestPid;
 }
 
 function renderStatus() { $('offline').hidden = online; }

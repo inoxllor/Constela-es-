@@ -12,11 +12,12 @@ export function connect({ hello, onMessage, onStatus, onClosed }) {
     ws.onmessage = (e) => {
       const m = JSON.parse(e.data);
       if (m.t === 'welcome') { tries = 0; onStatus(true); }
+      if (m.t === 'waiting') tries = 0;
       onMessage(m);
     };
     ws.onclose = (e) => {
       if (stopped) return;
-      if ([4000, 4001, 4403].includes(e.code)) {
+      if ([4000, 4001, 4002, 4003, 4004, 4403].includes(e.code)) {
         stopped = true;
         return onClosed(e.reason);
       }

@@ -1,0 +1,78 @@
+// O que fica guardado no aparelho do terapeuta: as sessões e a entrada no painel.
+import { cleanList } from './objects.js';
+
+const PREFIX = 'constelacao:';
+const TOKEN = 'terapeuta';
+const FORMAT = 'constelacoes-sessao';
+
+export const token = {
+  get: () => localStorage.getItem(TOKEN),
+  set: (v) => localStorage.setItem(TOKEN, v),
+  clear: () => localStorage.removeItem(TOKEN),
+};
+
+export function readSession(id) {
+  try { return JSON.parse(localStorage.getItem(PREFIX + id)); } catch { return null; }
+}
+export function saveSession(id, patch) {
+  const next = { created: Date.now(), name: '', objects: [], ...readSession(id), ...patch, id };
+  localStorage.setItem(PREFIX + id, JSON.stringify(next));
+  return next;
+}
+export const removeSession = (id) => localStorage.removeItem(PREFIX + id);
+
+export const allSessions = () =>
+  Object.keys(localStorage)
+    .filter((k) => k.startsWith(PREFIX))
+    .map((k) => readSession(k.slice(PREFIX.length)))
+    .filter((s) => s?.hostKey)
+    .sort((a, b) => (b.savedAt ?? b.created) - (a.savedAt ?? a.created));
+
+export const hostPath = (s) => `/sessao#${s.id}.t.${s.hostKey}`;
+export const guestLink = (s) => `${location.origin}/sessao#${s.id}.c.${s.guestKey}`;
+export const isExpired = (s) => parseInt(s.id.split('-')[1], 36) * 1000 < Date.now();
+
+/** Pedido ao servidor em nome do terapeuta. */
+export async function ask(path, body = {}) {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...body, token: token.get() }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw Object.assign(new Error(data.error), { status: res.status });
+  return data;
+}
+
+export async function createSession({ name = '', objects = [], guestCanMove = true } = {}) {
+  const s = await ask('/api/sessoes');
+  return saveSession(s.id, { ...s, name, objects, guestCanMove });
+}
+
+export function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+export function exportSession({ name, objects, guestCanMove }) {
+  const day = new Date().toISOString().slice(0, 10);
+  const slug = (name || 'sessao').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sessao';
+  const data = { formato: FORMAT, versao: 1, nome: name, guardadoEm: new Date().toISOString(), clientePodeMover: guestCanMove !== false, representantes: objects };
+  download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `constelacao-${slug}-${day}.json`);
+}
+
+/** Lê um ficheiro exportado. Os links e autorizações nunca vão no ficheiro. */
+export async function importSession(file) {
+  let data;
+  try { data = file.size < 1e6 ? JSON.parse(await file.text()) : null; } catch { /* tratado a seguir */ }
+  if (data?.formato !== FORMAT) throw new Error('Este ficheiro não é uma sessão guardada aqui. Escolha o ficheiro .json que exportou.');
+  return {
+    name: String(data.nome ?? '').slice(0, 60),
+    objects: cleanList(data.representantes),
+    guestCanMove: data.clientePodeMover !== false,
+  };
+}

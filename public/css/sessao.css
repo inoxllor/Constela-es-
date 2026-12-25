@@ -64,6 +64,13 @@
 .banner { top: 8.5rem; background: var(--candle); font-weight: 700; }
 .toast { top: 11.75rem; background: var(--ink); color: #fff; }
 
+/* Pedidos de entrada: a cor da vela distingue-os de tudo o resto */
+.knock { position: absolute; z-index: 2; top: 8.5rem; left: 50%; transform: translateX(-50%); width: calc(100% - 1.25rem); max-width: 27rem; display: grid; gap: 0.5rem; }
+.knock > div { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.25rem; padding: 0.5rem 0.5rem 0.5rem 1rem; border-radius: 14px; background: #fbe3b3; box-shadow: 0 6px 24px #1d2c2b2e; }
+.knock p { flex: 1 1 10rem; overflow-wrap: anywhere; line-height: 1.25; }
+.knock .primary { min-height: 44px; }
+.knock .plain:hover { background: #f3d290; }
+
 .sheet { padding: 0.625rem; display: grid; gap: 0.5rem; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .icon { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 10px; }
@@ -89,7 +96,7 @@
 .fig { display: grid; }
 .fig svg { fill: currentColor; stroke: #1d2c2b55; stroke-width: 0.6; }
 
-.menu { max-width: 19rem; justify-self: end; gap: 0; }
+.menu { max-height: calc(100dvh - 7rem); overflow-y: auto; max-width: 19rem; justify-self: end; gap: 0; }
 .menu > * { min-height: 48px; padding: 0 0.875rem; text-align: left; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; }
 .menu > *:hover:not(:disabled) { background: #e5ebe4; }
 .check input { appearance: none; width: 46px; height: 26px; border-radius: 13px; background: #8a9b95; position: relative; margin: 0; cursor: pointer; transition: background 0.15s; }
@@ -109,7 +116,7 @@ dialog h2 { font-size: 1.625rem; }
   .tile.peer { width: 20rem; }
   .tile.self { width: 10rem; aspect-ratio: 4 / 3; }
   .self .tile-text { font-size: 1rem; }
-  .banner { top: 1rem; }
+  .banner, .knock { top: 1rem; }
   .toast { top: 1rem; }
   .banner:not([hidden]) + .toast { top: 4.25rem; }
   .lower { padding-bottom: 1rem; }
@@ -122,3 +129,4 @@ dialog h2 { font-size: 1.625rem; }
   .add { max-height: calc(100dvh - 6rem); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+#waitLeave { justify-self: start; padding-left: 0; }

@@ -45,7 +45,8 @@ test('permissões, regresso após falhas e fim da sessão', { timeout: 120000 },
   await host.click('#leave');
   await host.click('#endYes');
   for (const x of [host, guest]) await x.waitForSelector('text=A sessão terminou');
-  assert.equal(await host.evaluate(() => localStorage.length), 0);
+  await host.click('text=Ir para o painel');
+  await host.waitForSelector('text=Terminada');
   await guest.goto(base);
   await shot(guest, 'inicio-telemovel');
   assert.deepEqual(errors, []);

@@ -1,9 +1,11 @@
 // Dois navegadores reais, com câmara e microfone simulados. Requer o Playwright instalado.
+import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createApp } from '../../lib/app.js';
 
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 const SHOTS = process.env.SHOTS;
+
 
 const ENV = { ACCESS_CODE: 'raizes', SESSION_SECRET: 'teste' };
 
@@ -52,11 +54,13 @@ export async function startSession(t) {
   const host = await open({ viewport: { width: 1280, height: 800 } });
   await host.goto(base);
   await host.fill('#code', 'errado');
-  await host.click('text=Abrir uma sessão');
+  await host.click('text=Entrar no painel');
   await host.waitForSelector('text=não está certo');
   await shot(host, 'inicio');
   await host.fill('#code', 'raizes');
-  await host.click('text=Abrir uma sessão');
+  await host.click('text=Entrar no painel');
+  await host.fill('#newName', 'Família da Ana');
+  await host.click('text=Criar sessão');
   await enter(host, 'Terapeuta');
   await host.waitForSelector('#inviteDialog[open]');
   await shot(host, 'convite');
@@ -66,6 +70,11 @@ export async function startSession(t) {
   const guest = await open({ ...devices['Pixel 7'], deviceScaleFactor: SHOTS ? 2 : 1 });
   await guest.goto(link);
   await enter(guest, 'Cliente');
+  await guest.waitForSelector('text=À espera de autorização');
+  assert.equal((await objects(guest)).length, 0);
+  await shot(guest, 'espera-telemovel');
+  await shot(host, 'pedido-computador');
+  await host.click('#knock >> text=Autorizar');
 
   // Áudio e vídeo chegam dos dois lados
   for (const p of [host, guest]) {

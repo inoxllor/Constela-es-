@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d5ded6">
+<title>Painel do terapeuta · Constelações</title>
+<link rel="icon" href="/img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/painel.css">
+<script type="module" src="/js/painel.js"></script>
+</head>
+<body>
+<header class="top">
+  <a href="/" class="brand"><img src="/img/icone.svg" alt="" width="32" height="32">Constelações</a>
+  <button type="button" id="logout" class="plain">Sair do painel</button>
+</header>
+<main>
+  <h1>As suas sessões</h1>
+  <form id="new" class="new">
+    <label for="newName">Nome da sessão ou do cliente (opcional)</label>
+    <input id="newName" maxlength="60" autocomplete="off">
+    <button class="primary">Criar sessão</button>
+    <button type="button" id="import" class="plain">Importar ficheiro</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </form>
+  <p id="message" class="note" role="status"></p>
+  <ul id="list"></ul>
+  <p id="none" class="none" hidden>Ainda não há sessões neste aparelho. Crie uma, ou importe um ficheiro que tenha guardado.</p>
+  <p class="help">As sessões ficam guardadas só neste aparelho e neste navegador. Para as levar para outro, ou para ter uma cópia, exporte o ficheiro.</p>
+</main>
+<dialog id="deleteDialog">
+  <h2>Apagar esta sessão?</h2>
+  <p>O convite deixa de funcionar e o campo guardado neste aparelho desaparece. Não é possível recuperá-lo, a não ser que o tenha exportado.</p>
+  <form method="dialog" class="actions">
+    <button id="deleteYes" class="primary danger">Apagar</button>
+    <button class="plain">Cancelar</button>
+  </form>
+</dialog>
+</body>
+</html>

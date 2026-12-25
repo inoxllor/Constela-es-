@@ -1,4 +1,4 @@
-import { FIELD_RADIUS, KINDS, POSES, COLORS, MAX_OBJECTS, MAX_LABEL } from '../public/js/shared.js';
+import { FIELD_RADIUS, KINDS, POSES, COLORS, MAX_OBJECTS, MAX_LABEL } from './shared.js';
 
 // Quatro casas decimais: o mesmo valor em todos os aparelhos, sem ruído de arredondamento.
 const round = (v) => Math.round(v * 1e4) / 1e4;

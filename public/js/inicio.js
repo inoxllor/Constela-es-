@@ -1,8 +1,10 @@
 import { COLORS } from './shared.js';
+import { token } from './store.js';
 
 const $ = (id) => document.getElementById(id);
 
-fetch('/api/config').then((r) => r.json()).then(({ needsCode }) => {
+if (token.get()) $('open').replaceChildren(Object.assign(document.createElement('a'), { href: '/painel', className: 'primary', textContent: 'Abrir o painel do terapeuta' }));
+else fetch('/api/config').then((r) => r.json()).then(({ needsCode }) => {
   $('codeBox').hidden = !needsCode;
   $('code').required = needsCode;
 }).catch(() => {});
@@ -13,14 +15,15 @@ $('open').addEventListener('submit', async (e) => {
   b.disabled = true;
   $('error').textContent = '';
   try {
-    const res = await fetch('/api/sessoes', {
+    const res = await fetch('/api/entrar', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code: $('code').value }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
-    location.href = data.path;
+    token.set(data.token);
+    location.href = '/painel';
   } catch (err) {
     $('error').textContent = err instanceof TypeError ? 'Sem ligação ao servidor. Tente de novo.' : err.message;
     b.disabled = false;
