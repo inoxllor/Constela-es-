@@ -10,6 +10,7 @@ import { download, exportSession, importSession, phrases, practice, readSession,
 import { fill } from './base.js';
 import { mountBase, situationBody } from './base-ui.js';
 import { compass, readField } from './leitura.js';
+import { PATHS, PRACTICE_ONLY } from './site.js';
 import { COLORS, COLOR_NAMES, KINDS, PRESETS } from './shared.js';
 
 const $ = (id) => document.getElementById(id);
@@ -84,7 +85,7 @@ function showNotice(title, text) {
   $('session').hidden = true;
   $('waitRoom').hidden = true;
   $('notice').hidden = false;
-  if (isHost) Object.assign($('noticeLink'), { href: '/painel', textContent: 'Ir para o painel' });
+  if (isHost) Object.assign($('noticeLink'), { href: PATHS.panel, textContent: PRACTICE_ONLY ? 'Voltar à prática' : 'Ir para o painel' });
   $('noticeTitle').textContent = title;
   $('noticeText').textContent = text;
 }
@@ -93,8 +94,10 @@ if (practising) {
   document.body.dataset.role = role;
   document.body.classList.add('practice');
   document.title = `${practiceCase?.title ?? 'Campo livre'} · Praticar`;
-  if (!token.get()) location.replace('/');
+  if (!PRACTICE_ONLY && !token.get()) location.replace('/');
   else enter();
+} else if (PRACTICE_ONLY) {
+  location.replace(PATHS.practice);
 } else if (!sessionId || !role || !key) {
   showNotice('Esta ligação está incompleta', 'Abra a ligação do convite tal como a recebeu, ou peça outra ao seu terapeuta.');
 } else {
@@ -643,7 +646,7 @@ function renderPractice() {
 function leavePractice() {
   save();
   leave();
-  location.href = '/praticar';
+  location.href = PATHS.practice;
 }
 $('leavePractice').addEventListener('click', leavePractice);
 $('restart').addEventListener('click', () => {
@@ -717,7 +720,7 @@ $('expelYes').addEventListener('click', () => net.send({ t: 'expel', pid: guestP
 $('toPanel').addEventListener('click', () => {
   save();
   leave();
-  location.href = '/painel';
+  location.href = PATHS.panel;
 });
 $('waitLeave').addEventListener('click', () => {
   leave();

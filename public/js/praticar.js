@@ -1,8 +1,9 @@
 import { CASES, LEVELS, startObjects } from './casos.js';
 import { map } from './mapa.js';
+import { PATHS, PRACTICE_ONLY } from './site.js';
 import { practice, studies, token } from './store.js';
 
-if (!token.get()) location.replace('/');
+if (!PRACTICE_ONLY && !token.get()) location.replace('/');
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -13,7 +14,7 @@ function el(tag, props = {}, ...children) {
 function card(c, past) {
   const text = el('div', {}, el('h3', { textContent: c.title }), el('p', { textContent: c.line }));
   if (past) text.append(el('p', { className: 'state', textContent: `Praticado a ${new Date(past.doneAt).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}` }));
-  const item = el('li', { className: 'case' }, el('a', { href: `/sessao#pratica.p.${c.id}` }, map(startObjects(c)), text));
+  const item = el('li', { className: 'case' }, el('a', { href: `${PATHS.session}#pratica.p.${c.id}` }, map(startObjects(c)), text));
   if (past?.note) item.append(el('details', {}, el('summary', { textContent: 'A sua nota' }), el('p', { textContent: past.note })));
   return item;
 }
@@ -28,12 +29,12 @@ function studyCard(s) {
     remove.dataset.sure = '1';
     remove.textContent = 'Apagar mesmo?';
   });
-  return el('li', { className: 'case' }, el('a', { href: `/sessao#pratica.p.${s.id}` }, map(s.objects),
+  return el('li', { className: 'case' }, el('a', { href: `${PATHS.session}#pratica.p.${s.id}` }, map(s.objects),
     el('div', {}, el('h3', { textContent: s.name || 'Estudo sem nome' }), el('p', { className: 'help', textContent: `${day} · ${count}` }))),
   ...(s.note ? [el('details', {}, el('summary', { textContent: 'A sua nota' }), el('p', { textContent: s.note }))] : []), remove);
 }
 
-document.getElementById('free').addEventListener('click', () => { location.href = `/sessao#pratica.p.e${Date.now().toString(36)}`; });
+document.getElementById('free').addEventListener('click', () => { location.href = `${PATHS.session}#pratica.p.e${Date.now().toString(36)}`; });
 
 function render() {
   document.getElementById('studies').replaceChildren(...studies.all().map(studyCard));

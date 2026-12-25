@@ -27,6 +27,10 @@ Em `/praticar`, o terapeuta treina sozinho, sem chamada e sem convite:
 
 Os representantes dizem o que sentem em cada lugar. São vozes simuladas por regras simples (`public/js/pratica.js`), não uma previsão. Os casos estão em `public/js/casos.js`. Depois de a página abrir, tudo corre no navegador; estudos e notas ficam só nele.
 
+### Versão no GitHub Pages
+
+A pasta `docs/` tem uma versão só de prática: campo livre, casos e frases, sem servidor, código de entrada, áudio ou vídeo. É gerada a partir de `public/` com `npm run praticar`; não a edite à mão. Para a publicar, em *Settings > Pages*, escolha *Deploy from a branch*, este ramo e a pasta `/docs`. Qualquer pessoa com o endereço pode usá-la. Os estudos ficam no navegador de cada um e não passam para o site das sessões.
+
 ## Numa sessão
 
 - **Colocar**: escolher quem entra, tocar no campo e arrastar para dar a direção.
