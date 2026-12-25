@@ -70,6 +70,32 @@ export const phrases = {
   },
 };
 
+const PRACTICE = 'pratica';
+/** Casos já praticados e as notas de cada um. */
+export const practice = {
+  all() {
+    try { return JSON.parse(localStorage.getItem(PRACTICE)) ?? {}; } catch { return {}; }
+  },
+  save(id, note) { localStorage.setItem(PRACTICE, JSON.stringify({ ...this.all(), [id]: { doneAt: Date.now(), note } })); },
+};
+
+const STUDY = 'estudo:';
+/** Campos livres do modo Praticar: nome, nota e representantes. */
+export const studies = {
+  get(id) {
+    try {
+      const s = JSON.parse(localStorage.getItem(STUDY + id));
+      return s && { ...s, id, objects: cleanList(s.objects) };
+    } catch { return null; }
+  },
+  save(id, patch) { localStorage.setItem(STUDY + id, JSON.stringify({ name: '', note: '', objects: [], ...this.get(id), ...patch, savedAt: Date.now() })); },
+  remove(id) { localStorage.removeItem(STUDY + id); },
+  all() {
+    return Object.keys(localStorage).filter((k) => k.startsWith(STUDY)).map((k) => this.get(k.slice(STUDY.length)))
+      .filter(Boolean).sort((a, b) => b.savedAt - a.savedAt);
+  },
+};
+
 /** Pedido ao servidor em nome do terapeuta. */
 export async function ask(path, body = {}) {
   const res = await fetch(path, {

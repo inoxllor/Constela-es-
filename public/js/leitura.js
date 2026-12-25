@@ -19,7 +19,7 @@ const ROLES = [
   ['dinheiro', /^(dinheiro|divida|heranca)s?$/],
 ];
 
-const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** O papel vem da primeira palavra conhecida do nome: "Ana (mãe)" conta como mãe. */
 export function roleOf(obj) {
@@ -30,18 +30,18 @@ export function roleOf(obj) {
 }
 
 const isParentRole = (r) => r === 'mae' || r === 'pai';
-const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** 1: olha de frente; -1: está de costas. */
-function facing(a, b) {
+export function facing(a, b) {
   const d = dist(a, b);
   return d < 0.01 ? 0 : (Math.sin(a.a) * (b.x - a.x) + Math.cos(a.a) * (b.z - a.z)) / d;
 }
-const sees = (a, b) => a.pose === 'pe' && facing(a, b) > 0.82;
-const backTo = (a, b) => a.pose !== 'deitado' && facing(a, b) < -0.35;
+export const sees = (a, b) => a.pose === 'pe' && facing(a, b) > 0.82;
+export const backTo = (a, b) => a.pose !== 'deitado' && facing(a, b) < -0.35;
 
 /** Está entre os dois, perto da linha que os une. */
-function between(c, a, b) {
+export function between(c, a, b) {
   const len2 = (b.x - a.x) ** 2 + (b.z - a.z) ** 2;
   if (len2 < 0.5) return false;
   const t = ((c.x - a.x) * (b.x - a.x) + (c.z - a.z) * (b.z - a.z)) / len2;
@@ -49,6 +49,7 @@ function between(c, a, b) {
   return Math.hypot(a.x + t * (b.x - a.x) - c.x, a.z + t * (b.z - a.z) - c.z) < 0.6;
 }
 
+export const isCouple = (a, b) => ['mae,pai', 'cliente,par'].includes([a.role, b.role].sort().join());
 const pairs = (list) => list.flatMap((a, i) => list.slice(i + 1).map((b) => [a, b]));
 
 /** Situações da base que se reconhecem no campo, da mais específica para a mais geral. */
@@ -68,10 +69,6 @@ export function readField(objects) {
     if (isParentRole(p.role)) return c.role === 'cliente' || c.role === 'irmao' || (!client && c.role === 'filho');
     if (p.role === 'avo') return isParentRole(c.role);
     return (p.role === 'cliente' || p.role === 'par') && c.role === 'filho';
-  };
-  const isCouple = (a, b) => {
-    const r = [a.role, b.role].sort().join();
-    return r === 'mae,pai' || r === 'cliente,par';
   };
 
   for (const [a, b] of pairs(people).filter(([x, y]) => isCouple(x, y))) {

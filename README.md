@@ -18,6 +18,15 @@ O terapeuta recebe sugestões que mudam com as posições no campo e pode consul
 
 As frases que o terapeuta acrescenta ficam no navegador dele, com exportação e importação em ficheiro.
 
+## Praticar sem cliente
+
+Em `/praticar`, o terapeuta treina sozinho, sem chamada e sem convite:
+
+- **Campo livre**: coloca quem quiser e estuda as dinâmicas que o campo mostra. Cada estudo fica guardado com nome e notas.
+- **Casos fictícios**: lê a história, diz que dinâmica vê, experimenta movimentos e escreve uma reflexão.
+
+Os representantes dizem o que sentem em cada lugar. São vozes simuladas por regras simples (`public/js/pratica.js`), não uma previsão. Os casos estão em `public/js/casos.js`. Depois de a página abrir, tudo corre no navegador; estudos e notas ficam só nele.
+
 ## Numa sessão
 
 - **Colocar**: escolher quem entra, tocar no campo e arrastar para dar a direção.

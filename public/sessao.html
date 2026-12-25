@@ -63,7 +63,7 @@
 <main id="session" class="session" hidden>
   <canvas id="field" aria-label="Campo da constelação" tabindex="0"></canvas>
 
-  <section id="videos" class="videos" aria-label="Vídeo">
+  <section id="videos" class="videos live-only" aria-label="Vídeo">
     <div class="tile peer">
       <video id="peerVideo" autoplay playsinline></video>
       <p id="peerText" class="tile-text"></p>
@@ -95,9 +95,10 @@
     <section id="hints" class="sheet hints" aria-label="Sugestões para o terapeuta" hidden>
       <div class="row">
         <div class="segments" role="group" aria-label="O que mostrar">
-          <button type="button" id="tabNow" aria-pressed="true">Sugestões</button><button type="button" id="tabBase" aria-pressed="false">Consultar base</button>
+          <button type="button" id="tabCase" class="practice-only" aria-pressed="false">Caso</button><button type="button" id="tabNow" aria-pressed="true">Sugestões</button><button type="button" id="tabBase" aria-pressed="false">Consultar base</button>
         </div>
         <button type="button" id="hintsClose" class="icon" aria-label="Fechar"><svg><use href="#i-close"/></svg></button></div>
+      <div id="caseBox" class="case" hidden></div>
       <div id="now">
       <p class="help">Só o terapeuta as vê. São hipóteses a partir das posições: o que o cliente sente vem primeiro.</p>
       <div id="hintList"></div>
@@ -111,6 +112,7 @@
         <input id="label" data-edit maxlength="32" aria-label="Nome do representante" autocomplete="off" enterkeyhint="done">
         <button type="button" id="deselect" class="icon" aria-label="Fechar"><svg><use href="#i-close"/></svg></button>
       </div>
+      <p id="voice" class="voice" role="status" hidden></p>
       <div class="row">
         <div class="group" data-edit>
           <button type="button" id="turnLeft" class="icon" aria-label="Rodar 15 graus para um lado"><svg><use href="#i-left"/></svg></button>
@@ -141,21 +143,23 @@
     </section>
 
     <section id="menu" class="sheet menu" aria-label="Mais opções" hidden>
-      <button type="button" id="invite" class="host-only">Convidar o cliente</button>
-      <label class="host-only check"><span>O cliente pode mover</span><input type="checkbox" id="guestMoves" role="switch"></label>
-      <button type="button" id="expel" class="host-only danger">Expulsar o cliente</button>
-      <button type="button" id="exportFile" class="host-only">Exportar a sessão</button>
-      <button type="button" id="importFile" class="host-only">Importar para este campo</button>
+      <button type="button" id="invite" class="host-only live-only">Convidar o cliente</button>
+      <label class="host-only live-only check"><span>O cliente pode mover</span><input type="checkbox" id="guestMoves" role="switch"></label>
+      <button type="button" id="expel" class="host-only live-only danger">Expulsar o cliente</button>
+      <button type="button" id="exportFile" class="host-only live-only">Exportar a sessão</button>
+      <button type="button" id="importFile" class="host-only live-only">Importar para este campo</button>
       <input type="file" id="file" accept=".json,application/json" hidden>
       <button type="button" id="saveImage">Guardar imagem do campo</button>
       <button type="button" id="clear" class="host-only">Limpar o campo</button>
-      <button type="button" id="toPanel" class="host-only">Pausar e voltar ao painel</button>
-      <button type="button" id="leave" class="danger"><span class="host-only">Terminar a sessão</span><span class="guest-only">Sair da sessão</span></button>
+      <button type="button" id="restart" class="practice-only">Recomeçar o caso</button>
+      <button type="button" id="leavePractice" class="practice-only">Sair da prática</button>
+      <button type="button" id="toPanel" class="host-only live-only">Pausar e voltar ao painel</button>
+      <button type="button" id="leave" class="live-only danger"><span class="host-only">Terminar a sessão</span><span class="guest-only">Sair da sessão</span></button>
     </section>
 
     <nav class="dock" aria-label="Controlos da sessão">
-      <button type="button" data-media="audio"><svg><use href="#i-mic"/></svg><span>Som</span></button>
-      <button type="button" data-media="video"><svg><use href="#i-cam"/></svg><span>Câmara</span></button>
+      <button type="button" class="live-only" data-media="audio"><svg><use href="#i-mic"/></svg><span>Som</span></button>
+      <button type="button" class="live-only" data-media="video"><svg><use href="#i-cam"/></svg><span>Câmara</span></button>
       <button type="button" id="add" class="main" aria-expanded="false"><svg><use href="#i-add"/></svg><span>Colocar</span></button>
       <button type="button" id="top" aria-pressed="false"><svg><use href="#i-top"/></svg><span>De cima</span></button>
       <button type="button" id="undo"><svg><use href="#i-undo"/></svg><span>Anular</span></button>

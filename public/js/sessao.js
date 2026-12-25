@@ -1,8 +1,12 @@
 import { createField } from './field.js';
 import { connect } from './net.js';
+import { connectLocal } from './local.js';
+import { caseById, startObjects } from './casos.js';
+import { voice } from './pratica.js';
+import { mountPractice, mountStudy } from './pratica-ui.js';
 import { createCall } from './call.js';
 import { createMedia } from './media.js';
-import { download, exportSession, importSession, phrases, readSession, saveSession } from './store.js';
+import { download, exportSession, importSession, phrases, practice, readSession, saveSession, studies, token } from './store.js';
 import { fill } from './base.js';
 import { mountBase, situationBody } from './base-ui.js';
 import { compass, readField } from './leitura.js';
@@ -10,7 +14,10 @@ import { COLORS, COLOR_NAMES, KINDS, PRESETS } from './shared.js';
 
 const $ = (id) => document.getElementById(id);
 const [sessionId, roleCode, key] = location.hash.slice(1).split('.');
-const role = { t: 'host', c: 'guest' }[roleCode];
+// Praticar: o terapeuta sozinho com o campo. Não há servidor, chamada nem sessão guardada.
+const practising = sessionId === 'pratica' && roleCode === 'p';
+const practiceCase = practising ? caseById(key) : null;
+const role = practising ? 'host' : { t: 'host', c: 'guest' }[roleCode];
 const isHost = role === 'host';
 const peerWord = isHost ? 'cliente' : 'terapeuta';
 const sid = Math.random().toString(36).slice(2, 12);
@@ -82,7 +89,13 @@ function showNotice(title, text) {
   $('noticeText').textContent = text;
 }
 
-if (!sessionId || !role || !key) {
+if (practising) {
+  document.body.dataset.role = role;
+  document.body.classList.add('practice');
+  document.title = `${practiceCase?.title ?? 'Campo livre'} · Praticar`;
+  if (!token.get()) location.replace('/');
+  else enter();
+} else if (!sessionId || !role || !key) {
   showNotice('Esta ligação está incompleta', 'Abra a ligação do convite tal como a recebeu, ou peça outra ao seu terapeuta.');
 } else {
   $('lobbyTitle').textContent = isHost ? 'A sua sessão está pronta' : 'A sua sessão vai começar';
@@ -121,7 +134,11 @@ async function enter() {
     addEventListener('resize', measure);
   } catch (err) {
     console.error(err);
-    return showNotice('Este navegador não consegue mostrar o campo', 'Experimente com o Chrome, o Safari ou o Firefox atualizados.');
+    return void showNotice('Este navegador não consegue mostrar o campo', 'Experimente com o Chrome, o Safari ou o Firefox atualizados.');
+  }
+  if (practising) {
+    startPractice();
+    return keepAwake();
   }
   net = connect({
     hello: () => ({ id: sessionId, role, key, sid, name: myName, ...entry, mic: media.has('audio'), cam: media.has('video') }),
@@ -227,12 +244,12 @@ function onMessage(m) {
         guestLink = location.origin + m.guestPath;
         store({ hostKey: key, guestKey: m.guestPath.split('.').at(-1), ended: false });
       }
-      const saved = isHost && m.fresh ? readSession(sessionId) : null;
+      const saved = isHost && m.fresh && !practising ? readSession(sessionId) : null;
       applyState(saved ? { ...m, objects: saved.objects, guestCanMove: saved.guestCanMove !== false } : m);
       if (saved) net.send({ t: 'restore', objects: saved.objects, guestCanMove: saved.guestCanMove, expelled: saved.expelled });
       setPeer(m.peer);
       net.send({ t: 'media', mic: media.has('audio'), cam: media.has('video') });
-      if (isHost && !m.peer && !invited) openInvite();
+      if (isHost && !m.peer && !invited && !practising) openInvite();
       break;
     }
     case 'state': applyState(m); break;
@@ -289,8 +306,17 @@ function setPeer(next) {
 // O terapeuta guarda o campo neste aparelho: aparece no painel e repõe a sessão
 // se o servidor reiniciar a meio.
 let saveTimer;
+function keep(patch) {
+  if (practising) {
+    // Um campo livre só passa a estudo guardado quando tem alguma coisa.
+    if (!practiceCase && (studies.get(key) || patch.objects?.length || patch.name || patch.note)) {
+      const { objects, name, note } = patch;
+      studies.save(key, Object.fromEntries(Object.entries({ objects, name, note }).filter(([, v]) => v !== undefined)));
+    }
+  } else saveSession(sessionId, patch);
+}
 function store(patch) {
-  try { saveSession(sessionId, patch); } catch { toast('Este aparelho não tem espaço para guardar a sessão. Exporte-a no menu Mais.'); }
+  try { keep(patch); } catch { toast('Este aparelho não tem espaço para guardar a sessão. Exporte-a no menu Mais.'); }
 }
 function save() {
   clearTimeout(saveTimer);
@@ -488,6 +514,11 @@ function renderPanel() {
   updateLift();
   if (!obj) return;
   closeSheets();
+  if (practising) {
+    const text = voice(obj, field.list());
+    $('voice').hidden = !text;
+    $('voice').textContent = `“${text}”`;
+  }
   if (document.activeElement !== $('label')) $('label').value = obj.label;
   $('label').placeholder = KINDS[obj.kind].name;
   const point = compass(obj.a);
@@ -528,31 +559,35 @@ $('hintsOpen').addEventListener('click', () => {
   field.select(null);
   closeSheets();
   renderHints();
-  if (!readField(field.list()).length) showBase(true);
+  if (practising) showTab('case');
+  else if (!readField(field.list()).length) showTab('base');
   showHints(true);
 });
 $('hintsClose').addEventListener('click', () => showHints(false));
 
 let base = null;
-function showBase(on) {
-  if (on) {
+const TABS = { case: ['tabCase', 'caseBox'], now: ['tabNow', 'now'], base: ['tabBase', 'baseBox'] };
+function showTab(name) {
+  if (name === 'base') {
     if (base) base.render();
     else base = mountBase($('baseBox'), { onChange: renderHints });
   }
-  $('now').hidden = on;
-  $('baseBox').hidden = !on;
-  $('tabNow').setAttribute('aria-pressed', String(!on));
-  $('tabBase').setAttribute('aria-pressed', String(on));
+  for (const [key, [tab, box]] of Object.entries(TABS)) {
+    $(box).hidden = key !== name;
+    $(tab).setAttribute('aria-pressed', String(key === name));
+  }
   $('hints').scrollTop = 0;
 }
-$('tabNow').addEventListener('click', () => { showBase(false); renderHints(); });
-$('tabBase').addEventListener('click', () => showBase(true));
+$('tabCase').addEventListener('click', () => { showTab('case'); renderHints(); });
+$('tabNow').addEventListener('click', () => { showTab('now'); renderHints(); });
+$('tabBase').addEventListener('click', () => showTab('base'));
 
 function renderHints() {
   if (!isHost || !field) return;
   const hints = readField(field.list());
   $('hintsOpen').hidden = !$('hints').hidden || !!field.looking();
   $('hintsOpen').textContent = hints.length ? `Sugestões (${hints.length})` : 'Frases e soluções';
+  if (practising) renderPractice();
   const own = phrases.all();
   const now = JSON.stringify([hints, own]);
   if (now === hintsShown) return;
@@ -566,6 +601,57 @@ function renderHints() {
     return card;
   }));
 }
+
+// ---------- Praticar ----------
+
+let exercise = null;
+let allDone = false;
+
+function startPractice() {
+  const study = practiceCase ? null : studies.get(key);
+  exercise = !practiceCase ? mountStudy($('caseBox'), { name: study?.name, note: study?.note, onEdit: store, onFinish: leavePractice }) : mountPractice($('caseBox'), practiceCase, {
+    note: practice.all()[key]?.note,
+    onReveal() {
+      $('tabNow').disabled = false;
+      renderHints();
+    },
+    onFinish(note) {
+      try { practice.save(key, note); } catch { return toast('Este aparelho não tem espaço para guardar a nota. Copie-a antes de sair.'); }
+      leavePractice();
+    },
+  });
+  // As sugestões dariam a resposta antes de o terapeuta observar.
+  $('tabNow').disabled = !exercise.revealed;
+  $('tabCase').textContent = practiceCase ? 'Caso' : 'Estudo';
+  $('restart').hidden = !practiceCase;
+  net = connectLocal({
+    sid, onMessage, objects: practiceCase ? startObjects(practiceCase) : study?.objects ?? [],
+    onStatus(ok) { online = ok; renderStatus(); renderControls(); },
+  });
+  showTab('case');
+  showHints(true);
+}
+
+function renderPractice() {
+  const { done, total, found } = exercise.update(field.list());
+  $('hintsOpen').textContent = !practiceCase ? (found ? `Estudo: ${found} ${found === 1 ? 'dinâmica' : 'dinâmicas'}` : 'Ver o estudo')
+    : exercise.revealed ? `Caso: ${done} de ${total} movimentos` : 'Ver o caso';
+  if (exercise.revealed && total && done === total && !allDone) toast('Os movimentos propostos estão feitos. Veja o que dizem os representantes.');
+  allDone = done === total;
+}
+
+function leavePractice() {
+  save();
+  leave();
+  location.href = '/praticar';
+}
+$('leavePractice').addEventListener('click', leavePractice);
+$('restart').addEventListener('click', () => {
+  closeSheets();
+  field.select(null);
+  net.send({ t: 'load', objects: startObjects(practiceCase) });
+  toast('O campo voltou ao início do caso. Pode anular.');
+});
 
 // ---------- Barra e menu ----------
 

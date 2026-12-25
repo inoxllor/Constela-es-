@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanObject } from '../../public/js/objects.js';
-import { createRooms } from '../../lib/rooms.js';
+import { createRooms } from '../../public/js/rooms.js';
 
 function setup() {
   let t = 1e6;

@@ -1,5 +1,5 @@
-import { cleanList, cleanObject, cleanPatch, keepInside } from '../public/js/objects.js';
-import { MAX_OBJECTS } from '../public/js/shared.js';
+import { cleanList, cleanObject, cleanPatch, keepInside } from './objects.js';
+import { MAX_OBJECTS } from './shared.js';
 
 const UNDO_LIMIT = 50;
 const GESTURE_MS = 1200;
