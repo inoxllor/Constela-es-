@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node server.js",
+    "codigo": "node scripts/novo-codigo.js",
     "test": "node --test test/unit/*.test.js",
     "test:e2e": "node --test test/e2e/*.test.js"
   },

@@ -12,5 +12,3 @@ services:
         value: production
       - key: SESSION_SECRET
         generateValue: true
-      - key: ACCESS_CODE
-        sync: false

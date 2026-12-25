@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { codeHash, newCode } from '../../lib/keys.js';
 import { createApp } from '../../lib/app.js';
 
-async function serve(t, env) {
-  const app = createApp(env);
+async function serve(t, env, access) {
+  const app = createApp(env, access);
   const port = await app.listen(0);
   t.after(() => app.close());
   const base = `http://localhost:${port}`;
@@ -18,6 +19,20 @@ test('em produção só abre sessões quem tem o código', async (t) => {
   assert.match((await ok.json()).path, /^\/sessao#[0-9a-f]{18}-\w+\.t\.[\w-]{32}$/);
   for (let i = 0; i < 10; i++) await open('errado');
   assert.equal((await open('raizes')).status, 429);
+});
+
+test('o código gerado funciona só pela sua impressão', async (t) => {
+  const code = newCode();
+  assert.match(code, /^([a-z2-9]{4}-){3}[a-z2-9]{4}$/);
+  const access = { codeHash: codeHash(code) };
+  const { open } = await serve(t, { NODE_ENV: 'production' }, access);
+  assert.equal((await open(newCode())).status, 403);
+  assert.equal((await open(access.codeHash)).status, 403);
+  assert.equal((await open(code)).status, 201);
+  assert.equal((await open(` ${code.toUpperCase().replaceAll('-', ' ')} `)).status, 201);
+  const own = await serve(t, { NODE_ENV: 'production', ACCESS_CODE: 'raizes' }, access);
+  assert.equal((await own.open(code)).status, 403);
+  assert.equal((await own.open('raizes')).status, 201);
 });
 
 test('em produção sem código configurado fica fechado', async (t) => {

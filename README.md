@@ -26,7 +26,9 @@ Abra http://localhost:3000. A câmara e o microfone só funcionam em `localhost`
 
 ## Pôr online
 
-[Publicar no Render](https://render.com/deploy?repo=https://github.com/inoxllor/Constela-es-) usa o ficheiro `render.yaml` deste repositório e pede só o `ACCESS_CODE`: o código que o terapeuta escreve para abrir sessões. Escolha um longo.
+[Publicar no Render](https://render.com/deploy?repo=https://github.com/inoxllor/Constela-es-) usa o ficheiro `render.yaml` deste repositório.
+
+O terapeuta abre sessões com um código. `npm run codigo` gera um novo, mostra-o uma única vez e guarda só a impressão dele em `acesso.json`. Para usar antes um código seu, defina a variável `ACCESS_CODE` no Render.
 
 Antes de sessões reais, acrescente também a retransmissão de vídeo (TURN), porque algumas redes, sobretudo de dados móveis, bloqueiam a ligação direta. Crie uma chave TURN em Cloudflare Realtime e, no Render, em *Environment*, defina `CLOUDFLARE_TURN_KEY_ID` e `CLOUDFLARE_TURN_API_TOKEN`.
 
