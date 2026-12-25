@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d5ded6">
+<title>Sessão · Constelações</title>
+<link rel="icon" href="/img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/sessao.css">
+<script type="module" src="/js/sessao.js"></script>
+</head>
+<body>
+<svg hidden>
+  <defs>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 11l5-3v8l-5-3"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-top" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1.3"/><circle cx="14.5" cy="13.5" r="1.3"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5L4 9.5 8.5 14M4.5 9.5H14a5 5 0 0 1 0 10h-3"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M5 5v5h5M5.5 10a7.5 7.5 0 1 1-1 4"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M19 5v5h-5M18.5 10a7.5 7.5 0 1 0 1 4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></symbol>
+    <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M20 10h-6V4M4 14h6v6M14 10l6.5-6.5M10 14l-6.5 6.5"/></symbol>
+  </defs>
+</svg>
+
+<main id="lobby" class="lobby" hidden>
+  <form id="lobbyForm">
+    <h1 id="lobbyTitle"></h1>
+    <p id="lobbyText"></p>
+    <div class="mirror">
+      <video id="lobbyVideo" autoplay muted playsinline></video>
+      <span class="mirror-off">Câmara desligada</span>
+      <div class="mirror-buttons">
+        <button type="button" class="round" data-media="audio"><svg><use href="#i-mic"/></svg></button>
+        <button type="button" class="round" data-media="video"><svg><use href="#i-cam"/></svg></button>
+      </div>
+    </div>
+    <p id="lobbyNote" class="note" role="status"></p>
+    <label for="name">O seu nome</label>
+    <input id="name" maxlength="40" autocomplete="given-name" aria-describedby="nameHelp">
+    <p id="nameHelp" class="help"></p>
+    <button class="primary">Entrar na sessão</button>
+    <p class="help">Nada é gravado. O vídeo e o som seguem cifrados entre os dois aparelhos.</p>
+  </form>
+</main>
+
+<main id="session" class="session" hidden>
+  <canvas id="field" aria-label="Campo da constelação" tabindex="0"></canvas>
+
+  <section id="videos" class="videos" aria-label="Vídeo">
+    <div class="tile peer">
+      <video id="peerVideo" autoplay playsinline></video>
+      <p id="peerText" class="tile-text"></p>
+      <p class="tile-name"><span id="peerName"></span> <span id="peerMuted" hidden>sem som</span></p>
+      <button type="button" id="unmute" class="unmute" hidden>Ouvir</button>
+      <button type="button" id="talk" class="talk-toggle" aria-pressed="false" aria-label="Ver o vídeo em grande"><svg><use href="#i-expand"/></svg></button>
+    </div>
+    <div class="tile self">
+      <video id="selfVideo" autoplay muted playsinline></video>
+      <p class="tile-text">Câmara desligada</p>
+    </div>
+  </section>
+
+  <p id="offline" class="banner" role="status" hidden>A restabelecer a ligação…</p>
+  <p id="toast" class="toast" role="status" hidden></p>
+
+  <div class="lower">
+    <p id="empty" class="empty" hidden><span id="emptyText"></span></p>
+
+    <div id="placeBar" class="bar" hidden>
+      <p id="placeText"></p><button type="button" id="placeCancel" class="plain">Cancelar</button>
+    </div>
+    <div id="lookBar" class="bar" hidden>
+      <p id="lookText"></p><button type="button" id="lookBack" class="plain">Voltar ao campo</button>
+    </div>
+
+    <section id="panel" class="sheet panel" aria-label="Representante" hidden>
+      <div class="row">
+        <input id="label" data-edit maxlength="32" aria-label="Nome do representante" autocomplete="off" enterkeyhint="done">
+        <button type="button" id="deselect" class="icon" aria-label="Fechar"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div class="row">
+        <div class="group" data-edit>
+          <button type="button" id="turnLeft" class="icon" aria-label="Rodar 15 graus para um lado"><svg><use href="#i-left"/></svg></button>
+          <button type="button" id="turnRight" class="icon" aria-label="Rodar 15 graus para o outro lado"><svg><use href="#i-right"/></svg></button>
+        </div>
+        <div id="poses" class="segments" role="group" aria-label="Postura" data-edit>
+          <button type="button" data-pose="pe">De pé</button><button type="button" data-pose="baixo">Olha o chão</button><button type="button" data-pose="deitado">Deitado</button>
+        </div>
+      </div>
+      <div class="row">
+        <label class="slider" data-edit><span>Campo</span><input id="fieldSize" type="range" min="0" max="100" step="5"></label>
+        <div id="colors" class="colors" role="group" aria-label="Cor" data-edit></div>
+      </div>
+      <div class="row">
+        <button type="button" id="lookFrom" class="plain"><svg><use href="#i-eye"/></svg>Ver a partir daqui</button>
+        <button type="button" id="remove" class="plain danger" data-edit><svg><use href="#i-trash"/></svg>Retirar</button>
+      </div>
+    </section>
+
+    <section id="addSheet" class="sheet add" aria-label="Colocar representante" hidden>
+      <div class="row"><h2>Quem entra no campo?</h2>
+        <button type="button" id="addClose" class="icon" aria-label="Fechar"><svg><use href="#i-close"/></svg></button></div>
+      <div id="presets"></div>
+      <h3>Outro nome</h3>
+      <input id="customName" maxlength="32" placeholder="Nome (opcional)" aria-label="Nome do representante" autocomplete="off">
+      <div id="kinds" class="choices"></div>
+    </section>
+
+    <section id="menu" class="sheet menu" aria-label="Mais opções" hidden>
+      <button type="button" id="invite" class="host-only">Convidar o cliente</button>
+      <label class="host-only check"><span>O cliente pode mover</span><input type="checkbox" id="guestMoves" role="switch"></label>
+      <button type="button" id="saveImage">Guardar imagem do campo</button>
+      <button type="button" id="clear" class="host-only">Limpar o campo</button>
+      <button type="button" id="leave" class="danger"><span class="host-only">Terminar a sessão</span><span class="guest-only">Sair da sessão</span></button>
+    </section>
+
+    <nav class="dock" aria-label="Controlos da sessão">
+      <button type="button" data-media="audio"><svg><use href="#i-mic"/></svg><span>Som</span></button>
+      <button type="button" data-media="video"><svg><use href="#i-cam"/></svg><span>Câmara</span></button>
+      <button type="button" id="add" class="main" aria-expanded="false"><svg><use href="#i-add"/></svg><span>Colocar</span></button>
+      <button type="button" id="top" aria-pressed="false"><svg><use href="#i-top"/></svg><span>De cima</span></button>
+      <button type="button" id="undo"><svg><use href="#i-undo"/></svg><span>Anular</span></button>
+      <button type="button" id="more" aria-expanded="false"><svg><use href="#i-more"/></svg><span>Mais</span></button>
+    </nav>
+  </div>
+
+  <dialog id="inviteDialog">
+    <h2>Convidar o cliente</h2>
+    <p>Envie esta ligação ao seu cliente. Quem a tiver entra na sessão, sem criar conta.</p>
+    <input id="link" readonly aria-label="Ligação do convite">
+    <p id="inviteNote" class="note" role="status"></p>
+    <div class="actions">
+      <button type="button" id="copy" class="primary">Copiar ligação</button>
+      <button type="button" id="share" class="plain">Partilhar</button>
+      <form method="dialog"><button class="plain">Fechar</button></form>
+    </div>
+  </dialog>
+  <dialog id="endDialog">
+    <h2>Terminar a sessão?</h2>
+    <p>A chamada acaba para os dois e o campo é apagado. Se quiser ficar com ele, guarde primeiro a imagem.</p>
+    <form method="dialog" class="actions">
+      <button id="endYes" class="primary danger">Terminar a sessão</button>
+      <button class="plain">Continuar</button>
+    </form>
+  </dialog>
+  <dialog id="leaveDialog">
+    <h2>Sair da sessão?</h2>
+    <p>Pode voltar a entrar com a mesma ligação.</p>
+    <form method="dialog" class="actions">
+      <button id="leaveYes" class="primary">Sair da sessão</button>
+      <button class="plain">Continuar</button>
+    </form>
+  </dialog>
+</main>
+
+<main id="notice" class="lobby" hidden>
+  <div>
+    <h1 id="noticeTitle"></h1>
+    <p id="noticeText"></p>
+    <a class="primary" href="/">Ir para o início</a>
+  </div>
+</main>
+</body>
+</html>

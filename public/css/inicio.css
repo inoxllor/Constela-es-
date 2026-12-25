@@ -1,0 +1,24 @@
+.top { padding: 1rem 1.25rem; max-width: 76rem; margin: 0 auto; }
+.brand { display: inline-flex; align-items: center; gap: 0.625rem; color: inherit; text-decoration: none; font-weight: 700; font-size: 1.25rem; }
+main { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+.hero { display: grid; gap: 1rem; }
+.words { display: grid; gap: 1.125rem; align-content: center; max-width: 34rem; }
+h1 { font-size: clamp(2.375rem, 5.2vw, 3.875rem); }
+.words > p:not(.help) { font-size: 1.25rem; }
+#open { display: grid; gap: 0.75rem; justify-items: start; max-width: 20rem; }
+#codeBox { width: 100%; display: grid; gap: 0.25rem; }
+#codeBox label { font-weight: 700; }
+#demo { width: 100%; aspect-ratio: 1.15; display: block; }
+h2 { font-size: 2rem; }
+.how { margin-top: 3rem; }
+.how ol { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; }
+.how li { border-top: 1px solid #9fb0a6; padding: 0.875rem 0 1.25rem; }
+.how h3 { margin: 0 0 0.25rem; font-size: 1.25rem; }
+.privacy { margin-top: 3rem; background: var(--felt); color: #fff; border-radius: 20px; padding: 1.75rem 1.5rem; display: grid; gap: 0.875rem; }
+.privacy p { max-width: 62ch; }
+@media (min-width: 800px) {
+  .hero { grid-template-columns: 5fr 6fr; min-height: min(38rem, calc(100dvh - 5rem)); gap: 2rem; }
+  #demo { height: 100%; aspect-ratio: auto; }
+  .how ol { grid-template-columns: repeat(4, 1fr); gap: 1.75rem; }
+  .privacy { padding: 2.5rem; }
+}

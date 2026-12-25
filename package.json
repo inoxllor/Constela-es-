@@ -1,0 +1,21 @@
+{
+  "name": "constelacoes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sessões de constelação familiar à distância, com campo partilhado, áudio e vídeo",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/unit/*.test.js",
+    "test:e2e": "node --test test/e2e/*.test.js"
+  },
+  "dependencies": {
+    "@fontsource/alegreya": "^5.3.1",
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  }
+}

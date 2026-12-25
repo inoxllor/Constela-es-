@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Sessões de constelação familiar à distância. Terapeuta e cliente veem-se, ouvem-se e movem os mesmos representantes, ao mesmo tempo.">
+<meta name="theme-color" content="#d5ded6">
+<title>Constelações · Sessões à distância</title>
+<link rel="icon" href="/img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/inicio.css">
+<script type="module" src="/js/inicio.js"></script>
+</head>
+<body>
+<header class="top"><a href="/" class="brand"><img src="/img/icone.svg" alt="" width="32" height="32">Constelações</a></header>
+<main>
+  <section class="hero">
+    <div class="words">
+      <h1>O mesmo campo, visto pelos dois ao mesmo tempo</h1>
+      <p>Sessões de constelação familiar à distância. Terapeuta e cliente veem-se, ouvem-se e movem os mesmos representantes, no telemóvel ou no computador.</p>
+      <form id="open">
+        <div id="codeBox" hidden>
+          <label for="code">Código de terapeuta</label>
+          <input id="code" type="password" autocomplete="current-password">
+        </div>
+        <button class="primary">Abrir uma sessão</button>
+        <p id="error" class="note" role="alert"></p>
+      </form>
+      <p class="help">É cliente? Use a ligação que o seu terapeuta lhe enviou. Não precisa de conta.</p>
+    </div>
+    <canvas id="demo" role="img" aria-label="Exemplo de um campo com representantes que se aproximam e se voltam uns para os outros"></canvas>
+  </section>
+
+  <section class="how">
+    <h2>Como decorre uma sessão</h2>
+    <ol>
+      <li><h3>Convidar</h3><p>O terapeuta abre a sessão e envia uma ligação ao cliente. A chamada de vídeo começa assim que os dois entram.</p></li>
+      <li><h3>Colocar</h3><p>Cada representante recebe um nome, um lugar e uma direção. Pode ser uma pessoa da família ou um tema, como um sintoma ou o trabalho.</p></li>
+      <li><h3>Mover</h3><p>Os dois veem cada passo no momento em que acontece. O terapeuta decide se o cliente também move os representantes.</p></li>
+      <li><h3>Fechar</h3><p>No fim, pode guardar uma imagem do campo. Depois a sessão termina e o campo é apagado do servidor.</p></li>
+    </ol>
+  </section>
+
+  <section class="privacy">
+    <h2>O que fica entre os dois</h2>
+    <p>A chamada segue cifrada entre os dois aparelhos e nada é gravado. Os nomes e as posições ficam na memória do servidor durante a sessão, e uma cópia fica no aparelho do terapeuta até ele a terminar.</p>
+    <p>A constelação familiar não substitui acompanhamento médico ou psicológico. Numa emergência, ligue 112.</p>
+  </section>
+</main>
+</body>
+</html>
