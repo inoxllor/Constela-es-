@@ -1,4 +1,4 @@
-// Gera em docs/ a versão só de prática, para o GitHub Pages: ficheiros estáticos, sem servidor.
+// Gera em site-praticar/ a versão só de prática, para o GitHub Pages: ficheiros estáticos, sem servidor.
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -65,8 +65,6 @@ export async function build(out) {
   for (const f of ['three.module.js', 'three.core.js']) await cp(join(MODULES, 'three/build', f), join(out, 'vendor/three', f));
   await cp(join(MODULES, 'three/LICENSE'), join(out, 'vendor/three/LICENSE'));
   await cp(join(PUBLIC, 'img/icone.svg'), join(out, 'img/icone.svg'));
-  // O GitHub publica os ficheiros tal como estão.
-  await write('.nojekyll', '');
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) await build(join(ROOT, 'docs'));
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await build(join(ROOT, 'site-praticar'));

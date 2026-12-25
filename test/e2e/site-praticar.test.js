@@ -3,22 +3,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { build } from '../../scripts/site-praticar.js';
 
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
-const DOCS = fileURLToPath(new URL('../../docs', import.meta.url));
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2' };
 const PREFIX = '/Constela-es-/';
 
 test('praticar no GitHub Pages, no telemóvel', { timeout: 100000 }, async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'praticar-'));
+  t.after(() => rm(dir, { recursive: true }));
+  await build(dir);
   const missing = [];
   const server = createServer(async (req, res) => {
     const { pathname } = new URL(req.url, 'http://x');
     try {
       assert.ok(pathname.startsWith(PREFIX));
       const file = pathname.slice(PREFIX.length) || 'index.html';
-      const body = await readFile(`${DOCS}/${file}`);
+      const body = await readFile(join(dir, file));
       res.writeHead(200, { 'Content-Type': TYPES[file.split('.').pop()] }).end(body);
     } catch {
       missing.push(pathname);

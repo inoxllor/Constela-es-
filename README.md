@@ -29,7 +29,9 @@ Os representantes dizem o que sentem em cada lugar. São vozes simuladas por reg
 
 ### Versão no GitHub Pages
 
-A pasta `docs/` tem uma versão só de prática: campo livre, casos e frases, sem servidor, código de entrada, áudio ou vídeo. É gerada a partir de `public/` com `npm run praticar`; não a edite à mão. Para a publicar, em *Settings > Pages*, escolha *Deploy from a branch*, este ramo e a pasta `/docs`. Qualquer pessoa com o endereço pode usá-la. Os estudos ficam no navegador de cada um e não passam para o site das sessões.
+Em https://inoxllor.github.io/Constela-es-/ fica uma versão só de prática: campo livre, casos e frases, sem servidor, código de entrada, áudio ou vídeo. O processo `.github/workflows/praticar.yml` corre os testes, monta-a a partir de `public/` e publica-a a cada alteração neste ramo. Só é preciso escolher uma vez, em *Settings > Pages > Source*, a opção *GitHub Actions*.
+
+`npm run praticar` monta a mesma versão em `site-praticar/`, para a ver neste computador. Qualquer pessoa com o endereço pode usá-la. Os estudos ficam no navegador de cada um e não passam para o site das sessões.
 
 ## Numa sessão
 
