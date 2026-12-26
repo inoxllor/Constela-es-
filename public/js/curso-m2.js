@@ -3,6 +3,7 @@ export default {
   id: 'm2',
   title: 'O olhar sistémico',
   line: 'Ver a família como um todo, partir de factos e observar antes de interpretar.',
+  cover: [0, 1],
   aims: ['Explicar o que é um sistema e quem faz parte de um sistema familiar.', 'Separar factos, observações e interpretações.', 'Desenhar um genograma simples.'],
   sections: [
     ['A família como sistema', [
@@ -39,12 +40,13 @@ export default {
     ]],
     ['Causas em círculo', [
       'Costumamos explicar em linha reta: ele cala-se porque ela grita. O olhar sistémico repara no círculo: ele cala-se, ela levanta a voz para o alcançar, ele cala-se mais. Cada um vive o seu gesto como resposta ao do outro.',
-      'Perguntas em círculo ajudam a ver isto: “Quando a sua mãe se zanga, quem se aproxima dela? E o que faz o seu pai nesse momento? Quem repara primeiro que a tensão está a subir?”',
-      'O círculo descreve hábitos entre pessoas com poder parecido. Não serve para explicar a violência. Quem agride é responsável, faça o outro o que fizer.',
+      'Perguntas em círculo ajudam a ver isto:',
+      { say: ['“Quando a sua mãe se zanga, quem se aproxima dela? E o que faz o seu pai nesse momento? Quem repara primeiro que a tensão está a subir?”'] },
+      { care: 'O círculo descreve hábitos entre pessoas com poder parecido. Não serve para explicar a violência. Quem agride é responsável, faça o outro o que fizer.' },
     ]],
     ['Observar com método', [
       'Diante de um campo, siga sempre a mesma ordem. Evita saltar para a história mais emocionante.',
-      { list: [
+      { steps: [
         '**Quem está e quem falta.** Conte as pessoas e compare com os factos.',
         '**Para onde olha cada um.** Siga cada olhar até ao fim, mesmo que acabe no vazio.',
         '**Distâncias.** Quem está mais perto de quem? Há grupos? Alguém isolado?',
@@ -68,6 +70,7 @@ export default {
   examples: [
     {
       title: 'A mesma imagem, três frases',
+      after: 'Factos, observações e interpretações',
       story: 'Num exercício, três alunos olham para o campo colocado por Hugo, 29 anos, e dizem o que veem.',
       frames: [
         ['O campo de Hugo', [['Mãe', 'mulher', -1.6, -0.4, 'Hugo'], ['Pai', 'homem', 2.4, -1.2, 45], ['Hugo', 'homem', -0.4, 0.6, 'Pai']], 'A primeira aluna diz: “O pai abandonou-os.” O segundo diz: “A mãe controla o filho.” A terceira diz: “A mãe olha para o Hugo, o Hugo olha para o pai e o pai olha para fora.”'],
@@ -77,6 +80,7 @@ export default {
     },
     {
       title: 'Uma hipótese que caiu',
+      after: 'Observar com método',
       story: 'Sara, 45 anos, queixa-se de cansaço em casa. O terapeuta pensa que falta apoio dos pais dela e coloca-os atrás.',
       frames: [
         ['Com os pais atrás', [['Sara', 'mulher', 0, 0.6, 0], ['Mãe', 'mulher', -0.7, -1.2, 'Sara'], ['Pai', 'homem', 0.7, -1.2, 'Sara']], 'O terapeuta espera alívio. Sara diz: “Sinto-me empurrada. Ainda mais cansada.”'],

@@ -3,6 +3,7 @@ export default {
   id: 'm1',
   title: 'Origens e contexto',
   line: 'De onde vem o método, quem o influenciou e porque continua a ser discutido.',
+  cover: [0, 0],
   aims: ['Situar Bert Hellinger e o percurso que o levou às constelações.', 'Reconhecer as influências de outros métodos.', 'Conhecer as principais críticas desde o início da formação.'],
   sections: [
     ['O que é uma constelação familiar', [
@@ -48,7 +49,7 @@ export default {
       'Quando ler um livro clássico, faça duas colunas. Numa escreva o que observou e pode verificar com o cliente. Na outra, o que é convicção do autor. Vai precisar das duas para falar com clareza do seu trabalho.',
     ]],
     ['O que não é uma constelação', [
-      { list: [
+      { avoid: [
         'Não é um **teatro**: ninguém representa bem ou mal.',
         'Não é uma **adivinhação**: não revela o passado nem o futuro.',
         'Não é um **ritual religioso**, embora possa tocar em questões de fé.',
@@ -60,6 +61,7 @@ export default {
   examples: [
     {
       title: 'A primeira imagem de Marta',
+      after: 'O que é uma constelação familiar',
       story: 'Marta, 38 anos, nunca viu uma constelação. Diz: “Sinto-me sempre de fora em minha casa.” O terapeuta pede-lhe que coloque os pais, o irmão e ela própria, sem pensar muito.',
       frames: [
         ['O que Marta colocou', [['Mãe', 'mulher', -0.9, -0.8, 'Irmão'], ['Pai', 'homem', 0.9, -0.8, 'Irmão'], ['Irmão', 'homem', 0, 0.7, 'Mãe'], ['Marta', 'mulher', 3, 1.4, 90]], 'Os pais olham para o irmão. Marta está longe e virada para fora. Nada disto prova que os pais a esqueceram. É a imagem que ela traz.'],
@@ -69,6 +71,7 @@ export default {
     },
     {
       title: 'A mesma família, dois estilos',
+      after: 'As três gerações do método',
       story: 'Num grupo de formação, dois terapeutas trabalham o mesmo tema fictício: um pai que perdeu o irmão em criança e um filho muito protetor.',
       frames: [
         ['A imagem de partida', [['Pai', 'homem', -1, 0, 270], ['Filho', 'menino', 0.4, 0, 'Pai'], ['Tio', 'menino', -3, 0, 'Pai', 'deitado']], 'O pai olha para o irmão que morreu. O filho segue o pai com os olhos.'],

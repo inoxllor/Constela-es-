@@ -2,7 +2,7 @@
 import { KINDS } from './shared.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-const make = (tag, attrs, ...children) => {
+export const make = (tag, attrs, ...children) => {
   const n = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
   n.append(...children);
@@ -43,11 +43,58 @@ export function frameBox(frames) {
   return [(Math.max(...xs) + Math.min(...xs) - w) / 2, (Math.max(...zs) + Math.min(...zs) - h) / 2 + 0.1, w, h];
 }
 
+/** Enquadramento de uma miniatura: só as figuras, na proporção pedida. */
+export function thumbBox(people, ratio = 4 / 3) {
+  const [x, y, w, h] = frameBoxOf(people, 1.5, 1.5);
+  const [W, H] = w / h > ratio ? [w, w / ratio] : [h * ratio, h];
+  return [x - (W - w) / 2, y - (H - h) / 2, W, H];
+}
+function frameBoxOf(people, padX, padZ) {
+  const [xs, zs] = [people.map((p) => p[2]), people.map((p) => p[3])];
+  const [x, z] = [Math.min(...xs), Math.min(...zs)];
+  return [x - padX / 2, z - padZ / 2, Math.max(...xs) - x + padX, Math.max(...zs) - z + padZ];
+}
+
+/** O desenho de uma figura, centrado em 0,0 e virado para baixo. */
+export function body(p) {
+  const g = make('g', {});
+  const fill = KINDS[p.kind].color;
+  if (!p.person) g.append(make('rect', { x: -0.3, y: -0.3, width: 0.6, height: 0.6, rx: 0.1, fill, class: 'body' }));
+  else if (p.pose === 'deitado') g.append(make('rect', { x: -0.22, y: -0.55, width: 0.44, height: 1.1, rx: 0.22, fill, class: 'body lying' }));
+  else {
+    const reach = p.pose === 'baixo' ? 0.62 : 1.05;
+    g.append(make('path', { d: `M-.2 .1L-.36 ${reach}L.36 ${reach}L.2 .1Z`, class: 'gaze' }),
+      make('path', { d: 'M-.2 .22L0 .56L.2 .22Z', fill, class: 'body' }),
+      make('circle', { r: p.kind === 'bebe' ? 0.22 : p.kind.startsWith('menin') ? 0.26 : 0.32, fill, class: 'body' }));
+  }
+  return g;
+}
+/** Os objetos não têm frente: ficam sempre direitos. */
+export const placed = ({ x, z, deg, person }) => `translate(${x} ${z}) rotate(${person ? -deg : 0})`;
+/** Altura do nome: por baixo da figura, ou por cima quando em baixo há outra. */
+export const nameShift = (p, list) => (list.some((o) => o !== p && Math.abs(o.x - p.x) < 0.95 && o.z - p.z > 0.2 && o.z - p.z < 1.25) ? -0.5 : 0.82);
+export const nameTag = (label) => {
+  const text = make('text', { class: 'name' });
+  text.textContent = label;
+  return text;
+};
+export const ground = ([x, y, width, height]) => make('rect', { x, y, width, height, rx: 0.3, class: 'ground' });
+
+/** Miniatura sem nomes, só para enfeitar: o título do módulo já diz o que é. */
+export function thumb(people) {
+  const box = thumbBox(people);
+  const svg = make('svg', { viewBox: box.join(' '), class: 'field thumb', 'aria-hidden': 'true' });
+  for (const p of readFrame(people)) {
+    const g = body(p);
+    g.setAttribute('transform', placed(p));
+    svg.append(g);
+  }
+  return svg;
+}
+
 export function picture(people, box, before = []) {
   const list = readFrame(people);
-  const [x, y, w, h] = box;
-  const svg = make('svg', { viewBox: box.join(' '), class: 'field', role: 'img', 'aria-label': describe(people) },
-    make('rect', { x, y, width: w, height: h, rx: 0.3, class: 'ground' }));
+  const svg = make('svg', { viewBox: box.join(' '), class: 'field', role: 'img', 'aria-label': describe(people) }, ground(box));
   for (const p of list) {
     const old = before.find((o) => o[0] === p.label);
     if (old && Math.hypot(old[2] - p.x, old[3] - p.z) > 0.35) {
@@ -55,23 +102,15 @@ export function picture(people, box, before = []) {
     }
   }
   for (const p of list) {
-    const g = make('g', { transform: `translate(${p.x} ${p.z}) rotate(${-p.deg})` });
-    const fill = KINDS[p.kind].color;
-    if (!p.person) g.append(make('rect', { x: -0.3, y: -0.3, width: 0.6, height: 0.6, rx: 0.1, fill, class: 'body', transform: `rotate(${p.deg})` }));
-    else if (p.pose === 'deitado') g.append(make('rect', { x: -0.22, y: -0.55, width: 0.44, height: 1.1, rx: 0.22, fill, class: 'body lying' }));
-    else {
-      const reach = p.pose === 'baixo' ? 0.62 : 1.05;
-      g.append(make('path', { d: `M-.2 .1L-.36 ${reach}L.36 ${reach}L.2 .1Z`, class: 'gaze' }),
-        make('path', { d: 'M-.2 .22L0 .56L.2 .22Z', fill, class: 'body' }),
-        make('circle', { r: p.kind === 'bebe' ? 0.22 : p.kind.startsWith('menin') ? 0.26 : 0.32, fill, class: 'body' }));
-    }
+    const g = body(p);
+    g.setAttribute('transform', placed(p));
     svg.append(g);
   }
-  // Os nomes ficam por cima de tudo. Passam para o lado de cima quando em baixo há outra figura.
+  // Os nomes ficam por cima de tudo.
   for (const p of list) {
-    const blocked = list.some((o) => o !== p && Math.abs(o.x - p.x) < 0.95 && o.z - p.z > 0.2 && o.z - p.z < 1.25);
-    const text = make('text', { x: p.x, y: p.z + (blocked ? -0.5 : 0.82), class: 'name' });
-    text.textContent = p.label;
+    const text = nameTag(p.label);
+    text.setAttribute('x', p.x);
+    text.setAttribute('y', p.z + nameShift(p, list));
     svg.append(text);
   }
   return svg;

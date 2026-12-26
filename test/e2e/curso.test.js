@@ -15,8 +15,16 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await page.click('text=Abrir o curso');
     await heading('Curso de constelações familiares');
     assert.equal(await page.locator('.modules li').count(), 10);
+    assert.equal(await page.title(), 'Curso de constelações familiares');
     await fits();
     await shot(`curso-inicio-${device}`);
+    await page.click('.hero >> text=Ver o movimento');
+    await page.waitForSelector('.hero >> text=Marta vira-se');
+    await shot(`curso-inicio-movido-${device}`);
+    await page.click('text=Começar o curso');
+    await heading('Origens e contexto');
+    await page.click('.top >> text=Módulos');
+    await page.waitForSelector('text=Continuar no módulo 1');
     for (let i = 1; i <= 10; i++) {
       await page.goto(`${site}curso.html#m${i}`);
       await page.waitForSelector(`text=Módulo ${i} de 10`);
@@ -27,11 +35,29 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await heading('As ordens do amor');
     await shot(`curso-modulo-${device}`);
 
-    // Exemplos com imagens, glossário e fichas de uma folha
-    await page.click('.contents >> text=Exemplos comentados');
-    await page.waitForFunction(() => document.activeElement.textContent === 'Exemplos comentados');
+    // Índice, exemplos junto da secção que ilustram e figuras em movimento
+    if (device === 'telemovel') await page.click('.contents summary');
+    await page.click('.contents >> text=Exemplo: A tia Lurdes');
+    await page.waitForFunction(() => document.activeElement.textContent === 'A tia Lurdes');
     assert.equal(await page.locator('.example svg[role=img]').count(), 5);
     await shot(`curso-exemplos-${device}`);
+    const card = page.locator('.example', { hasText: 'A tia Lurdes' });
+    const spot = () => card.locator('.stage .name', { hasText: 'Lurdes' }).getAttribute('x');
+    await card.locator('text=Ver o movimento').click();
+    await card.locator('.stage >> text=A tia entra, longe').waitFor();
+    assert.ok(await card.locator('.stage svg').evaluate((s) => { const r = s.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'o campo ficou fora do ecrã');
+    await card.locator('text=Avançar').click();
+    await card.locator('.stage >> text=A mãe vê a irmã').waitFor();
+    for (let i = 0; i < 50 && await spot() !== '-2.6'; i++) await page.waitForTimeout(100);
+    assert.equal(await spot(), '-2.6');
+    await shot(`curso-movimento-${device}`);
+    await fits();
+    await card.locator('text=Recuar').click();
+    await card.locator('.stage >> text=A tia entra, longe').waitFor();
+    await card.locator('text=Ver todas').click();
+    assert.equal(await card.locator('.frames:visible').count(), 1);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForFunction(() => document.querySelector('.reading-bar').style.transform === 'scaleX(1)');
     await page.goto(`${site}curso.html#glossario`);
     await heading('Glossário');
     await shot(`curso-glossario-${device}`);

@@ -3,6 +3,7 @@ export default {
   id: 'm9',
   title: 'Trabalho individual e à distância',
   line: 'Bonecos, objetos, âncoras no chão e o campo virtual.',
+  cover: [0, 1],
   aims: ['Conduzir uma sessão individual com figuras.', 'Adaptar o trabalho ao ecrã.', 'Preparar a segurança de uma sessão à distância.'],
   sections: [
     ['Sem grupo', [
@@ -19,7 +20,7 @@ export default {
       'Com **âncoras no chão**, folhas com o nome e uma seta, o cliente põe-se de pé em cada lugar e nota o que sente. Entre lugares, saia por um momento para um ponto neutro.',
     ]],
     ['Conduzir passo a passo', [
-      { list: [
+      { steps: [
         'Encontrar a questão e recolher os factos.',
         'Escolher as figuras: primeiro o cliente e quem é central no tema.',
         'Deixar o cliente colocar em silêncio.',
@@ -43,7 +44,7 @@ export default {
         'Não grave sem consentimento claro e dado antes.',
         'Reserve mais tempo para o fecho. Ao desligar, a pessoa fica sozinha.',
       ] },
-      'Há situações em que a distância não serve: crise aguda, risco de suicídio, violência em casa ou falta de privacidade.',
+      { care: 'Há situações em que a distância não serve: crise aguda, risco de suicídio, violência em casa ou falta de privacidade.' },
     ]],
     ['Constelar sozinho', [
       'Trabalhar a sua própria história com figuras pode ser um bom exercício de observação. Escolha temas leves e escreva o que nota. Se o tema for pesado, faça-o acompanhado.',
@@ -84,7 +85,7 @@ export default {
         'Afaste as figuras no campo ou esconda a imagem por um momento.',
         'Pergunte se quer continuar, parar ou só conversar.',
       ] },
-      'Não desligue enquanto a pessoa não estiver de volta. Se não ficar bem, telefone ao contacto combinado.',
+      { care: 'Não desligue enquanto a pessoa não estiver de volta. Se não ficar bem, telefone ao contacto combinado.' },
     ]],
     ['Grupos em linha', [
       'Também se trabalha com grupos por vídeo. Os representantes ficam em suas casas e dizem o que sentem, ou movem figuras num campo partilhado. Limite o número de pessoas, peça câmaras ligadas e nomes visíveis, e feche a sala a quem chega tarde.',
@@ -94,6 +95,7 @@ export default {
   examples: [
     {
       title: 'A decisão de Nuno, com cinco figuras',
+      after: 'Usar bem o campo virtual',
       story: 'Nuno, 34 anos, recebeu uma proposta de trabalho em Bruxelas. Os pais têm um café em Viseu e contam com ele. Sessão individual, no campo virtual.',
       frames: [
         ['Nuno entre dois lados', [['Nuno', 'homem', 0, 0.4, 0], ['Mãe', 'mulher', -2, -0.6, 'Nuno'], ['Pai', 'homem', -1.6, 0.8, 'Nuno'], ['Bruxelas', 'casa', 2.4, 0.2, 'Nuno']], 'Nuno coloca-se virado para nenhum dos lados. “Se escolher um, perco o outro.”'],
@@ -104,6 +106,7 @@ export default {
     },
     {
       title: 'A ligação que caiu',
+      after: 'Segurança à distância',
       story: 'Sessão à distância com Rita, 41 anos. A meio de uma frase para a avó, a imagem congela e a chamada cai.',
       frames: [
         ['No momento da falha', [['Rita', 'mulher', 0.8, 0.6, 'Avó'], ['Avó', 'mulher', -1, -0.4, 'Rita']], 'Rita estava a chorar. O terapeuta telefona de imediato, como tinham combinado no início.'],

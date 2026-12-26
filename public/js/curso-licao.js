@@ -1,0 +1,81 @@
+// As peças de uma lição: texto, frases a dizer, avisos, passos e exemplos com imagens.
+import { bullets, button, el, rich } from './curso-dom.js';
+import { frameBox, picture } from './curso-imagem.js';
+import { stage } from './curso-movimento.js';
+
+const WORDS_PER_MINUTE = 200;
+const wordsOf = (b) => (typeof b === 'string' ? [b] : Object.values(b).flat());
+/** Tempo de leitura da lição, com os exemplos. */
+export function minutes(m) {
+  const text = [...m.sections.flatMap(([title, blocks]) => [title, ...blocks.flatMap(wordsOf)]),
+    ...m.examples.flatMap((x) => [x.story, x.lesson, ...x.frames.map(([, , t]) => t)])].join(' ');
+  return Math.round(text.split(/\s+/).length / WORDS_PER_MINUTE);
+}
+
+const items = (list, className, tag = 'ul') => el(tag, { className }, ...list.map((t) => el('li', {}, el('span', {}, ...rich(t)))));
+/** Blocos de uma secção: texto, { list }, { steps }, { avoid }, { say } e { care }. */
+export function block(b) {
+  if (typeof b === 'string') return el('p', {}, ...rich(b));
+  if (b.steps) return items(b.steps, 'steps', 'ol');
+  if (b.avoid) return items(b.avoid, 'avoid');
+  if (b.say) return items(b.say, 'say');
+  if (b.care) return el('div', { className: 'care' }, el('strong', { textContent: 'Atenção' }), el('p', {}, ...rich(b.care)));
+  return bullets(b.list);
+}
+
+/** As imagens lado a lado e, a pedido, num só campo em que as figuras se movem. */
+export function example(x, title, legend) {
+  const box = frameBox(x.frames);
+  const still = el('div', { className: 'frames' }, ...x.frames.map(([name, people, text], i) => el('figure', {},
+    picture(people, box, x.frames[i - 1]?.[1]), el('figcaption', {}, el('strong', { textContent: name }), el('p', { textContent: text })))));
+  const card = el('article', { className: 'example' }, title, el('p', { textContent: x.story }));
+  if (legend) card.append(el('p', { className: 'help', textContent: 'História inventada para estudo. O campo é visto de cima, e o bico de cada figura mostra para onde olha. O tracejado mostra de onde a figura veio.' }));
+  card.append(still);
+  if (x.frames.length > 1) card.append(player(x, box, still));
+  card.append(el('p', { className: 'lesson' }, el('strong', { textContent: 'O que se aprende. ' }), x.lesson));
+  return card;
+}
+
+function player(x, box, still) {
+  const last = x.frames.length - 1;
+  let at = 0;
+  let field = null;
+  const name = el('strong');
+  const text = el('p');
+  const caption = el('figcaption', {}, name, text);
+  caption.setAttribute('role', 'status');
+  const view = el('figure', { className: 'stage', hidden: true });
+  const step = (i, animate) => {
+    at = i;
+    field.go(i, animate);
+    [name.textContent, , text.textContent] = x.frames[i];
+    back.disabled = i === 0;
+    play.textContent = i < last ? 'Avançar' : 'Ver de novo';
+  };
+  const play = button('Ver o movimento', 'primary', () => {
+    if (!field) {
+      field = stage(x.frames, box);
+      view.append(field.svg, caption);
+    }
+    if (view.hidden) {
+      view.hidden = false;
+      still.classList.add('off');
+      back.hidden = close.hidden = false;
+      step(0, false);
+      step(1);
+      // As imagens que saíram podem ter deslocado a página.
+      view.scrollIntoView({ block: 'nearest' });
+    } else if (at < last) step(at + 1);
+    else step(0);
+  });
+  const back = button('Recuar', 'plain', () => step(at - 1));
+  const close = button('Ver todas', 'plain', () => {
+    view.hidden = true;
+    still.classList.remove('off');
+    back.hidden = close.hidden = true;
+    play.textContent = 'Ver o movimento';
+    play.focus();
+  });
+  back.hidden = close.hidden = true;
+  return el('div', { className: 'player noprint' }, view, el('div', { className: 'actions' }, play, back, close));
+}

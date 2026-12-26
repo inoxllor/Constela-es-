@@ -3,12 +3,13 @@ export default {
   id: 'm5',
   title: 'Pais e filhos',
   line: 'Receber a vida, o movimento interrompido, a adoção e os pais separados.',
+  cover: [1, 1],
   aims: ['Explicar o que significa tomar a vida dos pais.', 'Reconhecer um movimento interrompido e trabalhar com cuidado.', 'Dar lugar às duas famílias na adoção e aos dois pais na separação.'],
   sections: [
     ['Tomar a vida', [
       'Na linguagem das constelações, **tomar** é receber por inteiro. Tomar os pais quer dizer reconhecer que a vida veio através deles, tal como são. Não quer dizer gostar de tudo, concordar com tudo ou esquecer o que faltou.',
       'Muitos adultos continuam à espera de pais diferentes. Enquanto esperam, ficam presos ao que não tiveram. O passo que se propõe é olhar para o que veio, agradecer isso e tratar do resto como adulto.',
-      'Este passo não se força. Quem foi maltratado pode reconhecer de onde veio a vida e, ao mesmo tempo, manter distância. Dizer a uma vítima que tem de honrar quem a agrediu causa novo dano.',
+      { care: 'Este passo não se força. Quem foi maltratado pode reconhecer de onde veio a vida e, ao mesmo tempo, manter distância. Dizer a uma vítima que tem de honrar quem a agrediu causa novo dano.' },
     ]],
     ['Grandes e pequenos', [
       'Os pais dão e os filhos recebem. Quando os pais envelhecem, os filhos podem cuidar deles, mas continuam a ser filhos: ajudam sem passar a mandar.',
@@ -17,7 +18,7 @@ export default {
     ['O movimento interrompido', [
       'Uma criança pequena procura a mãe ou o pai com o corpo todo. Se há uma separação precoce, como um internamento, uma doença, uma morte ou uma ausência longa, esse movimento pode ficar a meio. Mais tarde, a pessoa aproxima-se de alguém e, no momento de chegar, recua.',
       'No campo vê-se muitas vezes um filho que quer ir e não vai, ou que olha para o lado. O trabalho é lento: virar, olhar, dar um passo, parar, respirar. Quem marca o ritmo é o cliente.',
-      'Reviver uma separação precoce pode ser muito intenso. Não o tente sem experiência, sem supervisão e sem tempo para acompanhar a pessoa depois.',
+      { care: 'Reviver uma separação precoce pode ser muito intenso. Não o tente sem experiência, sem supervisão e sem tempo para acompanhar a pessoa depois.' },
     ]],
     ['Adoção', [
       'Uma pessoa adotada tem duas famílias: a que lhe deu a vida e a que cuidou dela. Costuma ajudar que os pais adotivos reconheçam os biológicos e não falem mal deles.',
@@ -26,13 +27,15 @@ export default {
     ['Pais separados', [
       'O casal pode terminar, mas os dois continuam a ser pais. O que mais pesa num filho é ter de escolher um ou ouvir desprezo pelo outro.',
       'Uma imagem útil: os pais a uma distância em que ambos respirem, e o filho num lugar de onde possa ir a cada um.',
-      'Há uma exceção clara. Quando existe violência ou abuso, a proteção da criança vem primeiro, e o contacto é decidido por quem tem essa responsabilidade, como o tribunal.',
+      { care: 'Há uma exceção clara. Quando existe violência ou abuso, a proteção da criança vem primeiro, e o contacto é decidido por quem tem essa responsabilidade, como o tribunal.' },
     ]],
     ['Trabalhar com crianças', [
       'Em geral são os pais que constelam, pelo filho e sem ele. Assim a criança não carrega a sessão. Se os adultos arrumarem o que é deles, o filho costuma ter mais espaço.',
     ]],
     ['Tomar o que houve e procurar o resto', [
-      'Uma frase clássica resume uma saída possível: “O que não pude receber de ti, recebo agora de outros.” Reconhece a falta sem ficar preso a ela. Um professor, uma avó, um amigo ou um terapeuta podem ter dado parte do que faltou, e também merecem ser vistos.',
+      'Uma frase clássica resume uma saída possível:',
+      { say: ['“O que não pude receber de ti, recebo agora de outros.”'] },
+      'Reconhece a falta sem ficar preso a ela. Um professor, uma avó, um amigo ou um terapeuta podem ter dado parte do que faltou, e também merecem ser vistos.',
       'Três atitudes costumam prender: exigir (“ainda me deves”), desprezar (“não preciso de ti para nada”) e salvar (“se eu me esforçar, vais ser feliz”). Em todas, o filho fica maior do que o pai ou do que a mãe.',
     ]],
     ['Quem precisa de quem', [
@@ -48,7 +51,7 @@ export default {
         'Se vier choro, mantenha os olhos abertos e o contacto com a sala.',
         'Aceite parar a meio. Meio caminho com presença vale mais do que um abraço ausente.',
       ] },
-      'A decisão de tocar ou abraçar é sempre do cliente. Alguns livros descrevem terapeutas que seguram o cliente nos braços até ele ceder. Não o faça.',
+      { care: 'A decisão de tocar ou abraçar é sempre do cliente. Alguns livros descrevem terapeutas que seguram o cliente nos braços até ele ceder. Não o faça.' },
     ]],
     ['Famílias com muitas casas', [
       'Padrastos e madrastas têm um lugar difícil: chegam depois, cuidam muito e nem sempre são reconhecidos. Ajuda dizer com clareza “não sou o teu pai, e podes contar comigo”.',
@@ -63,6 +66,7 @@ export default {
   examples: [
     {
       title: 'Meio passo',
+      after: 'Aproximar com segurança',
       story: 'Teresa, 42 anos, esteve internada dois meses quando tinha um ano. Hoje afasta-se quando o marido a abraça. Os pais estão vivos e dão-se bem com ela.',
       frames: [
         ['Longe e de lado', [['Teresa', 'mulher', 2.2, 0.8, 90], ['Mãe', 'mulher', -1.4, -0.4, 'Teresa']], 'A mãe olha. Teresa está virada para fora e diz: “Sei que está ali. Não consigo virar-me.”'],
@@ -73,6 +77,7 @@ export default {
     },
     {
       title: 'Duas famílias para o Tomás',
+      after: 'Adoção',
       story: 'Os pais adotivos de Tomás, 9 anos, vêm sem ele. O rapaz perguntou pela mãe biológica e a casa ficou em silêncio.',
       frames: [
         ['O silêncio', [['Tomás', 'menino', 0, 0.8, 90], ['Mãe', 'mulher', -1.2, -0.6, 'Tomás'], ['Pai', 'homem', -0.2, -1.2, 'Tomás']], 'O representante de Tomás olha para fora. Os pais olham para ele, preocupados.'],

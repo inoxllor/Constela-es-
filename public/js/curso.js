@@ -3,8 +3,10 @@ import { CASES } from './casos.js';
 import { lessonById } from './licoes.js';
 import { MODULES } from './curso-modulos.js';
 import { glossary, sheets } from './curso-apoio.js';
-import { bullets, button, el, link, rich } from './curso-dom.js';
-import { frameBox, picture } from './curso-imagem.js';
+import { bullets, button, el, link } from './curso-dom.js';
+import { frameBox, thumb } from './curso-imagem.js';
+import { block, example, minutes } from './curso-licao.js';
+import { stage } from './curso-movimento.js';
 import { countSeen, read, save, saveQuiz } from './curso-progresso.js';
 import { BANK, drawExam, drawQuiz, EXAM_SIZE, grade, isPass, PASS, question, QUIZ_SIZE, validPaper } from './curso-prova.js';
 import { PATHS } from './site.js';
@@ -12,37 +14,85 @@ import { PATHS } from './site.js';
 const root = document.getElementById('course');
 const needed = (total) => Math.ceil(total * PASS);
 
-function show(title, ...nodes) {
-  document.title = `${title} · Curso de constelações familiares`;
-  const h1 = el('h1', { textContent: title, tabIndex: -1 });
-  root.classList.remove('sheet');
-  root.replaceChildren(h1, ...nodes);
+const COURSE = 'Curso de constelações familiares';
+let leave = new AbortController();
+
+/** Troca a página inteira e desliga o que a anterior estava a ouvir. */
+function paint(title, className, ...nodes) {
+  leave.abort();
+  leave = new AbortController();
+  document.title = title === COURSE ? COURSE : `${title} · ${COURSE}`;
+  root.className = className;
+  root.replaceChildren(...nodes);
   scrollTo(0, 0);
+}
+
+function show(title, ...nodes) {
+  const h1 = el('h1', { textContent: title, tabIndex: -1 });
+  paint(title, '', h1, ...nodes);
   return h1;
+}
+
+const passedQuiz = (m) => { const q = read().quiz[m.id]; return Boolean(q) && isPass(q.best, q.total); };
+
+/** Por onde continuar: o módulo aberto por último, ou o primeiro que falta se esse já está feito. */
+function resume() {
+  const place = MODULES.find((m) => m.id === read().place);
+  if (place && !passedQuiz(place)) return place;
+  return MODULES.find((m) => !passedQuiz(m));
+}
+
+function hero() {
+  const { place, quiz } = read();
+  const m = resume();
+  const started = Boolean(place) || Object.keys(quiz).length > 0;
+  const start = !m ? link('#teste', 'Ir para o teste final', 'primary light')
+    : link(`#${m.id}`, started ? `Continuar no módulo ${MODULES.indexOf(m) + 1}` : 'Começar o curso', 'primary light');
+  const { frames } = MODULES[0].examples[0];
+  const field = stage(frames, frameBox(frames));
+  const lines = ['Marta colocou a família assim. Está longe e virada para fora.', 'Marta vira-se e os outros olham para ela. A imagem é outra.'];
+  const caption = el('p', { textContent: lines[0] });
+  caption.setAttribute('role', 'status');
+  let at = 0;
+  const move = button('Ver o movimento', 'ghost', () => {
+    at = 1 - at;
+    field.go(at);
+    caption.textContent = lines[at];
+    move.textContent = at ? 'Voltar ao início' : 'Ver o movimento';
+  });
+  const h1 = el('h1', { textContent: COURSE, tabIndex: -1 });
+  return [h1, el('section', { className: 'hero' },
+    el('div', { className: 'hero-text' }, h1,
+      el('p', { className: 'lead', textContent: `Dez módulos para ler ao seu ritmo, com exercícios no campo virtual e um quiz em cada um. No fim, um teste de ${EXAM_SIZE} perguntas.` }), start),
+    el('div', { className: 'hero-field' }, field.svg, el('div', { className: 'hero-say' }, caption, move)))];
 }
 
 function home() {
   const { quiz, exam, results } = read();
-  const passed = MODULES.filter((m) => quiz[m.id] && isPass(quiz[m.id].best, quiz[m.id].total)).length;
+  const passed = MODULES.filter(passedQuiz).length;
   const last = results.at(-1);
   const rows = MODULES.map((m, i) => {
     const q = quiz[m.id];
-    const body = el('div', {}, el('h2', { textContent: m.title }), el('p', { textContent: m.line }));
-    if (q) body.append(el('p', { className: isPass(q.best, q.total) ? 'done' : 'help', textContent: `Melhor quiz: ${q.best} em ${q.total}` }));
-    return el('li', {}, el('a', { href: `#${m.id}`, className: 'module' }, el('span', { className: 'n', textContent: i + 1 }), body));
+    const [x, f] = m.cover;
+    const body = el('div', {}, el('p', { className: 'help', textContent: `Módulo ${i + 1} · ${minutes(m)} min` }), el('h2', { textContent: m.title }), el('p', { textContent: m.line }));
+    if (q) body.append(el('p', { className: passedQuiz(m) ? 'done' : 'help', textContent: `Melhor quiz: ${q.best} em ${q.total}` }));
+    return el('li', {}, el('a', { href: `#${m.id}`, className: 'module' }, thumb(m.examples[x].frames[f][1]), body));
   });
-  return show('Curso de constelações familiares',
-    el('p', { className: 'lead', textContent: `Dez módulos para ler ao seu ritmo, com exercícios no campo virtual e um quiz em cada um. No fim, um teste de ${EXAM_SIZE} perguntas.` }),
-    el('p', { className: 'help', textContent: `Quizzes passados: ${passed} de ${MODULES.length}. O progresso fica só neste navegador.` }),
+  const [h1, top] = hero();
+  paint(COURSE, 'home', top,
+    el('div', { className: 'overall' }, progress(passed, MODULES.length, 'Quizzes passados'),
+      el('p', { className: 'help', textContent: `Quizzes passados: ${passed} de ${MODULES.length}. O progresso fica só neste navegador.` })),
     el('ol', { className: 'modules' }, ...rows),
-    el('section', { className: 'panel' }, el('h2', { textContent: 'Teste final' }),
-      el('p', { textContent: `${EXAM_SIZE} perguntas sorteadas de uma base de ${BANK.length}, em partes iguais por todos os módulos. Cada teste é diferente. Passa com ${needed(EXAM_SIZE)} respostas certas.` }),
-      ...(last ? [el('p', { className: 'help', textContent: `Último resultado: ${last.right} em ${last.total}, a ${new Date(last.at).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}.` })] : []),
-      link('#teste', exam ? 'Continuar o teste' : 'Ir para o teste final', 'primary')),
-    el('section', { className: 'panel' }, el('h2', { textContent: 'Materiais de apoio' }),
-      el('p', { textContent: 'O significado das palavras do curso e folhas para estudar e praticar.' }),
-      el('div', { className: 'actions' }, link('#glossario', 'Glossário', 'plain'), link('#fichas', 'Fichas para imprimir', 'plain'))),
-    el('p', { className: 'help', textContent: 'Este curso dá bases teóricas. Não confere um título profissional e não substitui prática acompanhada nem supervisão. A constelação familiar não substitui cuidados médicos ou psicológicos.' }));
+    el('div', { className: 'pair' },
+      el('section', { className: 'panel' }, el('h2', { textContent: 'Teste final' }),
+        el('p', { textContent: `${EXAM_SIZE} perguntas sorteadas de uma base de ${BANK.length}, em partes iguais por todos os módulos. Cada teste é diferente. Passa com ${needed(EXAM_SIZE)} respostas certas.` }),
+        ...(last ? [el('p', { className: 'help', textContent: `Último resultado: ${last.right} em ${last.total}, a ${new Date(last.at).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}.` })] : []),
+        link('#teste', exam ? 'Continuar o teste' : 'Ir para o teste final', 'primary')),
+      el('section', { className: 'panel' }, el('h2', { textContent: 'Materiais de apoio' }),
+        el('p', { textContent: 'O significado das palavras do curso e folhas para estudar e praticar.' }),
+        el('div', { className: 'actions' }, link('#glossario', 'Glossário', 'plain'), link('#fichas', 'Fichas para imprimir', 'plain')))),
+    el('p', { className: 'notice', textContent: 'Este curso dá bases teóricas. Não confere um título profissional e não substitui prática acompanhada nem supervisão. A constelação familiar não substitui cuidados médicos ou psicológicos.' }));
+  return h1;
 }
 
 function exercises(ids) {
@@ -52,33 +102,49 @@ function exercises(ids) {
   }));
 }
 
-function example(x) {
-  const box = frameBox(x.frames);
-  return el('article', { className: 'example' }, el('h3', { textContent: x.title }), el('p', { textContent: x.story }),
-    el('div', { className: 'frames' }, ...x.frames.map(([title, people, text], i) => el('figure', {},
-      picture(people, box, x.frames[i - 1]?.[1]), el('figcaption', {}, el('strong', { textContent: title }), el('p', { textContent: text }))))),
-    el('p', { className: 'lesson' }, el('strong', { textContent: 'O que se aprende. ' }), x.lesson));
+/** Barra de leitura no topo e secção atual marcada no índice. */
+function follow(bar, targets, links) {
+  let waiting = false;
+  const update = () => {
+    waiting = false;
+    const room = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${room > 0 ? Math.min(scrollY / room, 1) : 0})`;
+    const now = targets.findLastIndex((t) => t.getBoundingClientRect().top < 140);
+    links.forEach((a, i) => (i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  };
+  const ask = () => { if (!waiting) { waiting = true; requestAnimationFrame(update); } };
+  for (const type of ['scroll', 'resize']) addEventListener(type, ask, { passive: true, signal: leave.signal });
+  ask();
 }
 
 function lesson(m, part) {
+  save({ place: m.id });
   const at = MODULES.indexOf(m);
   const next = MODULES[at + 1];
-  const heads = [...m.sections.map(([title]) => title), 'Exemplos comentados', 'Praticar no campo'];
-  const titles = heads.map((textContent) => el('h2', { textContent, tabIndex: -1 }));
-  const contents = el('nav', { className: 'panel contents' }, el('h2', { textContent: 'Neste módulo' }),
-    el('ol', {}, ...heads.map((t, i) => el('li', {}, link(`#${m.id}/${i + 1}`, t)))));
+  const heading = (tag, textContent) => el(tag, { textContent, tabIndex: -1 });
+  // Destinos do índice, pela ordem da página: secções (1, 2…) e exemplos (e1, e2…).
+  const stops = [];
+  const stop = (key, node) => { stops.push([key, node]); return node; };
+  let pictures = 0;
+  const sections = m.sections.map(([title, blocks], i) => el('section', {}, stop(String(i + 1), heading('h2', title)), ...blocks.map(block),
+    ...m.examples.filter((x) => x.after === title).map((x) => {
+      pictures += 1;
+      return example(x, stop(`e${pictures}`, heading('h3', x.title)), pictures === 1);
+    })));
+  const practice = stop(String(m.sections.length + 1), heading('h2', 'Praticar no campo'));
+  const links = stops.map(([key, node]) => link(`#${m.id}/${key}`, node.tagName === 'H3' ? `Exemplo: ${node.textContent}` : node.textContent, node.tagName === 'H3' ? 'sub' : ''));
+  const wide = matchMedia('(min-width: 1100px)');
+  const index = el('details', { open: wide.matches }, el('summary', { textContent: 'Neste módulo' }), el('ul', { className: 'stops' }, ...links.map((a) => el('li', {}, a))));
+  const contents = el('nav', { className: 'contents' }, index);
   contents.setAttribute('aria-label', 'Neste módulo');
+  const bar = el('div', { className: 'reading-bar' });
+  bar.setAttribute('aria-hidden', 'true');
   const h1 = show(m.title,
-    el('p', { className: 'help', textContent: `Módulo ${at + 1} de ${MODULES.length}` }),
+    el('p', { className: 'help', textContent: `Módulo ${at + 1} de ${MODULES.length} · ${minutes(m)} min de leitura` }),
     el('p', { className: 'lead', textContent: m.line }),
     el('section', { className: 'panel' }, el('h2', { textContent: 'No fim deste módulo, saberá' }), bullets(m.aims)),
-    contents,
-    ...m.sections.map(([, blocks], i) => el('section', {}, titles[i],
-      ...blocks.map((b) => (typeof b === 'string' ? el('p', {}, ...rich(b)) : bullets(b.list))))),
-    el('section', { className: 'examples' }, titles.at(-2),
-      el('p', { className: 'help', textContent: 'Histórias inventadas para estudo. O campo é visto de cima, e o bico de cada figura mostra para onde olha. O tracejado mostra de onde a figura veio.' }),
-      ...m.examples.map(example)),
-    el('section', {}, titles.at(-1), exercises(m.practice)),
+    contents, ...sections,
+    el('section', {}, practice, exercises(m.practice)),
     el('section', {}, el('h2', { textContent: 'Para pensar' }), el('p', { textContent: m.reflect })),
     el('section', { className: 'panel noprint' }, el('h2', { textContent: 'Quiz do módulo' }),
       el('p', { textContent: `${QUIZ_SIZE} perguntas, com a explicação a seguir a cada resposta. Passa com ${needed(QUIZ_SIZE)} certas e pode repetir com outras perguntas.` }),
@@ -86,8 +152,11 @@ function lesson(m, part) {
     el('p', { className: 'noprint' }, link(`#fichas/${m.id}`, 'Resumo do módulo, para imprimir')),
     el('section', {}, el('h2', { textContent: 'Fontes e leituras' }),
       el('ul', {}, ...m.sources.map(([name, url]) => el('li', {}, url ? Object.assign(link(url, name), { rel: 'noopener' }) : name)))),
-    el('p', { className: 'noprint' }, next ? link(`#${next.id}`, `Módulo seguinte: ${next.title}`) : link('#teste', 'Ir para o teste final')));
-  const target = titles[Number(part) - 1];
+    el('p', { className: 'noprint' }, next ? link(`#${next.id}`, `Módulo seguinte: ${next.title}`) : link('#teste', 'Ir para o teste final')), bar);
+  root.className = 'lesson-page';
+  wide.addEventListener('change', () => { index.open = wide.matches; }, { signal: leave.signal });
+  follow(bar, stops.map(([, node]) => node), links);
+  const target = stops.find(([key]) => key === part)?.[1];
   target?.scrollIntoView();
   return target ?? h1;
 }
