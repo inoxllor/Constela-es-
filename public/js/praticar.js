@@ -1,4 +1,5 @@
 import { CASES, LEVELS, startObjects } from './casos.js';
+import { LESSONS } from './licoes.js';
 import { map } from './mapa.js';
 import { PATHS, PRACTICE_ONLY } from './site.js';
 import { practice, studies, token } from './store.js';
@@ -13,7 +14,7 @@ function el(tag, props = {}, ...children) {
 
 function card(c, past) {
   const text = el('div', {}, el('h3', { textContent: c.title }), el('p', { textContent: c.line }));
-  if (past) text.append(el('p', { className: 'state', textContent: `Praticado a ${new Date(past.doneAt).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}` }));
+  if (past) text.append(el('p', { className: 'state', textContent: `${c.steps ? 'Concluída' : 'Praticado'} a ${new Date(past.doneAt).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}` }));
   const item = el('li', { className: 'case' }, el('a', { href: `${PATHS.session}#pratica.p.${c.id}` }, map(startObjects(c)), text));
   if (past?.note) item.append(el('details', {}, el('summary', { textContent: 'A sua nota' }), el('p', { textContent: past.note })));
   return item;
@@ -39,6 +40,7 @@ document.getElementById('free').addEventListener('click', () => { location.href 
 function render() {
   document.getElementById('studies').replaceChildren(...studies.all().map(studyCard));
   const done = practice.all();
+  document.getElementById('lessons').replaceChildren(...LESSONS.map((l) => card(l, done[l.id])));
   document.getElementById('cases').replaceChildren(...LEVELS.map((level) => el('section', {},
     el('h2', { textContent: level }),
     el('ul', { className: 'cases' }, ...CASES.filter((c) => c.level === level).map((c) => card(c, done[c.id]))))));

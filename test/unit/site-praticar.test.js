@@ -9,7 +9,7 @@ test('a versão de prática não leva chamada, servidor nem endereços absolutos
   const dir = await mkdtemp(join(tmpdir(), 'praticar-'));
   t.after(() => rm(dir, { recursive: true }));
   await build(dir);
-  assert.deepEqual((await readdir(dir)).sort(), ['css', 'frases.html', 'img', 'index.html', 'js', 'sessao.html', 'vendor']);
+  assert.deepEqual((await readdir(dir)).sort(), ['css', 'frases.html', 'guia.html', 'img', 'index.html', 'js', 'sessao.html', 'vendor']);
   const scripts = await readdir(join(dir, 'js'));
   assert.ok(scripts.includes('casos.js') && !scripts.includes('painel.js'));
   for (const f of [...scripts.map((f) => `js/${f}`), 'css/base.css']) {

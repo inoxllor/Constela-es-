@@ -39,8 +39,34 @@ test('praticar no GitHub Pages, no telemóvel', { timeout: 100000 }, async (t) =
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const shot = async (name) => { if (process.env.SHOTS) { await page.waitForTimeout(900); await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }); } };
 
-  // Abre sem código de entrada
+  // Abre sem código de entrada e o tutorial reconhece os passos
   await page.goto(site);
+  await shot('tutorial-inicio');
+  await page.tap('text=Conhecer o campo');
+  await page.waitForSelector('#caseBox >> text=Passo 1 de 7');
+  await shot('tutorial-passo');
+  const add = async (label, x, y) => {
+    await page.tap('#add');
+    await page.tap(`#presets button:text-is("${label}")`);
+    await page.tap('#field', { position: { x, y } });
+    await page.tap('#deselect');
+  };
+  const nextStep = async (n) => {
+    await page.waitForSelector(`#hintsOpen >> text=Passo ${n} feito`);
+    await page.tap('#hintsOpen');
+    await page.tap('text=Passo seguinte');
+    await page.waitForSelector(`#caseBox >> text=Passo ${n + 1} de 7`);
+  };
+  await add('Cliente', 200, 400);
+  await nextStep(1);
+  await add('Mãe', 120, 460);
+  await nextStep(2);
+  await page.tap('text=Saltar este passo');
+  await page.waitForSelector('#caseBox >> text=Passo 4 de 7');
+  await page.goto(site);
+  await page.tap('text=Ler o guia');
+  await page.waitForSelector('text=Receber o cliente');
+  await page.tap('text=Voltar à prática');
   await page.tap('text=Costas com costas');
   await page.tap('.option >> text=O casal não se vê');
   await page.waitForSelector('text=É essa a leitura proposta.');

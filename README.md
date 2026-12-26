@@ -1,5 +1,14 @@
 # Constelações
 
+Dois sites a partir do mesmo código:
+
+| Site | Para quê | Onde |
+| --- | --- | --- |
+| Sessões | Terapeuta com cliente, com áudio, vídeo e contas | Render, https://constelacoes.onrender.com |
+| Prática e tutorial | Aprender e treinar, sem servidor nem conta | GitHub Pages, https://inoxllor.github.io/Constela-es-/ |
+
+O tutorial está em `public/js/licoes.js` e o guia de uma sessão em `public/guia.html`.
+
 Sessões de constelação familiar à distância. Terapeuta e cliente entram na mesma sessão, veem-se, ouvem-se e movem os mesmos representantes num campo 3D partilhado em tempo real.
 
 ## Painel do terapeuta

@@ -7,7 +7,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = join(ROOT, 'public');
 const MODULES = join(ROOT, 'node_modules');
 
-const PAGES = { 'praticar.html': 'index.html', 'sessao.html': 'sessao.html', 'frases.html': 'frases.html' };
+const PAGES = { 'praticar.html': 'index.html', 'sessao.html': 'sessao.html', 'frases.html': 'frases.html', 'guia.html': 'guia.html' };
+const SESSIONS = 'https://constelacoes.onrender.com/';
 // Sem servidor nem chamada: estes módulos não chegam à versão de prática.
 const REPLACED = {
   'site.js': `export const PRACTICE_ONLY = true;
@@ -25,10 +26,19 @@ function swap(text, from, to) {
 }
 
 function page(name, html) {
-  let out = html.replace(/(href|src)="\/(js|css|img)\//g, '$1="$2/').replaceAll('href="/"', 'href="./"');
+  let out = html.replace(/(href|src)="\/(js|css|img)\//g, '$1="$2/').replaceAll('href="/"', 'href="./"')
+    .replaceAll('href="/praticar"', 'href="./"').replaceAll('href="/guia"', 'href="guia.html"');
   out = swap(out, '<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">`);
   const back = '<a href="/painel" class="plain">Voltar ao painel</a>';
-  if (name === 'praticar.html') out = swap(out, back, '<a href="frases.html" class="plain">Frases e soluções</a>');
+  if (name === 'praticar.html') {
+    out = swap(out, back, '<a href="frases.html" class="plain">Frases e soluções</a>');
+    out = swap(out, '<div id="cases"></div>', `<div id="cases"></div>
+  <section>
+    <h2>Trabalhar com clientes</h2>
+    <p class="lead">Este site é só para aprender e praticar. As sessões com clientes, com áudio e vídeo, fazem-se noutro site.</p>
+    <p><a href="${SESSIONS}">Abrir o site das sessões</a></p>
+  </section>`);
+  }
   if (name === 'frases.html') out = swap(out, back, '<a href="./" class="plain">Voltar à prática</a>');
   if (/(href|src)="\//.test(out)) throw new Error(`Endereço absoluto em ${name}`);
   return out;

@@ -61,6 +61,58 @@ export function mountStudy(root, { name = '', note = '', onEdit, onFinish }) {
   };
 }
 
+/** Tutorial: um passo de cada vez, reconhecido sozinho quando acontece no campo. */
+export function mountLesson(root, lesson, { onStep, onFinish }) {
+  const total = lesson.steps.length;
+  let at = 0;
+  let before = null;
+  let done = false;
+  let objects = [];
+  const count = node('p', { className: 'law' });
+  const title = node('h3', { tabIndex: -1 });
+  const text = node('p');
+  const status = node('p', { className: 'right' });
+  status.setAttribute('role', 'status');
+  const next = node('button', { type: 'button', className: 'primary' });
+  const skip = node('button', { type: 'button', className: 'plain', textContent: 'Saltar este passo' });
+  root.replaceChildren(node('h2', { textContent: lesson.title }), node('div', { className: 'step' }, count, title, text, status, next, skip));
+
+  function show() {
+    const over = at >= total;
+    count.textContent = over ? 'Lição concluída' : `Passo ${at + 1} de ${total}`;
+    title.textContent = over ? 'Está feito' : lesson.steps[at][0];
+    text.textContent = over ? lesson.end : lesson.steps[at][1];
+    status.textContent = done && !over ? 'Feito.' : '';
+    next.textContent = over ? 'Concluir a lição' : 'Passo seguinte';
+    next.hidden = !over && !done;
+    skip.hidden = over || done;
+  }
+  function advance() {
+    if (at >= total) return onFinish('');
+    at += 1;
+    done = false;
+    before = structuredClone(objects);
+    show();
+    title.focus({ preventScroll: true });
+    onStep();
+  }
+  next.addEventListener('click', advance);
+  skip.addEventListener('click', advance);
+  show();
+  return {
+    revealed: true,
+    label: () => (at >= total ? 'Lição concluída' : done ? `Passo ${at + 1} feito. Continuar` : `Passo ${at + 1} de ${total}`),
+    update(list, view) {
+      objects = list;
+      before ??= structuredClone(list);
+      const was = done;
+      if (at < total && !done) done = !!lesson.steps[at][2]({ objects, before, view });
+      if (done !== was) show();
+      return { done: 0, total: 0, stepDone: done && !was };
+    },
+  };
+}
+
 export function mountPractice(root, c, { note = '', onReveal, onFinish }) {
   let revealed = false;
   const said = node('dl', { className: 'voices' });

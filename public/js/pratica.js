@@ -6,7 +6,7 @@ const isPerson = (o) => !!KINDS[o.kind].person;
 const nameOf = (o) => o.label || KINDS[o.kind].name;
 
 /** Perguntas sobre o campo, pelos nomes. Se faltar alguém, a resposta é não. */
-function questions(objects) {
+export function questions(objects) {
   const get = (name) => objects.find((o) => plain(o.label) === plain(name))
     ?? objects.find((o) => plain(o.label).split(/[^a-z]+/).includes(plain(name)));
   const ask = (test) => (a, b, ...rest) => {

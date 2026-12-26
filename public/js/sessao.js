@@ -2,8 +2,9 @@ import { createField } from './field.js';
 import { connect } from './net.js';
 import { connectLocal } from './local.js';
 import { caseById, startObjects } from './casos.js';
+import { lessonById } from './licoes.js';
 import { voice } from './pratica.js';
-import { mountPractice, mountStudy } from './pratica-ui.js';
+import { mountLesson, mountPractice, mountStudy } from './pratica-ui.js';
 import { createCall } from './call.js';
 import { createMedia } from './media.js';
 import { download, exportSession, importSession, phrases, practice, readSession, saveSession, studies, token } from './store.js';
@@ -17,7 +18,8 @@ const $ = (id) => document.getElementById(id);
 const [sessionId, roleCode, key] = location.hash.slice(1).split('.');
 // Praticar: o terapeuta sozinho com o campo. Não há servidor, chamada nem sessão guardada.
 const practising = sessionId === 'pratica' && roleCode === 'p';
-const practiceCase = practising ? caseById(key) : null;
+const lesson = practising ? lessonById(key) : null;
+const practiceCase = practising ? lesson ?? caseById(key) : null;
 const role = practising ? 'host' : { t: 'host', c: 'guest' }[roleCode];
 const isHost = role === 'host';
 const peerWord = isHost ? 'cliente' : 'terapeuta';
@@ -611,22 +613,32 @@ let exercise = null;
 let allDone = false;
 
 function startPractice() {
+  const finish = (note) => {
+    try { practice.save(key, note); } catch { return toast('Este aparelho não tem espaço para guardar a nota. Copie-a antes de sair.'); }
+    leavePractice();
+  };
   const study = practiceCase ? null : studies.get(key);
-  exercise = !practiceCase ? mountStudy($('caseBox'), { name: study?.name, note: study?.note, onEdit: store, onFinish: leavePractice }) : mountPractice($('caseBox'), practiceCase, {
+  if (lesson) {
+    exercise = mountLesson($('caseBox'), lesson, {
+      onStep() {
+        field.select(null);
+        renderPractice();
+        $('hints').scrollTop = 0;
+      },
+      onFinish: finish,
+    });
+  } else exercise = !practiceCase ? mountStudy($('caseBox'), { name: study?.name, note: study?.note, onEdit: store, onFinish: leavePractice }) : mountPractice($('caseBox'), practiceCase, {
     note: practice.all()[key]?.note,
     onReveal() {
       $('tabNow').disabled = false;
       renderHints();
     },
-    onFinish(note) {
-      try { practice.save(key, note); } catch { return toast('Este aparelho não tem espaço para guardar a nota. Copie-a antes de sair.'); }
-      leavePractice();
-    },
+    onFinish: finish,
   });
   // As sugestões dariam a resposta antes de o terapeuta observar.
   $('tabNow').disabled = !exercise.revealed;
-  $('tabCase').textContent = practiceCase ? 'Caso' : 'Estudo';
-  $('restart').hidden = !practiceCase;
+  $('tabCase').textContent = lesson ? 'Lição' : practiceCase ? 'Caso' : 'Estudo';
+  $('restart').hidden = !practiceCase || !!lesson;
   net = connectLocal({
     sid, onMessage, objects: practiceCase ? startObjects(practiceCase) : study?.objects ?? [],
     onStatus(ok) { online = ok; renderStatus(); renderControls(); },
@@ -636,7 +648,12 @@ function startPractice() {
 }
 
 function renderPractice() {
-  const { done, total, found } = exercise.update(field.list());
+  const { done, total, found, stepDone } = exercise.update(field.list(), { looking: !!field.looking(), above: field.isFromAbove() });
+  if (lesson) {
+    $('hintsOpen').textContent = exercise.label();
+    if (stepDone && $('hints').hidden) toast('Feito. Continue no botão do passo, em baixo.');
+    return;
+  }
   $('hintsOpen').textContent = !practiceCase ? (found ? `Estudo: ${found} ${found === 1 ? 'dinâmica' : 'dinâmicas'}` : 'Ver o estudo')
     : exercise.revealed ? `Caso: ${done} de ${total} movimentos` : 'Ver o caso';
   if (exercise.revealed && total && done === total && !allDone) toast('Os movimentos propostos estão feitos. Veja o que dizem os representantes.');
@@ -685,6 +702,7 @@ $('top').addEventListener('click', () => {
   field.lookFrom(null);
   field.viewFromAbove(on);
   $('top').setAttribute('aria-pressed', String(on));
+  if (practising) renderPractice();
 });
 $('talk').addEventListener('click', () => {
   const on = document.body.classList.toggle('talk');

@@ -60,7 +60,7 @@ test('em produção sem código configurado fica fechado', async (t) => {
 
 test('serve as páginas e nada fora das pastas públicas', async (t) => {
   const { base } = await serve(t, {});
-  for (const p of ['/', '/sessao', '/painel', '/frases', '/js/field.js', '/vendor/three/three.module.js', '/vendor/alegreya/alegreya-latin-500-normal.woff2']) {
+  for (const p of ['/', '/sessao', '/painel', '/frases', '/praticar', '/guia', '/js/field.js', '/vendor/three/three.module.js', '/vendor/alegreya/alegreya-latin-500-normal.woff2']) {
     assert.equal((await fetch(base + p)).status, 200, p);
   }
   for (const p of ['/server.js', '/..%2fserver.js', '/vendor/three/..%2f..%2f..%2fserver.js', '/package.json']) {
