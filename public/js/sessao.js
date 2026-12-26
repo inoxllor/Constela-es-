@@ -96,7 +96,7 @@ if (practising) {
   document.body.dataset.role = role;
   document.body.classList.add('practice');
   document.title = `${practiceCase?.title ?? 'Campo livre'} · Praticar`;
-  if (!PRACTICE_ONLY && !token.get()) location.replace('/');
+  if (!PRACTICE_ONLY && !token.get()) location.replace('/entrar');
   else enter();
 } else if (PRACTICE_ONLY) {
   location.replace(PATHS.practice);

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d5ded6">
+<title>Marcar uma sessão · Constelações</title>
+<link rel="icon" href="/img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/inicio.css">
+<link rel="stylesheet" href="/css/comercial.css">
+<script type="module" src="/js/marcar.js"></script>
+</head>
+<body>
+<header class="top"><a href="/" class="brand"><img src="/img/icone.svg" alt="" width="32" height="32">Constelações</a></header>
+<main class="narrow">
+  <h1>Marcar uma sessão</h1>
+  <p id="closed" hidden>As marcações não estão abertas de momento. Volte mais tarde.</p>
+  <form id="form" hidden>
+    <fieldset><legend>Tipo de sessão</legend><div id="services" class="choices"></div></fieldset>
+    <fieldset id="dayBox" hidden><legend>Dia</legend><div id="days" class="choices days"></div><button type="button" id="moreDays" class="plain" hidden>Ver mais dias</button></fieldset>
+    <fieldset id="hourBox" hidden><legend>Hora</legend><div id="hours" class="choices days"></div><p class="help">Hora de Lisboa.<span id="zone"></span></p></fieldset>
+    <div id="details" class="details" hidden>
+      <div class="field"><label for="name">O seu nome</label><input id="name" maxlength="80" autocomplete="name" required></div>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" maxlength="254" autocomplete="email" required></div>
+      <div class="field"><label for="phone">Telefone (opcional)</label><input id="phone" maxlength="30" autocomplete="tel" inputmode="tel"></div>
+      <div class="field"><label for="note">Algo que o terapeuta deva saber para marcar (opcional)</label><textarea id="note" maxlength="300" aria-describedby="noteHelp"></textarea>
+        <p id="noteHelp" class="help">Não escreva aqui pormenores de saúde ou da família. Guarde-os para a sessão.</p></div>
+      <p id="policy" class="sent" hidden></p>
+      <label class="agree"><input type="checkbox" id="consent" required><span>Li a <a href="/privacidade" target="_blank">política de privacidade</a> e aceito as condições de cancelamento. Sei que a sessão não substitui acompanhamento médico ou psicológico.</span></label>
+      <button id="send" class="primary">Pedir marcação</button>
+      <p class="help">Ainda não paga nada. O terapeuta confirma primeiro.</p>
+    </div>
+    <p id="error" class="note" role="alert"></p>
+  </form>
+  <section id="done" class="details" hidden>
+    <h2 tabindex="-1" id="doneTitle">Pedido enviado</h2>
+    <p id="doneWhen"></p>
+    <p id="doneText"></p>
+    <p><a id="manage" class="primary">Ver ou cancelar o pedido</a></p>
+  </section>
+</main>
+<footer class="foot">
+  <p id="legal"></p>
+  <p><a href="/privacidade">Privacidade</a> <a href="https://www.livroreclamacoes.pt/" rel="noopener">Livro de Reclamações</a> <a href="/entrar">Área do terapeuta</a></p>
+</footer>
+</body>
+</html>

@@ -52,7 +52,7 @@ export async function startSession(t, { alone = false } = {}) {
 
   // Terapeuta no computador
   const host = await open({ viewport: { width: 1280, height: 800 } });
-  await host.goto(base);
+  await host.goto(`${base}/entrar`);
   await host.fill('#code', 'errado');
   await host.click('text=Entrar no painel');
   await host.waitForSelector('text=não está certo');

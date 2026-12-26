@@ -3,7 +3,7 @@ import { PRACTICE_ONLY } from './site.js';
 import { phrases, token } from './store.js';
 
 const $ = (id) => document.getElementById(id);
-if (!PRACTICE_ONLY && !token.get()) location.replace('/');
+if (!PRACTICE_ONLY && !token.get()) location.replace('/entrar');
 
 const base = mountBase($('base'), { onChange: () => { $('message').textContent = ''; refresh(); } });
 const refresh = () => { $('export').disabled = !phrases.all().length; };

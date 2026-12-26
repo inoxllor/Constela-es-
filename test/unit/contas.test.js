@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../../lib/app.js';
-import { accountsFromEnv, brevoMail, cleanEmail, createAccounts, memoryStore, postgresStore } from '../../lib/contas.js';
+import { openDatabase } from '../../lib/base-dados.js';
+import { servicesFromEnv } from '../../lib/servicos.js';
+import { brevoMail, cleanEmail, createAccounts, memoryStore, postgresStore } from '../../lib/contas.js';
 
 const HOUR = 60 * 60 * 1000;
 const codeIn = (mail) => /\b([a-z2-9]{4}-){3}[a-z2-9]{4}\b/.exec(mail.text)[0];
@@ -64,9 +66,9 @@ const flow = async (t, store) => {
 test('registar, entrar e recuperar', (t) => flow(t));
 
 test('o mesmo numa base Postgres', { skip: !process.env.TEST_DATABASE_URL }, async (t) => {
-  const store = await postgresStore(process.env.TEST_DATABASE_URL);
-  await flow(t, store);
-  await store.close();
+  const pool = await openDatabase(process.env.TEST_DATABASE_URL);
+  t.after(() => pool.end());
+  await flow(t, postgresStore(pool));
 });
 
 test('a recuperação não revela quem tem conta e tem limites', async (t) => {
@@ -84,7 +86,7 @@ test('a recuperação não revela quem tem conta e tem limites', async (t) => {
 });
 
 test('sem contas configuradas, tudo fica como estava', async (t) => {
-  assert.equal(await accountsFromEnv({ DATABASE_URL: 'x', BREVO_API_KEY: 'y' }), null);
+  assert.deepEqual(await servicesFromEnv({ DATABASE_URL: 'x', BREVO_API_KEY: 'y' }), {});
   const app = createApp({ NODE_ENV: 'production', ACCESS_CODE: 'raizes' });
   const port = await app.listen(0);
   t.after(() => app.close());

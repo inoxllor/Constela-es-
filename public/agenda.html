@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d5ded6">
+<title>Agenda · Constelações</title>
+<link rel="icon" href="/img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/painel.css">
+<link rel="stylesheet" href="/css/inicio.css">
+<link rel="stylesheet" href="/css/comercial.css">
+<link rel="stylesheet" href="/css/agenda.css">
+<script type="module" src="/js/agenda.js"></script>
+</head>
+<body>
+<header class="top"><a href="/" class="brand"><img src="/img/icone.svg" alt="" width="32" height="32">Constelações</a><nav><a href="/painel" class="plain">Sessões</a></nav></header>
+<main class="narrow wide">
+  <h1>Agenda</h1>
+  <p id="message" class="note" role="alert"></p>
+  <p id="ok" class="sent" role="status" hidden></p>
+  <section id="bookings" hidden>
+    <h2>Marcações</h2>
+    <ul id="list" class="bookings"></ul>
+    <p id="none" class="help">Ainda não há marcações.</p>
+  </section>
+  <form id="settings" hidden>
+    <h2>O que os clientes veem</h2>
+    <p id="missing" class="hint" hidden></p>
+    <label class="agree"><input type="checkbox" id="open"><span><strong>Aceitar marcações no site</strong></span></label>
+    <div class="field"><label for="name">O seu nome</label><input id="name" maxlength="80"></div>
+    <div class="field"><label for="headline">Título da página inicial (opcional)</label><input id="headline" maxlength="160" placeholder="A sua família, vista de outro lugar"></div>
+    <div class="field"><label for="bio">Apresentação: formação, experiência, forma de trabalhar</label><textarea id="bio" maxlength="1500"></textarea></div>
+    <div class="field"><label for="contact">Email de contacto (público, e onde recebe os pedidos)</label><input id="contact" type="email" maxlength="254"></div>
+    <h2>Sessões e preços</h2>
+    <div id="services" class="rows"></div>
+    <button type="button" id="addService" class="plain">Acrescentar tipo de sessão</button>
+    <h2>Horário</h2>
+    <div id="hours" class="rows"></div>
+    <div class="pair">
+      <div class="field"><label for="notice">Antecedência mínima (horas)</label><input id="notice" type="number" min="0" max="336"></div>
+      <div class="field"><label for="gap">Intervalo entre sessões (minutos)</label><input id="gap" type="number" min="0" max="120"></div>
+    </div>
+    <div class="field"><label for="closedDay">Dias fechados</label><div class="pair"><input id="closedDay" type="date"><button type="button" id="addClosed" class="plain">Fechar este dia</button></div></div>
+    <ul id="closed" class="tags"></ul>
+    <h2>Pagamento e condições</h2>
+    <div class="field"><label for="payment">Como pagar (só segue no email de confirmação)</label><textarea id="payment" maxlength="600" placeholder="MB WAY ou transferência, e até quando"></textarea></div>
+    <div class="field"><label for="policy">Política de cancelamento</label><textarea id="policy" maxlength="600"></textarea></div>
+    <h2>Identificação obrigatória</h2>
+    <div class="field"><label for="legalName">Nome ou empresa que fatura</label><input id="legalName" maxlength="120"></div>
+    <div class="pair">
+      <div class="field"><label for="nif">NIF</label><input id="nif" inputmode="numeric" maxlength="11"></div>
+      <div class="field"><label for="address">Morada profissional (opcional)</label><input id="address" maxlength="200"></div>
+    </div>
+    <button class="primary">Guardar</button>
+  </form>
+</main>
+</body>
+</html>

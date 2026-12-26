@@ -1,0 +1,131 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cleanBusiness, freeSlots, instant, missing } from '../../lib/agenda.js';
+import { createApp } from '../../lib/app.js';
+import { openDatabase } from '../../lib/base-dados.js';
+import { memoryBookings, postgresBookings } from '../../lib/marcacoes.js';
+
+const HOUR = 60 * 60 * 1000;
+const BUSINESS = {
+  open: true, name: 'Terapeuta de Teste', contact: 'terapeuta@exemplo.pt', legalName: 'Teste, Lda.', nif: '123456789', address: 'Lisboa',
+  payment: 'MB WAY 900 000 000', policy: 'Até 24 horas antes, sem custo.',
+  services: [{ id: 'ind', name: 'Sessão individual', minutes: 60, cents: 6000 }],
+  hours: { 1: [['10:00', '13:00']], 2: [['10:00', '13:00']], 3: [['10:00', '13:00']], 4: [['10:00', '13:00']], 5: [['10:00', '13:00']] }, gap: 30, notice: 24,
+};
+const iso = (ms) => new Date(ms).toISOString();
+
+test('horas em Lisboa, também quando muda a hora', () => {
+  assert.equal(iso(instant('2027-01-15', 600)), '2027-01-15T10:00:00.000Z');
+  assert.equal(iso(instant('2027-07-15', 600)), '2027-07-15T09:00:00.000Z');
+  assert.equal(iso(instant('2027-03-28', 600)), '2027-03-28T09:00:00.000Z');
+  assert.equal(iso(instant('2027-10-31', 600)), '2027-10-31T10:00:00.000Z');
+});
+
+test('horas livres respeitam horário, antecedência, folgas e o que está ocupado', () => {
+  const b = cleanBusiness({ ...BUSINESS, closed: ['2027-01-13'] });
+  const now = Date.parse('2027-01-11T10:30:00Z'); // segunda
+  const day = (busy, date) => freeSlots(b, b.services[0], busy, now).find((d) => d.date === date)?.slots.map((s) => iso(s).slice(11, 16));
+  assert.equal(day([], '2027-01-11'), undefined);
+  assert.deepEqual(day([], '2027-01-12'), ['10:30', '11:00', '11:30', '12:00'], 'pelo menos 24 horas antes');
+  assert.equal(day([], '2027-01-13'), undefined, 'dia fechado');
+  assert.deepEqual(day([], '2027-01-14'), ['10:00', '10:30', '11:00', '11:30', '12:00']);
+  const start = Date.parse('2027-01-14T10:00:00Z');
+  assert.deepEqual(day([[start, start + 1.5 * HOUR]], '2027-01-14'), ['11:30', '12:00'], 'conta o intervalo');
+  assert.equal(day([], '2027-01-16'), undefined, 'sábado');
+});
+
+test('o que o terapeuta escreve é validado', () => {
+  const b = cleanBusiness({ ...BUSINESS, nif: 'abc', contact: 'x', hours: { 1: [['13:00', '10:00'], ['9:00', '10:00']], 9: [['10:00', '11:00']] }, extra: 1 });
+  assert.deepEqual([b.nif, b.contact, b.hours, b.extra], ['', '', {}, undefined]);
+  assert.equal(missing(b).length, 3);
+  assert.deepEqual(missing(cleanBusiness(BUSINESS)), []);
+});
+
+async function serve(t, store) {
+  const sent = [];
+  const state = {};
+  const mail = async (m) => { if (state.broken) throw new Error('sem email'); sent.push(m); };
+  const app = createApp({ ACCESS_CODE: 'raizes', SESSION_SECRET: 'x' }, {}, { booking: { store, mail, site: 'https://exemplo.pt' } });
+  const port = await app.listen(0);
+  t.after(() => app.close());
+  let ip = 0;
+  const post = async (path, body = {}, from = `10.0.0.${++ip}`) => {
+    const res = await fetch(`http://localhost:${port}${path}`, { method: 'POST', body: JSON.stringify(body), headers: { 'x-forwarded-for': from } });
+    return { status: res.status, ...await res.json() };
+  };
+  const { token } = await post('/api/entrar', { code: 'raizes' });
+  return { post, sent, state, token };
+}
+
+const flow = async (t, store) => {
+  const { post, sent, state, token } = await serve(t, store);
+  assert.deepEqual(await post('/api/servicos'), { status: 200, open: false });
+  assert.equal((await post('/api/negocio', { business: BUSINESS })).status, 401, 'só o terapeuta altera');
+  assert.match((await post('/api/negocio', { token, business: { ...BUSINESS, nif: '' } })).error, /NIF/);
+  assert.equal((await post('/api/negocio', { token, business: BUSINESS })).status, 200);
+  const info = await post('/api/servicos');
+  assert.equal(info.services[0].cents, 6000);
+  assert.equal(info.payment, undefined, 'o pagamento só segue no email');
+
+  const { days } = await post('/api/vagas', { service: 'ind' });
+  const [start, second] = [days[0].slots[0], days[1].slots[0]];
+  const ask = { service: 'ind', start, name: 'Ana\nSilva', email: 'ana@exemplo.pt', note: 'Olá', consent: true };
+  assert.equal((await post('/api/marcar', { ...ask, consent: false })).status, 400);
+  assert.equal((await post('/api/marcar', { ...ask, start: start + 60000 })).status, 409, 'só horas da agenda');
+  // Dois pedidos ao mesmo tempo para a mesma hora
+  const both = await Promise.all([post('/api/marcar', ask), post('/api/marcar', { ...ask, email: 'rui@exemplo.pt' })]);
+  assert.deepEqual(both.map((r) => r.status).sort(), [200, 409]);
+  assert.equal(sent.length, 2);
+  assert.ok(sent.every((m) => !/Ana|Silva|MB WAY/.test(m.text)), 'o nome não segue por email');
+  assert.ok(!(await post('/api/vagas', { service: 'ind' })).days.some((d) => d.slots.includes(start)));
+
+  assert.equal((await post('/api/agenda')).status, 401);
+  let { bookings: [b] } = await post('/api/agenda', { token });
+  assert.deepEqual([b.name, b.status, b.session], ['Ana Silva', 'pedido', null]);
+  const act = (id, action) => post('/api/agenda/acao', { token, id, action });
+  assert.equal((await act(b.id, 'apagar')).status, 409);
+  const ok = await act(b.id, 'confirmar');
+  assert.equal(ok.booking.status, 'confirmada');
+  const mail = sent.at(-1).text;
+  assert.match(mail, /MB WAY 900 000 000/);
+  assert.ok(mail.includes(ok.booking.session.guestUrl));
+  assert.ok(!mail.includes(ok.booking.session.hostKey), 'a chave do terapeuta não sai');
+  assert.ok(parseInt(b.id && ok.booking.session.id.split('-')[1], 36) * 1000 > start + 29 * 24 * HOUR, 'o convite dura até depois da sessão');
+  assert.equal((await act(b.id, 'confirmar')).status, 409);
+  assert.equal((await act(b.id, 'paga')).booking.paid, true);
+
+  // O cliente vê e cancela com a sua ligação
+  const [id, key] = both.find((r) => r.manage).manage.split('#')[1].split('.');
+  assert.equal((await post('/api/marcacao', { id, key: 'falsa' })).status, 404);
+  const seen = await post('/api/marcacao', { id, key });
+  assert.deepEqual([seen.status, seen.canCancel, seen.name, seen.email], [200, true, undefined, undefined].map((v, i) => (i === 0 ? 'confirmada' : v)));
+  assert.equal((await post('/api/marcacao', { id, key, cancel: true })).canCancel, false);
+  assert.equal((await post('/api/marcacao', { id, key, cancel: true })).status, 409);
+  assert.ok((await post('/api/vagas', { service: 'ind' })).days.some((d) => d.slots.includes(start)), 'a hora volta a ficar livre');
+
+  // Sem email, a marcação fica feita e avisa-se
+  state.broken = true;
+  assert.equal((await post('/api/marcar', { ...ask, start: second, email: 'eva@exemplo.pt' })).mailed, false);
+  b = (await post('/api/agenda', { token })).bookings.find((x) => x.email === 'eva@exemplo.pt');
+  assert.equal((await act(b.id, 'recusar')).mailed, false);
+  assert.equal((await act(b.id, 'apagar')).status, 200);
+  assert.equal((await post('/api/agenda', { token })).bookings.length, 1);
+};
+
+test('do pedido à confirmação e ao cancelamento', (t) => flow(t, memoryBookings()));
+test('as marcações numa base Postgres', { skip: !process.env.TEST_DATABASE_URL }, async (t) => {
+  const pool = await openDatabase(process.env.TEST_DATABASE_URL);
+  t.after(() => pool.end());
+  await flow(t, postgresBookings(pool));
+});
+
+test('limites e site sem marcações', async (t) => {
+  const { post, token } = await serve(t, memoryBookings());
+  await post('/api/negocio', { token, business: BUSINESS });
+  for (let i = 0; i < 10; i++) await post('/api/marcar', { email: `p${i}@exemplo.pt` }, '9.9.9.9');
+  assert.equal((await post('/api/marcar', { email: 'x@exemplo.pt' }, '9.9.9.9')).status, 429);
+  const app = createApp({});
+  const port = await app.listen(0);
+  t.after(() => app.close());
+  assert.equal((await fetch(`http://localhost:${port}/api/servicos`, { method: 'POST', body: '{}' })).status, 503);
+});

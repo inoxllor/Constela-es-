@@ -3,67 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Sessões de constelação familiar à distância. Terapeuta e cliente veem-se, ouvem-se e movem os mesmos representantes, ao mesmo tempo.">
+<meta name="description" content="Sessões de constelação familiar à distância. Veja, oiça e mova a sua constelação em conjunto com o terapeuta, no telemóvel ou no computador.">
 <meta name="theme-color" content="#d5ded6">
 <title>Constelações · Sessões à distância</title>
 <link rel="icon" href="/img/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/inicio.css">
+<link rel="stylesheet" href="/css/comercial.css">
 <script type="module" src="/js/inicio.js"></script>
 </head>
 <body>
-<header class="top"><a href="/" class="brand"><img src="/img/icone.svg" alt="" width="32" height="32">Constelações</a></header>
+<header class="top"><a href="/" class="brand"><img src="/img/icone.svg" alt="" width="32" height="32">Constelações</a><a href="/entrar" class="plain">Área do terapeuta</a></header>
 <main>
   <section class="hero">
     <div class="words">
-      <h1>O mesmo campo, visto pelos dois ao mesmo tempo</h1>
-      <p>Sessões de constelação familiar à distância. Terapeuta e cliente veem-se, ouvem-se e movem os mesmos representantes, no telemóvel ou no computador.</p>
-      <form id="open">
-        <h2 id="formTitle" hidden></h2>
-        <p id="formText" class="help" hidden></p>
-        <div id="emailBox" class="field" hidden>
-          <label for="email">Email</label>
-          <input id="email" type="email" autocomplete="username" maxlength="254">
-        </div>
-        <div id="inviteBox" class="field" hidden>
-          <label for="invite">Código de autorização</label>
-          <input id="invite" type="password" autocomplete="off">
-        </div>
-        <div id="codeBox" class="field" hidden>
-          <label for="code">Código de terapeuta</label>
-          <input id="code" type="password" autocomplete="current-password">
-        </div>
-        <p id="info" class="sent" role="status" hidden></p>
-        <button id="submit" class="primary">Entrar no painel</button>
-        <p id="error" class="note" role="alert"></p>
-        <div id="modes" class="modes" hidden>
-          <button type="button" class="plain" data-mode="entrar">Já tenho código</button>
-          <button type="button" class="plain" data-mode="registar">Criar conta</button>
-          <button type="button" class="plain" data-mode="recuperar">Perdi o código</button>
-        </div>
-      </form>
-      <p class="help">É cliente? Use a ligação que o seu terapeuta lhe enviou. Não precisa de conta.</p>
-      <p class="help">É terapeuta e quer experimentar primeiro? <a href="https://inoxllor.github.io/Constela-es-/">Abra o tutorial e a prática</a>, sem conta.</p>
+      <h1 id="headline">A sua família, vista de outro lugar</h1>
+      <p>Sessões de constelação familiar à distância. Fala com o terapeuta por vídeo e, no mesmo ecrã, os dois colocam e movem quem faz parte da sua história.</p>
+      <p id="book" hidden><a href="/marcar" class="primary">Marcar uma sessão</a></p>
+      <p class="help">Já tem sessão marcada? Abra a ligação que recebeu por email. Não precisa de conta nem de instalar nada.</p>
     </div>
     <canvas id="demo" role="img" aria-label="Exemplo de um campo com representantes que se aproximam e se voltam uns para os outros"></canvas>
   </section>
 
+  <section id="offer" class="offer" hidden>
+    <h2>Sessões</h2>
+    <ul id="services"></ul>
+  </section>
+
   <section class="how">
-    <h2>Como decorre uma sessão</h2>
+    <h2>Como funciona</h2>
     <ol>
-      <li><h3>Convidar</h3><p>O terapeuta cria a sessão no painel e envia uma ligação ao cliente. O cliente só entra depois de o terapeuta autorizar.</p></li>
-      <li><h3>Colocar</h3><p>Cada representante recebe um nome, um lugar e uma direção. Pode ser uma pessoa da família ou um tema, como um sintoma ou o trabalho.</p></li>
-      <li><h3>Mover</h3><p>Os dois veem cada passo no momento em que acontece. O terapeuta decide se o cliente também move os representantes.</p></li>
-      <li><h3>Fechar</h3><p>A sessão fica guardada no painel do terapeuta. Pode exportá-la para um ficheiro e continuar noutro dia, a partir do mesmo ponto.</p></li>
+      <li><h3>Marcar</h3><p>Escolhe o tipo de sessão e uma hora livre. Quando o terapeuta confirmar, chega-lhe por email a forma de pagamento e a ligação para a sessão.</p></li>
+      <li><h3>Chegar</h3><p>À hora marcada, abre a ligação num lugar sossegado, com câmara e microfone. O terapeuta autoriza a sua entrada.</p></li>
+      <li><h3>Colocar</h3><p>Cada pessoa da família recebe um lugar e uma direção no campo. Também podem entrar temas, como um sintoma ou o trabalho.</p></li>
+      <li><h3>Mover</h3><p>Os dois veem cada passo no momento em que acontece. O terapeuta propõe movimentos e frases, e a pessoa diz o que muda em si.</p></li>
     </ol>
+  </section>
+
+  <section id="about" class="about" hidden>
+    <h2 id="aboutName"></h2>
+    <p id="bio"></p>
   </section>
 
   <section class="privacy">
     <h2>O que fica entre os dois</h2>
-    <p>A chamada segue cifrada entre os dois aparelhos e nada é gravado. Os nomes e as posições ficam na memória do servidor durante a sessão, e uma cópia fica guardada no aparelho do terapeuta até ser apagada no painel.</p>
-    <p>Da conta de terapeuta guarda-se o email e a impressão do código, que não permite lê-lo.</p>
-    <p>A constelação familiar não substitui acompanhamento médico ou psicológico. Numa emergência, ligue 112.</p>
+    <p>A chamada segue cifrada entre os dois aparelhos e nada é gravado. Os nomes e as posições do campo ficam na memória do servidor durante a sessão, e uma cópia fica no aparelho do terapeuta.</p>
+    <p>A constelação familiar não substitui acompanhamento médico ou psicológico, e não promete resultados. Numa emergência, ligue 112.</p>
   </section>
 </main>
+<footer class="foot">
+  <p id="legal"></p>
+  <p><a href="/privacidade">Privacidade</a> <a href="https://www.livroreclamacoes.pt/" rel="noopener">Livro de Reclamações</a> <a href="/entrar">Área do terapeuta</a></p>
+</footer>
 </body>
 </html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d5ded6">
+<title>Área do terapeuta · Constelações</title>
+<link rel="icon" href="/img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/inicio.css">
+<link rel="stylesheet" href="/css/comercial.css">
+<script type="module" src="/js/entrar.js"></script>
+</head>
+<body>
+<header class="top"><a href="/" class="brand"><img src="/img/icone.svg" alt="" width="32" height="32">Constelações</a></header>
+<main class="narrow">
+  <h1>Área do terapeuta</h1>
+      <form id="open">
+        <h2 id="formTitle" hidden></h2>
+        <p id="formText" class="help" hidden></p>
+        <div id="emailBox" class="field" hidden>
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="username" maxlength="254">
+        </div>
+        <div id="inviteBox" class="field" hidden>
+          <label for="invite">Código de autorização</label>
+          <input id="invite" type="password" autocomplete="off">
+        </div>
+        <div id="codeBox" class="field" hidden>
+          <label for="code">Código de terapeuta</label>
+          <input id="code" type="password" autocomplete="current-password">
+        </div>
+        <p id="info" class="sent" role="status" hidden></p>
+        <button id="submit" class="primary">Entrar no painel</button>
+        <p id="error" class="note" role="alert"></p>
+        <div id="modes" class="modes" hidden>
+          <button type="button" class="plain" data-mode="entrar">Já tenho código</button>
+          <button type="button" class="plain" data-mode="registar">Criar conta</button>
+          <button type="button" class="plain" data-mode="recuperar">Perdi o código</button>
+        </div>
+      </form>
+  <p class="help">É cliente? Use a ligação que recebeu por email, ou <a href="/">volte ao início</a>.</p>
+  <p class="help">Quer aprender primeiro? <a href="https://inoxllor.github.io/Constela-es-/">Abra o tutorial e a prática</a>, sem conta.</p>
+</main>
+</body>
+</html>

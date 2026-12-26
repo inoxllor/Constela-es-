@@ -19,7 +19,7 @@ test('criar conta, entrar e recuperar no telemóvel', { timeout: 60000 }, async 
   const shot = async (name) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }); };
   const code = () => /\b([a-z2-9]{4}-){3}[a-z2-9]{4}\b/.exec(sent.at(-1).text)[0];
 
-  await page.goto(site);
+  await page.goto(`${site}/entrar`);
   await page.waitForSelector('#formTitle >> text=Entrar');
   await shot('conta-entrar');
   await page.tap('text=Criar conta');

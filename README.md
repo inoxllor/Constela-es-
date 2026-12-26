@@ -11,6 +11,17 @@ O tutorial está em `public/js/licoes.js` e o guia de uma sessão em `public/gui
 
 Sessões de constelação familiar à distância. Terapeuta e cliente entram na mesma sessão, veem-se, ouvem-se e movem os mesmos representantes num campo 3D partilhado em tempo real.
 
+## Marcações
+
+A página inicial é para clientes. Em */agenda*, o terapeuta escreve a apresentação, os tipos de sessão com preço, o horário, os dias fechados, as instruções de pagamento e a identificação de quem fatura. Só depois de tudo preenchido e de ligar *Aceitar marcações no site* é que os clientes veem preços e horas.
+
+1. O cliente escolhe a sessão e uma hora livre em */marcar*. Ambos recebem um email. A base de dados impede duas marcações sobrepostas.
+2. O terapeuta confirma ou recusa em */agenda*. Ao confirmar, o cliente recebe por email a forma de pagamento e o convite para a sessão.
+3. O terapeuta marca a sessão como paga à mão. O site não recebe dinheiro nem guarda dados de pagamento.
+4. O cliente pode ver e cancelar a marcação pela ligação que recebeu.
+
+As marcações precisam das mesmas três variáveis das contas (`DATABASE_URL`, `BREVO_API_KEY`, `MAIL_FROM`). Sem elas, o site funciona só com o código do terapeuta e não aceita marcações.
+
 ## Painel do terapeuta
 
 Em `/painel`, depois de entrar com o código de terapeuta:
@@ -99,7 +110,8 @@ O servidor guarda as sessões em memória, por isso deve correr numa única inst
 - O áudio e o vídeo vão cifrados entre os dois aparelhos (WebRTC). Quando passam por um servidor TURN, este só vê dados cifrados. Nada é gravado.
 - Nomes e posições ficam na memória do servidor até a sessão terminar, ou 24 horas depois de ambos saírem.
 - O navegador do terapeuta guarda as sessões até serem apagadas no painel. Quem usar esse navegador consegue vê-las.
-- O cliente só vê o campo depois de autorizado. O convite expira ao fim de 30 dias.
+- O cliente só vê o campo depois de autorizado. O convite expira ao fim de 30 dias, contados a partir da data da sessão quando nasce de uma marcação.
+- As marcações guardam nome, email, telefone e nota na base de dados até o terapeuta as apagar na agenda.
 
 ## Testes
 
@@ -111,6 +123,7 @@ npm run test:e2e   # dois navegadores reais; requer o Playwright instalado
 ## Estrutura
 
 - `lib/`: servidor (sessões, entrada do terapeuta, chaves dos convites, TURN)
+- `lib/agenda.js` e `lib/marcacoes.js`: horas livres, marcações e emails
 - `public/js/field.js` e `figures.js`: o campo 3D
 - `public/js/call.js`: a chamada de áudio e vídeo
 - `public/js/sessao.js`: o ecrã da sessão

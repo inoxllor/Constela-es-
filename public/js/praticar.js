@@ -4,7 +4,7 @@ import { map } from './mapa.js';
 import { PATHS, PRACTICE_ONLY } from './site.js';
 import { practice, studies, token } from './store.js';
 
-if (!PRACTICE_ONLY && !token.get()) location.replace('/');
+if (!PRACTICE_ONLY && !token.get()) location.replace('/entrar');
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);

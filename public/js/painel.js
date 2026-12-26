@@ -8,7 +8,7 @@ const POLL_MS = 6000;
 let states = {};
 let deleting = null;
 
-const leave = () => { token.clear(); location.replace('/'); };
+const leave = () => { token.clear(); location.replace('/entrar'); };
 if (!token.get()) leave();
 $('logout').addEventListener('click', leave);
 

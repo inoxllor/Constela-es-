@@ -33,7 +33,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 :focus-visible { outline: 3px solid var(--candle); outline-offset: 2px; }
 svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-input:not([type]), input[type='password'], input[type='email'] {
+input:not([type]), input[type='password'], input[type='email'], input[type='number'], input[type='date'] {
   width: 100%; min-height: 48px; padding: 0.5rem 0.875rem;
   background: #fff; border: 1px solid #7f938c; border-radius: 10px;
 }

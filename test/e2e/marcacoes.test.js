@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { createApp } from '../../lib/app.js';
+import { memoryBookings } from '../../lib/marcacoes.js';
+
+const { chromium, devices } = createRequire(import.meta.url)('playwright');
+
+test('do horário do terapeuta à sessão marcada pelo cliente', { timeout: 90000 }, async (t) => {
+  const sent = [];
+  const booking = { store: memoryBookings(), mail: async (m) => { sent.push(m); }, site: '' };
+  const app = createApp({ ACCESS_CODE: 'raizes', SESSION_SECRET: 'teste' }, {}, { booking });
+  const site = `http://localhost:${await app.listen(0)}`;
+  booking.site = site;
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+  t.after(async () => { await browser.close(); await app.close(); });
+  const errors = [];
+  const open = async (options) => {
+    const page = await (await browser.newContext({ timezoneId: 'Europe/Lisbon', ...options })).newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    return page;
+  };
+  const shot = async (page, name, full = true) => { if (process.env.SHOTS) { await page.waitForTimeout(300); await page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: full }); } };
+  const phone = { ...devices['Pixel 7'], deviceScaleFactor: 1 };
+  const client = await open(phone);
+  const host = await open(phone);
+
+  // Antes de abrir, o site não oferece marcações
+  await client.goto(site);
+  await client.waitForLoadState('networkidle');
+  assert.equal(await client.isVisible('#book'), false);
+  await client.goto(`${site}/marcar`);
+  await client.waitForSelector('text=As marcações não estão abertas');
+
+  await host.goto(`${site}/entrar`);
+  await host.fill('#code', 'raizes');
+  await host.tap('#submit');
+  await host.tap('text=Agenda');
+  await host.waitForSelector('#missing:visible');
+  await host.fill('#name', 'Terapeuta de Exemplo');
+  await host.fill('#bio', 'Trabalho com famílias desde 2010.');
+  await host.check('#open');
+  await host.tap('text=Guardar');
+  await host.waitForSelector('#message >> text=falta:');
+  await host.fill('#contact', 'terapeuta@exemplo.pt');
+  await host.fill('.service [name=name]', 'Sessão individual');
+  await host.fill('.service [name=price]', '60');
+  for (const d of [1, 2, 3, 4, 5]) await host.tap(`[data-day="${d}"] >> text=Acrescentar`);
+  await host.fill('#payment', 'MB WAY 900 000 000, até à véspera.');
+  await host.fill('#policy', 'Sem custo até 24 horas antes.');
+  await host.fill('#legalName', 'Exemplo, Lda.');
+  await host.fill('#nif', '123456789');
+  await host.tap('text=Guardar');
+  await host.waitForSelector('text=As marcações estão abertas no site.');
+  await shot(host, 'agenda-definicoes');
+
+  await client.goto(site);
+  await client.waitForSelector('#offer >> text=Sessão individual');
+  assert.match(await client.innerText('#legal'), /NIF 123456789/);
+  await shot(client, 'site-inicio');
+  await client.tap('#book a');
+  await client.tap('#days label >> nth=1');
+  await client.tap('#hours label >> nth=0');
+  await client.fill('#name', 'Ana Silva');
+  await client.fill('#email', 'ana@exemplo.pt');
+  await client.check('#consent');
+  await shot(client, 'site-marcar');
+  await client.tap('#send');
+  await client.waitForSelector('text=Pedido enviado');
+  await client.tap('#manage');
+  await client.waitForSelector('text=À espera de confirmação');
+
+  await host.reload();
+  await host.waitForSelector('#list >> text=Ana Silva');
+  await shot(host, 'agenda-pedido', false);
+  await host.tap('text=Confirmar');
+  await host.waitForSelector('text=O cliente recebeu o pagamento e a ligação por email.');
+  await host.tap('text=Marcar como paga');
+  await host.waitForSelector('text=Confirmada, paga');
+  await shot(host, 'agenda-confirmada', false);
+
+  // Os dois entram na mesma sessão a partir da marcação
+  const link = /http\S+\/sessao#\S+/.exec(sent.at(-1).text)[0];
+  await host.tap('text=Entrar na sessão');
+  await host.waitForSelector('#lobbyForm');
+  await host.tap('#lobbyForm .primary');
+  await client.goto(link);
+  await client.fill('#lobby #name', 'Ana');
+  await client.tap('#lobbyForm .primary');
+  await host.tap('#knock >> text=Autorizar');
+  await client.waitForSelector('#session:not([hidden])');
+
+  await client.goto(/http\S+\/marcacao#\S+/.exec(sent[0].text)[0]);
+  await client.tap('#cancel');
+  await client.tap('#cancel');
+  await client.waitForSelector('#state >> text=Cancelada.');
+  await client.goto(`${site}/privacidade`);
+  await client.waitForSelector('text=Exemplo, Lda., NIF 123456789');
+  assert.deepEqual(errors, []);
+});
