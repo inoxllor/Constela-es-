@@ -33,7 +33,52 @@ export default {
       'Três passos costumam ajudar: reconhecer o que foi bom, assumir a própria parte no que falhou e deixar ao outro a parte dele. Se há filhos, a relação de pais continua.',
       'O terapeuta não decide se um casal fica ou se separa. Também não diz que uma relação “acabou no campo”.',
     ]],
+    ['Só marido, só mulher', [
+      'No início de uma relação, é fácil esperar que o outro seja tudo: abrigo, plateia, pai, mãe, melhor amigo. A desilusão que vem depois não prova que se escolheu mal. Mostra que o outro é uma pessoa.',
+      'Uma frase curta costuma trazer alívio aos dois: “Sou só o teu companheiro. Não sou o teu pai nem o teu filho.” O peso do “só” é a sua força: tira da relação aquilo que ela não pode dar.',
+      'O amor entre pais e filhos não acaba. O de um casal pode acabar, e por isso pede cuidado. Dizer “nunca te vou deixar” soa a promessa de adulto e pertence mais ao mundo da criança.',
+    ]],
+    ['Cada um com o seu destino', [
+      'Quem ama quer ajudar a carregar. “Eu levo isso contigo” é comovente e, às vezes, justo: um filho que morreu, uma doença, uma falência são dos dois. Mas a história familiar de cada um é de cada um.',
+      'Perante o luto antigo ou a zanga de família do outro, ajuda mais dizer “vejo o que levas e fico ao teu lado”. O outro sente-se respeitado, e quem o diz não se perde.',
+    ]],
+    ['Descobrir a discussão por baixo da discussão', [
+      'Quando um tema volta sempre, peça a cada um que complete duas frases: “Na minha família, isto fazia-se assim…” e “se eu cedesse nisto, sentia que…”. A loiça, o dinheiro ou o Natal deixam de ser o assunto, e aparece a lealdade.',
+      'No campo, pode colocar atrás de cada um os seus pais. Peça que se virem um instante para trás e depois de novo para o parceiro. Muitas pessoas dizem que passam a ver melhor quem têm à frente.',
+    ]],
+    ['Infidelidade, filhos e escolhas difíceis', [
+      'Uma infidelidade abre perguntas sobre os dois, mas a decisão de enganar foi de um. Não a explique com o que o outro “não dava”. Trabalhe o que cada um precisa agora e o que está disposto a fazer.',
+      'Quando um quer filhos e o outro não quer, ou não pode, não há culpados. A quem fica, ajuda ouvir: “Vejo do que abdicas para estar comigo.” A quem parte, ajuda poder ir sem ser acusado.',
+      'Em todos estes temas, veja se consegue estar do lado dos dois. Se der por si a escolher um, leve o caso a supervisão.',
+    ]],
   ],
+  examples: [
+    {
+      title: 'Encostada',
+      story: 'Marco e Lia, ambos com 39 anos, dizem que “falta o ar” na relação. Vêm os dois e colocam-se a si próprios com figuras.',
+      frames: [
+        ['Muito perto, sem se verem', [['Marco', 'homem', 0.3, 0, 0], ['Lia', 'mulher', -0.55, 0.1, 0]], 'Lia encosta-se a Marco e sente calor. Marco sente um peso no ombro. Os dois olham em frente e nenhum vê o outro.'],
+        ['Um passo entre os dois', [['Marco', 'homem', 1.1, 0, 'Lia'], ['Lia', 'mulher', -1.1, 0, 'Marco']], 'Marco diz: “Sou só o teu marido.” Lia endireita-se: “Assim consigo ver-te. E fico com medo.”'],
+        ['Cada um com os seus atrás', [['Marco', 'homem', 1.1, 0.2, 'Lia'], ['Lia', 'mulher', -1.1, 0.2, 'Marco'], ['Pai de Lia', 'homem', -2.8, -0.6, 'Lia'], ['Mãe de Marco', 'mulher', 2.8, -0.6, 'Marco']], 'Colocam atrás de Lia o pai, que morreu cedo, e atrás de Marco a mãe. O medo de Lia baixa.'],
+      ],
+      lesson: 'A primeira imagem parecia a mais carinhosa. O que a denunciou foi os dois não se verem. Lia procurava em Marco o apoio do pai. Com o pai no lugar dele, Marco pôde ser só marido.',
+    },
+    {
+      title: 'A primeira mulher do Jorge',
+      story: 'Clara, 44 anos, não se entende com a filha de Jorge, de 14. Fala sempre de “a outra” quando se refere à mãe da rapariga.',
+      frames: [
+        ['“A outra” não está', [['Jorge', 'homem', 0, -0.4, 'Clara'], ['Clara', 'mulher', -1.6, 0, 'Jorge'], ['Filha', 'menina', 1.4, 0.8, 'Clara']], 'A filha olha para Clara, de lado. Clara diz: “Parece que me está a vigiar.”'],
+        ['Com nome e com lugar', [['Jorge', 'homem', -0.4, -0.6, 'Clara'], ['Clara', 'mulher', -1.9, 0.2, 'Helena'], ['Filha', 'menina', 1.9, 0.6, 'Helena'], ['Helena', 'mulher', 2.8, -0.4, 'Filha']], 'O terapeuta pergunta o nome: Helena. Clara diz-lhe: “És a mãe dela. Vieste antes de mim.” A filha deixa de olhar para Clara e aproxima-se da mãe.'],
+      ],
+      lesson: 'Dizer o nome mudou o tom. A rapariga guardava o lugar da mãe, porque mais ninguém o fazia. Clara não perdeu nada com o reconhecimento e ganhou uma relação possível com a enteada.',
+    },
+  ],
+  sheet: {
+    keep: ['O casal é uma relação entre adultos do mesmo tamanho.', 'Dar um pouco mais do que se recebeu faz crescer a troca.', 'As relações anteriores têm nome e lugar.', 'O terapeuta não decide se o casal fica.'],
+    ask: ['Veem-se um ao outro?', 'Quem está a ser procurado neste parceiro?', 'Se cedesse nisto, sentiria que traía quem?'],
+    care: 'Com medo, controlo ou violência não se trabalha o equilíbrio do casal. Fala-se de proteção e de apoio, em separado.',
+    task: 'Escolha uma discussão que se repete. Complete: “Na minha família, isto fazia-se assim…”',
+  },
   practice: ['casal'],
   reflect: 'Que costume da sua família de origem levou para as suas relações? Escolheu-o ou veio consigo?',
   sources: [

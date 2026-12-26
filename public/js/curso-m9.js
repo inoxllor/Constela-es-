@@ -48,7 +48,76 @@ export default {
     ['Constelar sozinho', [
       'Trabalhar a sua própria história com figuras pode ser um bom exercício de observação. Escolha temas leves e escreva o que nota. Se o tema for pesado, faça-o acompanhado.',
     ]],
+    ['Uma sessão individual ao minuto', [
+      'Uma hora chega bem para uma sessão, com esta divisão aproximada:',
+      { list: [
+        '**0 a 10**: chegar, saber como a pessoa está, encontrar a questão.',
+        '**10 a 20**: factos essenciais e escolha das figuras.',
+        '**20 a 25**: o cliente coloca em silêncio.',
+        '**25 a 45**: observar, mover, dizer.',
+        '**45 a 55**: fechar a imagem e voltar ao presente.',
+        '**55 a 60**: combinar o que a pessoa faz a seguir.',
+      ] },
+      'Se aos 45 minutos aparecer um tema novo e pesado, não o abra. Diga que o viu e que terá tempo próprio.',
+    ]],
+    ['Falar pelas figuras', [
+      'No trabalho individual, o terapeuta pode emprestar a voz a uma figura: “Imagine que o seu pai diz: isto é meu e eu trato disso. Como lhe soa?” Diga sempre quando está a falar por alguém e quando volta a ser terapeuta.',
+      'Com âncoras no chão, marque-o com o corpo. Fale como pai em cima da folha do pai. Depois saia, vá a um ponto neutro e só então pergunte. Se misturar os dois lugares, o cliente deixa de saber com quem está a falar.',
+      'O cliente também pode trocar de lugar: “Ponha o dedo na figura da sua mãe. O que vê ela daqui?”',
+    ]],
+    ['Usar bem o campo virtual', [
+      { list: [
+        'Comece com o botão “De cima”, para comparar distâncias.',
+        'Passe a “Ver a partir daqui” quando a pessoa disser “ele nem repara em mim”. Ver confirma ou desfaz a ideia.',
+        'Use a postura “Olha o chão” ou “Deitado” com aviso prévio.',
+        'Use “Anular” para voltar atrás sem drama quando um movimento não serve.',
+        'Diga em voz alta o que está a fazer: “vou aproximar a mãe um passo.” Um movimento inesperado no ecrã assusta.',
+      ] },
+      'As sugestões que a plataforma mostra só o terapeuta as vê. São ideias para uma pergunta, nunca uma conclusão a ler ao cliente.',
+    ]],
+    ['Quando a emoção sobe à distância', [
+      'Sem poder tocar nem oferecer um copo de água, as palavras têm de ser mais concretas.',
+      { list: [
+        'Peça à pessoa que ponha os dois pés no chão e olhe em volta.',
+        '“Diga-me três coisas que está a ver aí.”',
+        'Sugira que vá buscar água, com a chamada ligada.',
+        'Afaste as figuras no campo ou esconda a imagem por um momento.',
+        'Pergunte se quer continuar, parar ou só conversar.',
+      ] },
+      'Não desligue enquanto a pessoa não estiver de volta. Se não ficar bem, telefone ao contacto combinado.',
+    ]],
+    ['Grupos em linha', [
+      'Também se trabalha com grupos por vídeo. Os representantes ficam em suas casas e dizem o que sentem, ou movem figuras num campo partilhado. Limite o número de pessoas, peça câmaras ligadas e nomes visíveis, e feche a sala a quem chega tarde.',
+      'Saia do papel com o mesmo cuidado que teria numa sala: levantar-se, sacudir os braços, dizer o próprio nome.',
+    ]],
   ],
+  examples: [
+    {
+      title: 'A decisão de Nuno, com cinco figuras',
+      story: 'Nuno, 34 anos, recebeu uma proposta de trabalho em Bruxelas. Os pais têm um café em Viseu e contam com ele. Sessão individual, no campo virtual.',
+      frames: [
+        ['Nuno entre dois lados', [['Nuno', 'homem', 0, 0.4, 0], ['Mãe', 'mulher', -2, -0.6, 'Nuno'], ['Pai', 'homem', -1.6, 0.8, 'Nuno'], ['Bruxelas', 'casa', 2.4, 0.2, 'Nuno']], 'Nuno coloca-se virado para nenhum dos lados. “Se escolher um, perco o outro.”'],
+        ['Ver a partir dos pais', [['Nuno', 'homem', 0, 0.4, 'Mãe'], ['Mãe', 'mulher', -2, -0.6, 'Nuno'], ['Pai', 'homem', -1.6, 0.8, 'Café'], ['Bruxelas', 'casa', 2.4, 0.2, 'Nuno'], ['Café', 'casa', -3.2, 0.8, 'Pai']], 'Na vista do pai, Nuno repara que o pai olha para o café. “Ele tem lá a vida dele. Não está à minha espera.”'],
+        ['Pais atrás, caminho à frente', [['Nuno', 'homem', 0.4, 0.3, 'Bruxelas'], ['Mãe', 'mulher', -1.4, -0.5, 'Nuno'], ['Pai', 'homem', -1.4, 0.9, 'Nuno'], ['Bruxelas', 'casa', 2.6, 0.2, 'Nuno'], ['Café', 'casa', -3.2, 0.8, 'Pai']], 'Nuno experimenta virar-se. “Dá-me vontade de chorar e de ir.” O terapeuta não lhe diz que vá.'],
+      ],
+      lesson: 'A mudança veio de Nuno, ao olhar pelos olhos do pai. A constelação não tomou a decisão. Mostrou-lhe que não tinha de escolher entre ir e ser filho.',
+    },
+    {
+      title: 'A ligação que caiu',
+      story: 'Sessão à distância com Rita, 41 anos. A meio de uma frase para a avó, a imagem congela e a chamada cai.',
+      frames: [
+        ['No momento da falha', [['Rita', 'mulher', 0.8, 0.6, 'Avó'], ['Avó', 'mulher', -1, -0.4, 'Rita']], 'Rita estava a chorar. O terapeuta telefona de imediato, como tinham combinado no início.'],
+        ['Fechar pelo telefone', [['Rita', 'mulher', 1.6, 0.8, 45], ['Avó', 'mulher', -0.2, -0.4, 'Rita']], 'Pelo telefone, pergunta-lhe onde está, pede-lhe que se sente e descreve o último gesto: “A avó fica atrás de si.”'],
+      ],
+      lesson: 'O plano combinado valeu mais do que qualquer técnica. O terapeuta não tentou retomar a emoção por telefone. Fechou com simplicidade, ligou outra vez ao fim da tarde e marcaram nova sessão.',
+    },
+  ],
+  sheet: {
+    keep: ['As figuras não sentem. Quem sente é o cliente.', 'Diga sempre quando fala por uma figura.', 'No ecrã: mais perguntas, mais devagar, mais tempo para fechar.', 'Combine no início o que fazem se a ligação cair.'],
+    ask: ['Onde está e está à vontade para falar?', 'O que vê essa pessoa a partir dali?', 'Como está agora, no corpo?'],
+    care: 'A distância não serve em crise aguda, risco de suicídio, violência em casa ou falta de privacidade.',
+    task: 'Para a próxima sessão à distância, escreva onde está a pessoa, o telefone, um contacto próximo e o que farão se a ligação cair.',
+  },
   practice: ['interrompido', 'trabalho', 'sintoma'],
   reflect: 'Abra um campo livre, coloque três figuras e descreva o que vê em cinco frases, sem nenhuma interpretação.',
   sources: [

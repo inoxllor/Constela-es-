@@ -30,7 +30,57 @@ export default {
       'Diante de uma constelação, faça três perguntas: Falta alguém? Cada um está no seu lugar? O que circula entre eles?',
       'Não use os princípios para ditar comportamentos: “tem de honrar o seu pai”, “a mulher segue o homem”, “perdeu o direito a pertencer”. Hellinger escreveu algumas frases deste tipo, próprias do seu tempo e das suas convicções. Muitos profissionais deixaram-nas de lado, e este curso também.',
     ]],
+    ['Dar lugar, passo a passo', [
+      'Incluir alguém é mais do que colocar uma figura no campo. Costuma ter quatro momentos.',
+      { list: [
+        '**Nomear**: dizer quem é, de preferência com o nome próprio.',
+        '**Olhar**: virar para essa pessoa quem até ali olhava para outro lado.',
+        '**Reconhecer**: dizer uma frase simples, como “também és um de nós”.',
+        '**Arrumar**: encontrar uma distância em que a pessoa incluída e os outros fiquem bem.',
+      ] },
+      'Repare em quem respira melhor quando a pessoa entra. Muitas vezes é o mais novo.',
+    ]],
+    ['A ordem não é um regulamento', [
+      'Na forma clássica, os irmãos colocam-se por idade e os pais ficam juntos, diante dos filhos. É um ponto de partida que costuma dar calma, e serve para testar. Se numa família concreta outra disposição é melhor para todos, fica essa.',
+      'O mesmo vale para famílias que não cabem no desenho clássico: um só pai ou mãe, dois pais, duas mães, avós que criaram os netos, padrastos presentes há muitos anos. A pergunta continua a ser quem cuida, quem veio antes e quem precisa de reconhecimento.',
+    ]],
+    ['Contas que não fecham', [
+      'O desequilíbrio aparece em frases do dia a dia: “depois de tudo o que fiz por ti”, “não quero ficar a dever nada a ninguém”, “eu cá não preciso de ajuda”.',
+      'Quem nunca aceita nada protege-se da dívida, mas deixa o outro de mãos vazias. Aprender a receber pode ser o passo mais difícil para quem cuida dos outros por profissão, terapeutas incluídos.',
+      'Há contas entre gerações: uma casa comprada com o trabalho de um irmão que nada recebeu, uma herança dividida em segredo, uma tia que ficou solteira para tratar dos pais. Reconhecer em voz alta o que alguém deu é, por vezes, a única reparação possível, e pode bastar.',
+    ]],
+    ['Quando os princípios se cruzam', [
+      'Os três princípios aparecem quase sempre juntos. A tia que cuidou dos pais foi pouco reconhecida (equilíbrio), quase não se fala dela (pertença), e a sobrinha mais nova faz agora o mesmo papel (ordem).',
+      'Comece pela pertença. Enquanto falta alguém, os outros movimentos costumam ser instáveis. Depois olhe para a ordem e só no fim para as contas.',
+    ]],
   ],
+  examples: [
+    {
+      title: 'A tia Lurdes',
+      story: 'Inês, 33 anos, cuida de todos e não tem vida própria. Conta, quase sem querer, que a tia Lurdes ficou solteira para tratar dos avós e que na família se ria dela.',
+      frames: [
+        ['Sem a tia', [['Mãe', 'mulher', -1.2, -0.6, 'Inês'], ['Pai', 'homem', 1, -0.8, 'Inês'], ['Inês', 'mulher', 0, 1, 'Mãe']], 'Todos olham para Inês. Ela diz: “Pesa-me nos ombros.”'],
+        ['A tia entra, longe', [['Mãe', 'mulher', -1.2, -0.6, 'Inês'], ['Pai', 'homem', 1, -0.8, 'Inês'], ['Inês', 'mulher', 0, 1, 'Lurdes'], ['Lurdes', 'mulher', -3.2, 1, 'Inês']], 'Inês vira-se logo para a tia. A mãe continua a olhar para a filha.'],
+        ['A mãe vê a irmã', [['Mãe', 'mulher', -1.6, -0.8, 'Lurdes'], ['Pai', 'homem', 0.2, -1.2, 'Inês'], ['Inês', 'mulher', 1.6, 1, 30], ['Lurdes', 'mulher', -2.6, 0.6, 'Mãe']], 'A mãe diz: “És a minha irmã mais velha. Deste muito e nós não agradecemos.” Inês dá um passo para o lado e respira fundo.'],
+      ],
+      lesson: 'Primeiro a pertença, depois o reconhecimento do que foi dado. Repare em quem disse a frase: foi a mãe, irmã de Lurdes. Se fosse Inês a resolver, continuaria a tratar do que é dos mais velhos.',
+    },
+    {
+      title: 'Os irmãos trocados',
+      story: 'Rui, 40 anos, é o segundo de três. O mais velho, Paulo, esteve preso, e Rui passou a ser tratado como o mais velho.',
+      frames: [
+        ['Rui em primeiro', [['Rui', 'homem', -1, 0.6, 180], ['Ana', 'mulher', 0.4, 0.6, 180], ['Paulo', 'homem', 3, 1.6, 90], ['Mãe', 'mulher', -0.6, -1.6, 'Rui'], ['Pai', 'homem', 0.8, -1.6, 'Rui']], 'Os pais olham para Rui. Paulo está longe, virado para fora.'],
+        ['Por ordem de idade', [['Paulo', 'homem', -1.4, 0.8, 180], ['Rui', 'homem', 0, 0.8, 180], ['Ana', 'mulher', 1.4, 0.8, 180], ['Mãe', 'mulher', -0.6, -1.4, 'Paulo'], ['Pai', 'homem', 0.8, -1.4, 'Paulo']], 'Rui diz a Paulo: “Tu és o primeiro. Eu sou o segundo.” Paulo levanta a cabeça. Rui diz: “Estou mais leve, e um pouco triste.”'],
+      ],
+      lesson: 'Paulo recuperou o lugar, não a inocência. A tristeza de Rui também faz sentido: perdeu a importância que tinha. Uma imagem com mais ordem não é sempre uma imagem alegre.',
+    },
+  ],
+  sheet: {
+    keep: ['Pertença: todos têm lugar, mesmo quem errou.', 'Ordem: quem chegou antes vem antes, sem valer mais.', 'Equilíbrio: entre iguais, dar e receber. Entre gerações, passar adiante.', 'Comece pela pertença.'],
+    ask: ['Falta alguém?', 'Cada um está no seu lugar?', 'O que circula entre eles, e o que nunca foi agradecido?'],
+    care: 'Os princípios ajudam a perguntar. Não servem para mandar perdoar, obedecer ou aproximar-se.',
+    task: 'Escolha uma pessoa pouco falada da sua família. Escreva o nome, um facto e uma coisa que ela deu aos outros.',
+  },
   practice: ['excluido', 'amparo'],
   reflect: 'Na sua família, quem é lembrado e quem quase não é nomeado? O que mudaria se o nome fosse dito à mesa?',
   sources: [

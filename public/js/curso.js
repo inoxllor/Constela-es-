@@ -2,6 +2,9 @@
 import { CASES } from './casos.js';
 import { lessonById } from './licoes.js';
 import { MODULES } from './curso-modulos.js';
+import { glossary, sheets } from './curso-apoio.js';
+import { bullets, button, el, link, rich } from './curso-dom.js';
+import { frameBox, picture } from './curso-imagem.js';
 import { countSeen, read, save, saveQuiz } from './curso-progresso.js';
 import { BANK, drawExam, drawQuiz, EXAM_SIZE, grade, isPass, PASS, question, QUIZ_SIZE, validPaper } from './curso-prova.js';
 import { PATHS } from './site.js';
@@ -9,28 +12,10 @@ import { PATHS } from './site.js';
 const root = document.getElementById('course');
 const needed = (total) => Math.ceil(total * PASS);
 
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
-/** Texto com **negrito** e *itálico*. */
-const rich = (text) => text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).filter(Boolean).map((part) => {
-  if (part.startsWith('**')) return el('strong', { textContent: part.slice(2, -2) });
-  if (part.startsWith('*')) return el('em', { textContent: part.slice(1, -1) });
-  return part;
-});
-const bullets = (items) => el('ul', {}, ...items.map((t) => el('li', {}, ...rich(t))));
-const link = (href, text, className) => el('a', { href, textContent: text, ...(className && { className }) });
-const button = (text, className, onClick) => {
-  const b = el('button', { type: 'button', className, textContent: text });
-  b.addEventListener('click', onClick);
-  return b;
-};
-
 function show(title, ...nodes) {
   document.title = `${title} · Curso de constelações familiares`;
   const h1 = el('h1', { textContent: title, tabIndex: -1 });
+  root.classList.remove('sheet');
   root.replaceChildren(h1, ...nodes);
   scrollTo(0, 0);
   return h1;
@@ -54,6 +39,9 @@ function home() {
       el('p', { textContent: `${EXAM_SIZE} perguntas sorteadas de uma base de ${BANK.length}, em partes iguais por todos os módulos. Cada teste é diferente. Passa com ${needed(EXAM_SIZE)} respostas certas.` }),
       ...(last ? [el('p', { className: 'help', textContent: `Último resultado: ${last.right} em ${last.total}, a ${new Date(last.at).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}.` })] : []),
       link('#teste', exam ? 'Continuar o teste' : 'Ir para o teste final', 'primary')),
+    el('section', { className: 'panel' }, el('h2', { textContent: 'Materiais de apoio' }),
+      el('p', { textContent: 'O significado das palavras do curso e folhas para estudar e praticar.' }),
+      el('div', { className: 'actions' }, link('#glossario', 'Glossário', 'plain'), link('#fichas', 'Fichas para imprimir', 'plain'))),
     el('p', { className: 'help', textContent: 'Este curso dá bases teóricas. Não confere um título profissional e não substitui prática acompanhada nem supervisão. A constelação familiar não substitui cuidados médicos ou psicológicos.' }));
 }
 
@@ -64,23 +52,44 @@ function exercises(ids) {
   }));
 }
 
-function lesson(m) {
+function example(x) {
+  const box = frameBox(x.frames);
+  return el('article', { className: 'example' }, el('h3', { textContent: x.title }), el('p', { textContent: x.story }),
+    el('div', { className: 'frames' }, ...x.frames.map(([title, people, text], i) => el('figure', {},
+      picture(people, box, x.frames[i - 1]?.[1]), el('figcaption', {}, el('strong', { textContent: title }), el('p', { textContent: text }))))),
+    el('p', { className: 'lesson' }, el('strong', { textContent: 'O que se aprende. ' }), x.lesson));
+}
+
+function lesson(m, part) {
   const at = MODULES.indexOf(m);
   const next = MODULES[at + 1];
-  return show(m.title,
+  const heads = [...m.sections.map(([title]) => title), 'Exemplos comentados', 'Praticar no campo'];
+  const titles = heads.map((textContent) => el('h2', { textContent, tabIndex: -1 }));
+  const contents = el('nav', { className: 'panel contents' }, el('h2', { textContent: 'Neste módulo' }),
+    el('ol', {}, ...heads.map((t, i) => el('li', {}, link(`#${m.id}/${i + 1}`, t)))));
+  contents.setAttribute('aria-label', 'Neste módulo');
+  const h1 = show(m.title,
     el('p', { className: 'help', textContent: `Módulo ${at + 1} de ${MODULES.length}` }),
     el('p', { className: 'lead', textContent: m.line }),
     el('section', { className: 'panel' }, el('h2', { textContent: 'No fim deste módulo, saberá' }), bullets(m.aims)),
-    ...m.sections.map(([title, blocks]) => el('section', {}, el('h2', { textContent: title }),
+    contents,
+    ...m.sections.map(([, blocks], i) => el('section', {}, titles[i],
       ...blocks.map((b) => (typeof b === 'string' ? el('p', {}, ...rich(b)) : bullets(b.list))))),
-    el('section', {}, el('h2', { textContent: 'Praticar no campo' }), exercises(m.practice)),
+    el('section', { className: 'examples' }, titles.at(-2),
+      el('p', { className: 'help', textContent: 'Histórias inventadas para estudo. O campo é visto de cima, e o bico de cada figura mostra para onde olha. O tracejado mostra de onde a figura veio.' }),
+      ...m.examples.map(example)),
+    el('section', {}, titles.at(-1), exercises(m.practice)),
     el('section', {}, el('h2', { textContent: 'Para pensar' }), el('p', { textContent: m.reflect })),
-    el('section', { className: 'panel' }, el('h2', { textContent: 'Quiz do módulo' }),
+    el('section', { className: 'panel noprint' }, el('h2', { textContent: 'Quiz do módulo' }),
       el('p', { textContent: `${QUIZ_SIZE} perguntas, com a explicação a seguir a cada resposta. Passa com ${needed(QUIZ_SIZE)} certas e pode repetir com outras perguntas.` }),
       link(`#${m.id}/quiz`, 'Fazer o quiz', 'primary')),
+    el('p', { className: 'noprint' }, link(`#fichas/${m.id}`, 'Resumo do módulo, para imprimir')),
     el('section', {}, el('h2', { textContent: 'Fontes e leituras' }),
       el('ul', {}, ...m.sources.map(([name, url]) => el('li', {}, url ? Object.assign(link(url, name), { rel: 'noopener' }) : name)))),
-    el('p', {}, next ? link(`#${next.id}`, `Módulo seguinte: ${next.title}`) : link('#teste', 'Ir para o teste final')));
+    el('p', { className: 'noprint' }, next ? link(`#${next.id}`, `Módulo seguinte: ${next.title}`) : link('#teste', 'Ir para o teste final')));
+  const target = titles[Number(part) - 1];
+  target?.scrollIntoView();
+  return target ?? h1;
 }
 
 /** Uma pergunta com quatro opções. onChoose recebe o índice original (0 é a certa). */
@@ -250,7 +259,9 @@ function route() {
   const [id, part] = location.hash.slice(1).split('/');
   const m = MODULES.find((x) => x.id === id);
   if (id === 'teste') return exam();
-  if (m) return part === 'quiz' ? quiz(m) : lesson(m);
+  if (id === 'glossario') return glossary(MODULES, show);
+  if (id === 'fichas') return sheets(MODULES, part, show);
+  if (m) return part === 'quiz' ? quiz(m) : lesson(m, part);
   return home();
 }
 route();

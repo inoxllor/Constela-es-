@@ -35,3 +35,66 @@
 .scores li { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; }
 .scores span:last-child { white-space: nowrap; }
 .review li { background: var(--paper); border-radius: 16px; padding: 1rem; display: grid; gap: 0.375rem; }
+#course [hidden] { display: none; }
+#course h3 { font: 500 1.375rem/1.2 'Alegreya', serif; margin: 0; }
+.contents ol { margin: 0; padding-left: 1.5rem; display: grid; gap: 0.25rem; font-variant-numeric: lining-nums; }
+#course .contents a { display: block; padding: 0.25rem 0; font-weight: 500; }
+.examples { counter-reset: example; }
+.example { display: grid; gap: 0.875rem; padding: 1.25rem; border-radius: 16px; background: var(--paper); margin-top: 0.5rem; }
+.frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1.25rem 1rem; }
+.frames figure { margin: 0; display: grid; gap: 0.5rem; align-content: start; break-inside: avoid; }
+.frames figure:only-child { max-width: 24rem; }
+.frames figcaption { display: grid; gap: 0.25rem; }
+.lesson { border-top: 1px solid var(--line); padding-top: 0.875rem; }
+.field { width: 100%; height: auto; display: block; stroke: none; }
+.field .ground { fill: var(--felt); }
+.field .gaze { fill: #ffffff40; }
+.field .body { stroke: #f7f8f4; stroke-width: 0.05; }
+.field .lying { opacity: 0.8; stroke-dasharray: 0.12 0.08; }
+.field .trail { fill: none; stroke: #ffffffa0; stroke-width: 0.04; stroke-dasharray: 0.1 0.1; }
+.field .name { font: 700 0.36px 'Alegreya Sans', sans-serif; fill: #fff; text-anchor: middle; paint-order: stroke; stroke: var(--felt-deep); stroke-width: 0.1; stroke-linejoin: round; }
+.search { display: grid; gap: 0.375rem; }
+.search label { font-weight: 700; }
+.search input { min-height: 48px; padding: 0.5rem 0.875rem; border: 1px solid #7f938c; border-radius: 10px; background: #fff; font: inherit; }
+.search .help { min-height: 1.5rem; }
+.glossary { margin: 0; display: grid; }
+.term { padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+.term dt { font: 500 1.25rem/1.2 'Alegreya', serif; }
+.term dd { margin: 0.25rem 0 0; }
+#course .term a { color: var(--felt-deep); white-space: nowrap; }
+.sheets { list-style: none; margin: 0; padding: 0; display: grid; }
+.sheets li { display: grid; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.sheets li a { padding: 0.25rem 0; }
+.sheets span { color: var(--soft); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.checks li { display: grid; grid-template-columns: 1.125rem 1fr; gap: 0.625rem; }
+.checks li::before { content: ''; width: 1rem; height: 1rem; margin-top: 0.2rem; border: 1.5px solid var(--ink); border-radius: 3px; }
+.write { height: 1.875rem; border-bottom: 1px solid #7f938c; }
+.sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.sheet th, .sheet td { border: 1px solid #7f938c; padding: 0.375rem 0.5rem; text-align: left; vertical-align: top; }
+.sheet td { height: 2.25rem; }
+.draw { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.draw figure { margin: 0; text-align: center; }
+.draw svg { display: block; width: 4.5rem; height: auto; margin: 0 auto; fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.draw-campos figure { flex: 1 1 12rem; }
+.draw-campos svg { width: 100%; max-width: 17rem; stroke-width: 0.8; }
+.draw-folha { height: 24rem; border: 1px solid #7f938c; border-radius: 10px; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html { font-size: 11pt; }
+  body { background: #fff; }
+  .top, .noprint, .contents { display: none !important; }
+  #course { max-width: none; margin: 0; padding: 0; }
+  .panel, .example { background: none; border: 1px solid var(--line); }
+  #course h2, #course h3 { break-after: avoid; }
+  .field { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .example { break-inside: avoid; }
+  .sheet .write { height: 2.25rem; }
+  .sheet td { height: 2.5rem; }
+  .draw-folha { height: 30rem; }
+  .sheet { gap: 0.625rem; }
+  .sheet h1 { font-size: 1.75rem; }
+  #course.sheet h2 { font-size: 1.25rem; margin-top: 0.375rem; }
+  #course.sheet section { gap: 0.375rem; }
+}

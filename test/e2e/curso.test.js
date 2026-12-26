@@ -27,6 +27,32 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await heading('As ordens do amor');
     await shot(`curso-modulo-${device}`);
 
+    // Exemplos com imagens, glossário e fichas de uma folha
+    await page.click('.contents >> text=Exemplos comentados');
+    await page.waitForFunction(() => document.activeElement.textContent === 'Exemplos comentados');
+    assert.equal(await page.locator('.example svg[role=img]').count(), 5);
+    await shot(`curso-exemplos-${device}`);
+    await page.goto(`${site}curso.html#glossario`);
+    await heading('Glossário');
+    await shot(`curso-glossario-${device}`);
+    await page.fill('#procura', 'consciencia');
+    await page.waitForSelector('.term:visible >> text=Boa e má consciência');
+    assert.ok(await page.locator('.term:visible').count() < 5);
+    await fits();
+    await page.goto(`${site}curso.html#fichas`);
+    await heading('Fichas para imprimir');
+    const list = await page.locator('.sheets a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    assert.equal(list.length, 16);
+    for (const href of list) {
+      await page.goto(`${site}curso.html${href}`);
+      await page.waitForSelector('main.sheet >> text=Imprimir');
+      await fits();
+      const pdf = await page.pdf({ preferCSSPageSize: true });
+      assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g).length, 1, `${href} não cabe numa folha`);
+    }
+    await page.goto(`${site}curso.html#m3`);
+    await heading('As ordens do amor');
+
     // Quiz: uma errada e nove certas
     await page.click('text=Fazer o quiz');
     for (let i = 0; i < 10; i++) {

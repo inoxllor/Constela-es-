@@ -31,7 +31,62 @@ export default {
     ['Trabalhar com crianças', [
       'Em geral são os pais que constelam, pelo filho e sem ele. Assim a criança não carrega a sessão. Se os adultos arrumarem o que é deles, o filho costuma ter mais espaço.',
     ]],
+    ['Tomar o que houve e procurar o resto', [
+      'Uma frase clássica resume uma saída possível: “O que não pude receber de ti, recebo agora de outros.” Reconhece a falta sem ficar preso a ela. Um professor, uma avó, um amigo ou um terapeuta podem ter dado parte do que faltou, e também merecem ser vistos.',
+      'Três atitudes costumam prender: exigir (“ainda me deves”), desprezar (“não preciso de ti para nada”) e salvar (“se eu me esforçar, vais ser feliz”). Em todas, o filho fica maior do que o pai ou do que a mãe.',
+    ]],
+    ['Quem precisa de quem', [
+      'Numa constelação, repare em quem procura quem. É natural o filho ir para os pais. Quando é a mãe que avança depressa para abraçar o filho, veja quem está a ser consolado. Se a cabeça dela pousa no ombro dele, os lugares trocaram-se.',
+      'Outro sinal é o orgulho que olha para cima: “O meu filho é o meu herói.” O filho sente-se importante e sozinho. “Gosto de te ver crescer” devolve-lhe o tamanho certo.',
+    ]],
+    ['Aproximar com segurança', [
+      'Se trabalhar um movimento interrompido, prepare o caminho:',
+      { list: [
+        'Combine um sinal para parar e use-o uma vez logo no início, para a pessoa saber que resulta.',
+        'Comece longe. Pergunte a que distância o corpo ainda respira.',
+        'Avance meio passo e espere. O silêncio aqui trabalha.',
+        'Se vier choro, mantenha os olhos abertos e o contacto com a sala.',
+        'Aceite parar a meio. Meio caminho com presença vale mais do que um abraço ausente.',
+      ] },
+      'A decisão de tocar ou abraçar é sempre do cliente. Alguns livros descrevem terapeutas que seguram o cliente nos braços até ele ceder. Não o faça.',
+    ]],
+    ['Famílias com muitas casas', [
+      'Padrastos e madrastas têm um lugar difícil: chegam depois, cuidam muito e nem sempre são reconhecidos. Ajuda dizer com clareza “não sou o teu pai, e podes contar comigo”.',
+      'Os filhos de relações diferentes são todos irmãos na ordem em que nasceram. O filho mais velho do pai não passa a segundo porque nasceu um bebé na nova casa.',
+      'Quando um dos pais morreu ou desapareceu, falar dele com naturalidade dá ao filho uma metade da sua história. Uma fotografia no quarto pode fazer mais do que uma longa conversa.',
+    ]],
+    ['Filhos adultos, pais a envelhecer', [
+      'Cuidar de um pai doente não faz do filho pai do seu pai. Pode decidir horários e medicamentos e, ainda assim, perguntar “como quer que façamos isto?”. A forma muda. O respeito mantém-se.',
+      'Um filho também pode não conseguir ou não querer cuidar, sobretudo quando houve maus-tratos. Procurar outra solução não é uma falha moral.',
+    ]],
   ],
+  examples: [
+    {
+      title: 'Meio passo',
+      story: 'Teresa, 42 anos, esteve internada dois meses quando tinha um ano. Hoje afasta-se quando o marido a abraça. Os pais estão vivos e dão-se bem com ela.',
+      frames: [
+        ['Longe e de lado', [['Teresa', 'mulher', 2.2, 0.8, 90], ['Mãe', 'mulher', -1.4, -0.4, 'Teresa']], 'A mãe olha. Teresa está virada para fora e diz: “Sei que está ali. Não consigo virar-me.”'],
+        ['Virar-se', [['Teresa', 'mulher', 2.2, 0.8, 'Mãe'], ['Mãe', 'mulher', -1.4, -0.4, 'Teresa']], 'Passam três minutos. O terapeuta só pergunta pela respiração. A mãe não avança.'],
+        ['Meio caminho', [['Teresa', 'mulher', 0.7, 0.3, 'Mãe'], ['Mãe', 'mulher', -1.4, -0.4, 'Teresa']], 'Teresa dá dois passos e para. “Chega por hoje.” A mãe responde: “Eu espero o tempo que for preciso.”'],
+      ],
+      lesson: 'O terapeuta terminou onde Teresa quis. Ela saiu com a experiência de avançar e de poder parar, que era o que lhe tinha faltado. O resto fica para a vida e para outras sessões.',
+    },
+    {
+      title: 'Duas famílias para o Tomás',
+      story: 'Os pais adotivos de Tomás, 9 anos, vêm sem ele. O rapaz perguntou pela mãe biológica e a casa ficou em silêncio.',
+      frames: [
+        ['O silêncio', [['Tomás', 'menino', 0, 0.8, 90], ['Mãe', 'mulher', -1.2, -0.6, 'Tomás'], ['Pai', 'homem', -0.2, -1.2, 'Tomás']], 'O representante de Tomás olha para fora. Os pais olham para ele, preocupados.'],
+        ['A outra família tem lugar', [['Tomás', 'menino', -0.3, 0.5, 'Mãe biológica'], ['Mãe', 'mulher', -1.2, 0, 'Mãe biológica'], ['Pai', 'homem', -0.8, -1.1, 'Mãe biológica'], ['Mãe biológica', 'mulher', 2.6, -1.2, 'Tomás']], 'Os pais dizem à mãe biológica: “A vida veio por ti. Nós cuidamos dele.” Tomás encosta-se à mãe adotiva.'],
+      ],
+      lesson: 'Os pais temiam perdê-lo. No campo, o filho aproximou-se deles quando a origem deixou de ser um assunto proibido. Trabalhou-se com os pais, sem expor a criança, e a conversa com Tomás ficou para casa, com palavras da idade dele.',
+    },
+  ],
+  sheet: {
+    keep: ['Tomar a vida não obriga a aprovar nem a conviver.', 'É o filho que vai para os pais, ao seu ritmo.', 'A pessoa adotada tem duas famílias e não tem de escolher.', 'O casal pode acabar. Os pais continuam pais.'],
+    ask: ['Quem procura quem?', 'A que distância o corpo ainda respira?', 'De quem recebeu o que faltou?'],
+    care: 'Perante abuso ou violência, a proteção vem primeiro. Não peça a uma vítima que honre quem a agrediu.',
+    task: 'Escreva três coisas que recebeu de quem cuidou de si e uma que foi buscar a outra pessoa.',
+  },
   practice: ['interrompido', 'triangulo'],
   reflect: 'Que coisa boa recebeu de cada um dos seus pais, ou de quem cuidou de si? O que ficou por receber e onde o procura hoje?',
   sources: [

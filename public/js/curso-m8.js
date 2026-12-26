@@ -37,7 +37,85 @@ export default {
     ['Depois', [
       'Evite discutir a constelação logo a seguir. Avise que os dias seguintes podem trazer emoção ou confusão, e diga como o podem contactar. Se não puder acompanhar, combine com alguém que possa.',
     ]],
+    ['Um guião para a entrevista', [
+      'A conversa inicial pode durar cinco a dez minutos. Sirva-se destas perguntas e pare assim que tiver o suficiente.',
+      { list: [
+        '“O que quer olhar hoje?”',
+        '“Desde quando é assim? Aconteceu alguma coisa nessa altura?”',
+        '“Quem faz parte: pais, irmãos, companheiro, filhos?”',
+        '“Alguém morreu cedo? Houve relações anteriores? Alguém de quem não se fala?”',
+        '“Há alguma razão de saúde ou de segurança que eu deva conhecer?”',
+        '“Está bem para si fazermos isto agora, com estas pessoas?”',
+      ] },
+      'Quando o cliente começa a descrever feitios, agradeça e volte aos factos: “E o que aconteceu ao seu pai nessa idade?”',
+    ]],
+    ['Ler os sinais dos representantes', [
+      'Os sinais abaixo são pistas frequentes na literatura e na prática. Não são um dicionário: confirme sempre com uma pergunta.',
+      { list: [
+        '**Olhar para o chão**: pode haver alguém que morreu, ou apenas cansaço.',
+        '**Olhar para longe, para fora**: pode faltar alguém nessa direção.',
+        '**Vontade de sair**: experimente uns passos nesse sentido e veja quem fica melhor e quem quer ir atrás.',
+        '**Punhos fechados**: talvez zanga. Pergunte o que as mãos querem fazer.',
+        '**Queixo levantado**: talvez alguém se sinta maior do que o outro.',
+        '**Frio, peso ou aperto**: pergunte de que lado vem.',
+      ] },
+    ]],
+    ['Escolher o próximo movimento', [
+      'Quando não souber o que fazer, passe por esta ordem:',
+      { list: [
+        'Espere mais um minuto.',
+        'Pergunte a quem ainda não falou.',
+        'Siga um olhar que não encontra ninguém e coloque ali um representante.',
+        'Dê apoio a quem está fraco, com alguém atrás.',
+        'Aumente a distância entre duas pessoas tensas.',
+        'Volte à questão do cliente: “O que é que isto tem a ver com o que trouxe?”',
+        'Se nada se move, diga-o e feche.',
+      ] },
+    ]],
+    ['Encontrar a frase', [
+      'As melhores frases vêm do que os representantes acabaram de dizer. Se alguém disse “tenho um peso no peito”, a frase pode ser “isto pesa-me”. Só depois vem “é teu e deixo-o contigo”.',
+      'Uma frase por camada. Uma pessoa zangada precisa primeiro de dizer que está zangada. As frases de agradecimento ditas cedo demais soam a falso e fazem o corpo endurecer.',
+      'Evite frases que rebaixem quem fala, que prometam (“nunca mais”) ou que obriguem o outro (“tens de me perdoar”).',
+    ]],
+    ['Erros comuns de quem começa', [
+      { list: [
+        '**Pressa**: mudar três pessoas ao mesmo tempo.',
+        '**Gente a mais**: encher o campo para fugir ao vazio.',
+        '**Final feliz obrigatório**: empurrar abraços.',
+        '**Explicar**: dar uma aula no meio da constelação.',
+        '**Dirigir as respostas**: “sente-se melhor, não sente?”',
+        '**Não ver o cliente**: tão atento ao campo que não repara em quem está sentado a tremer.',
+      ] },
+    ]],
   ],
+  examples: [
+    {
+      title: 'Uma constelação inteira, do princípio ao fim',
+      story: 'Num grupo, Pedro, 31 anos, diz: “Não consigo acabar nada. Deixei dois cursos a meio.” Factos: os pais separaram-se quando tinha sete anos. O pai emigrou e voltou doente. O avô paterno perdeu a oficina.',
+      frames: [
+        ['1. Começar com dois', [['Pedro', 'homem', -0.8, 0.6, 240], ['Curso', 'caixa', 1.6, 0.6, 'Pedro']], 'O terapeuta escolhe só Pedro e o curso. O representante de Pedro avança, para a meio e olha por cima do ombro.'],
+        ['2. Seguir o olhar', [['Pedro', 'homem', 0, 0.6, 'Pai'], ['Curso', 'caixa', 1.6, 0.6, 'Pedro'], ['Pai', 'homem', -2, -0.8, 'Avô'], ['Avô', 'homem', -3.4, 0.4, 'Pai']], 'Entra o pai, no lugar para onde Pedro olhava. O pai procura outra pessoa, e entra o avô. “Tenho vergonha”, diz o pai.'],
+        ['3. Os mais velhos encontram-se', [['Pedro', 'homem', 0.4, 0.8, 'Pai'], ['Curso', 'caixa', 2, 0.6, 'Pedro'], ['Pai', 'homem', -1.6, -0.8, 'Pedro'], ['Avô', 'homem', -2.6, -1.4, 'Pai']], 'O avô fica atrás do pai. O pai consegue olhar para o filho. Frase do pai: “O que me correu mal é meu.”'],
+        ['4. Virar-se para a frente', [['Pedro', 'homem', 0.6, 0.6, 'Curso'], ['Curso', 'caixa', 2.2, 0.8, 'Pedro'], ['Pai', 'homem', -1, -0.2, 'Pedro'], ['Avô', 'homem', -2.2, -0.8, 'Pai']], 'Pedro entra no lugar do seu representante e diz: “Vou acabar isto. E continuo a ser teu filho.” O terapeuta pergunta se pode ficar assim. Pedro respira e acena que sim.'],
+      ],
+      lesson: 'Foram quatro representantes, três movimentos e duas frases. O terapeuta seguiu olhares em vez de uma teoria. No fim, os representantes saíram do papel, ninguém comentou, e Pedro ficou com o número de telefone do terapeuta. Se vai acabar o curso, só ele o dirá.',
+    },
+    {
+      title: 'Uma constelação que se interrompe',
+      story: 'Olga, 55 anos, quer “resolver a família toda”. Coloca oito pessoas. Ao fim de vinte minutos, ninguém encontra lugar.',
+      frames: [
+        ['Gente a mais', [['Olga', 'mulher', 0, 1.6, 180], ['Mãe', 'mulher', -1.4, 0, 90], ['Pai', 'homem', 1.2, -0.2, 180], ['Ex-marido', 'homem', 2.8, 1, 0], ['Filho', 'homem', -2.8, 1.4, 270], ['Filha', 'mulher', 1.4, 1.9, 90], ['Irmão', 'homem', -0.3, -1.7, 270], ['Tia', 'mulher', 3, -1.6, 0]], 'Cada um olha para seu lado. Olga diz: “Estou tonta.”'],
+        ['Fechar com pouco', [['Olga', 'mulher', -0.8, 0.4, 'Filha'], ['Filha', 'mulher', 0.8, 0.4, 'Olga']], 'O terapeuta para: “São muitas histórias para hoje. Com qual quer ficar?” Olga escolhe a filha. As outras figuras saem com um agradecimento.'],
+      ],
+      lesson: 'O erro foi aceitar uma questão sem forma. O terapeuta assumiu-o, reduziu e fechou com uma imagem simples. A tontura de Olga foi o sinal mais importante do campo.',
+    },
+  ],
+  sheet: {
+    keep: ['Questão clara, poucos factos, poucas pessoas.', 'Um movimento de cada vez, e perguntar o que mudou.', 'Frases curtas, propostas e nunca impostas.', 'Parar também é um fim.'],
+    ask: ['O que quer olhar hoje?', 'Como está neste lugar?', 'Podemos deixar assim?'],
+    care: 'Representar é voluntário. Quem quiser sai do papel a qualquer momento, sem explicar.',
+    task: 'Prepare uma sessão imaginada: a questão, os factos, quem coloca primeiro e o que o faria parar.',
+  },
   practice: ['triangulo', 'casal', 'excluido'],
   reflect: 'Leia um caso fictício e escreva: qual é a questão, que factos conta, quem colocaria primeiro e porquê.',
   sources: [

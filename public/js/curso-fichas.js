@@ -1,0 +1,39 @@
+// Fichas para imprimir. Blocos: texto, { list }, { check }, { lines: [pergunta, linhas] }, { table: [colunas, linhas] }, { draw }.
+export default [
+  { id: 'genograma', title: 'Genograma', line: 'Três gerações, com os símbolos e um espaço para desenhar.', parts: [
+    ['Símbolos', [{ draw: 'simbolos' }]],
+    ['A minha família', [{ draw: 'folha' }]],
+    ['Acontecimentos', [{ table: [['Ano', 'Quem', 'O que aconteceu'], 6] }]],
+  ] },
+  { id: 'preparar', title: 'Preparar uma sessão', line: 'Da primeira conversa às pessoas a colocar.', parts: [
+    ['Antes de aceitar', [{ check: ['A pessoa vem por vontade própria.', 'Não está em crise aguda nem sob efeito de álcool ou drogas.', 'Perguntei por acompanhamento médico ou psicológico e por medicação.', 'Expliquei o que é, o que não é, o preço e a duração.', 'Tenho um contacto próximo, se a sessão for à distância.'] }]],
+    ['A questão', [{ lines: ['Nas palavras do cliente', 2] }, { lines: ['O que seria diferente se corresse bem', 1] }]],
+    ['Factos', [{ lines: ['Pais, irmãos, companheiros e filhos', 2] }, { lines: ['Mortes precoces, separações, migrações, relações anteriores', 2] }, { lines: ['Alguém de quem não se fala', 1] }]],
+    ['Por onde começo', [{ lines: ['Quem coloco primeiro e porquê', 2] }, { lines: ['O que me faria parar', 1] }]],
+  ] },
+  { id: 'registo', title: 'Registo de uma constelação', line: 'Dois campos para desenhar e o que se observou.', parts: [
+    ['Questão e data', [{ lines: ['', 1] }]],
+    ['Imagem inicial e imagem final', [{ draw: 'campos' }]],
+    ['Movimentos', [{ table: [['O que se moveu', 'O que mudou', 'Hipótese (talvez…)'], 5] }]],
+    ['Fecho', [{ lines: ['Frases que o cliente aceitou', 1] }, { lines: ['Como ficou o cliente', 1] }, { lines: ['O que combinámos', 1] }]],
+    ['', ['Use iniciais ou um código em vez do nome. Guarde esta folha em lugar fechado.']],
+  ] },
+  { id: 'consentimento', title: 'Consentimento informado', line: 'Um modelo para adaptar e ler com o cliente.', parts: [
+    ['O que vai acontecer', ['A constelação familiar é um trabalho de observação com representantes ou figuras. Não é um ato médico nem psicológico, e não substitui tratamentos. Os estudos sobre o método são poucos e não garantem resultados.', 'Podem surgir emoções fortes durante a sessão e nos dias seguintes.']],
+    ['Compreendi que', [{ check: ['posso parar a qualquer momento, sem explicar;', 'não devo alterar medicação nem tratamentos por causa da sessão;', 'nenhum encontro fica gravado sem a minha autorização escrita;', 'o que se passa aqui é confidencial, exceto perante perigo grave para alguém ou obrigação legal;', 'posso pedir para ver, corrigir ou apagar os meus dados.'] }]],
+    ['Dados úteis', [{ lines: ['Acompanhamento de saúde atual, se quiser indicar', 1] }, { lines: ['Contacto de uma pessoa próxima', 1] }, { lines: ['Preço e duração combinados', 1] }]],
+    ['Assinaturas', [{ table: [['Cliente', 'Quem conduz', 'Data'], 1] }, 'Modelo para estudo. Antes de o usar com clientes, peça a um jurista que o adapte à sua atividade.']],
+  ] },
+  { id: 'etica', title: 'Lista de verificação ética', line: 'Antes, durante e depois de cada sessão.', parts: [
+    ['Antes', [{ check: ['Tenho formação para este pedido. Se não tenho, encaminho.', 'Não há relação pessoal ou negócio entre nós.', 'Falámos de limites, de confidencialidade e de como parar.', 'Estou descansado e disponível.'] }]],
+    ['Durante', [{ check: ['Peço licença antes de tocar, de propor uma frase ou de incluir alguém.', 'Digo “talvez” e pergunto.', 'Não anuncio factos escondidos nem causas de doença.', 'Não peço a uma vítima que perdoe, agradeça ou se aproxime.', 'Vigio o cliente e não só o campo.'] }]],
+    ['Depois', [{ check: ['Todos saíram do papel.', 'O cliente está presente e sabe como me contactar.', 'Pedi aos participantes que guardem segredo e não comentem.', 'Registei o essencial, sem o nome completo.', 'Sei o que quero levar à supervisão.'] }]],
+    ['Contactos em Portugal', [{ list: ['Emergência: **112**', 'SNS 24, com aconselhamento psicológico: **808 24 24 24**', 'APAV, apoio à vítima: **116 006**'] }, { lines: ['Médico e psicólogos para quem encaminho', 3] }]],
+  ] },
+  { id: 'reflexao', title: 'Reflexão e supervisão', line: 'Para o terapeuta preencher depois da sessão.', parts: [
+    ['O que vi', [{ lines: ['Factos e observações, sem explicações', 3] }]],
+    ['O que pensei', [{ lines: ['A minha hipótese', 2] }, { lines: ['O que a confirmou ou a fez cair', 2] }]],
+    ['O que se passou comigo', [{ lines: ['Quando tive pressa, medo ou vontade de salvar', 2] }, { lines: ['O que esta história tem de parecido com a minha', 2] }]],
+    ['O que levo', [{ lines: ['Uma coisa que repetia', 1] }, { lines: ['Uma coisa que fazia de outra forma', 1] }, { lines: ['A pergunta para a supervisão', 2] }]],
+  ] },
+];

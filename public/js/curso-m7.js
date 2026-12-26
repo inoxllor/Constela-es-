@@ -31,7 +31,62 @@ export default {
     ['Quando parar', [
       'Se a pessoa falar em morrer, em magoar-se ou em estar em perigo, pare a constelação e fique com ela. Em Portugal: 112 numa emergência, SNS 24 pelo 808 24 24 24, APAV pelo 116 006.',
     ]],
+    ['De pé ou deitado', [
+      'Numa constelação, quem morreu pode ser representado de pé ou deitado. De pé, quando há ainda algo a dizer ou um lugar por reconhecer, por exemplo um irmão que ninguém nomeia. Deitado, quando o que falta é aceitar que a morte aconteceu e deixar a pessoa em paz.',
+      'Pode passar de uma forma para a outra durante o trabalho. Pergunte ao cliente se se sente bem com isso. Ver um representante deitado pode ser forte, e uma vela ou uma figura substituem-no bem.',
+    ]],
+    ['Luto que não anda', [
+      'Pode haver um luto parado quando a vida ficou organizada à volta da ausência: um quarto intacto há anos, um nome que não se diz, uma alegria que parece traição.',
+      'Três frases ajudam a testar onde está a pessoa: “Fazes-me falta”, “tens um lugar em mim”, “eu fico mais um pouco”. Se a última não sai, não insista e pergunte com calma. Uma vontade real de morrer leva-se sempre a sério: pare a constelação e procure ajuda.',
+      'Num suicídio na família, evite explicações. Não diga que a pessoa “seguiu” alguém. Quem fica carrega já perguntas suficientes, e a responsabilidade não é sua.',
+    ]],
+    ['O que é dos pais e o que os filhos podem saber', [
+      'Nem todos os segredos são iguais. A vida íntima dos pais não diz respeito aos filhos, e um filho pode deixá-la onde está: “Isso é vosso.”',
+      'Outros factos pertencem também aos filhos: quem é o pai ou a mãe, que houve um irmão, que existe uma doença hereditária. Aqui o silêncio costuma pesar, e pode valer a pena preparar com a família a melhor forma de contar.',
+      'O terapeuta não decide o que se revela. Pode perguntar: “Quem seria protegido se isto se soubesse? E quem ficaria exposto?”',
+    ]],
+    ['Quem fez mal também tem família', [
+      'Algumas famílias descendem de quem cometeu crimes. Os netos podem sentir vergonha ou vontade de expiar o que não fizeram. Uma saída possível é olhar para as vítimas, reconhecer o que lhes foi feito e deixar a culpa com quem a tem. Depois, se fizer sentido, fazer algo de útil com essa memória.',
+      'Não coloque frente a frente uma vítima real e quem a agrediu, nem com representantes, sem formação em trauma e sem um pedido claro da pessoa. Ela pode trabalhar a sua força e a sua proteção sem ver o agressor.',
+    ]],
+    ['Colocar um sintoma com cuidado', [
+      { list: [
+        'Pergunte pelo acompanhamento médico e respeite-o.',
+        'Explique o objetivo: ver a relação da pessoa com o sintoma, sem procurar a causa.',
+        'Escolha uma figura neutra. Deixe o cliente decidir a distância.',
+        'Pergunte: “O que muda quando olha para ele? E quando ele olha para si?”',
+        'Se aparecer um familiar, trate-o como tema próprio.',
+        'Feche com algo que ajude a cuidar do corpo hoje: descansar, marcar a consulta, pedir companhia.',
+      ] },
+    ]],
   ],
+  examples: [
+    {
+      title: 'O irmão sem nome',
+      story: 'Helena, 50 anos, pôs a mesa para cinco durante anos, numa casa de quatro. Sabe que houve um bebé, antes dela, que viveu dois dias.',
+      frames: [
+        ['A família que se conta', [['Mãe', 'mulher', -0.8, -1, 0, 'baixo'], ['Pai', 'homem', 0.8, -1, 90], ['Helena', 'mulher', -0.6, 1, 'Mãe'], ['Irmã', 'mulher', 0.8, 1, 'Pai']], 'A mãe olha para o chão. O pai olha para o lado. As filhas olham para os pais.'],
+        ['O bebé entra', [['Mãe', 'mulher', -0.9, -1.1, 'Miguel'], ['Pai', 'homem', 0.9, -1.1, 'Miguel'], ['Miguel', 'bebe', 0, 0.1, 'Mãe'], ['Helena', 'mulher', -0.7, 1.5, 'Miguel'], ['Irmã', 'mulher', 0.9, 1.5, 'Miguel']], 'Helena dá-lhe o nome que ouviu uma vez: Miguel. Os pais olham juntos para o mesmo ponto.'],
+        ['Cada um no seu lugar', [['Mãe', 'mulher', -0.7, -1.3, 'Helena'], ['Pai', 'homem', 0.7, -1.3, 'Helena'], ['Miguel', 'bebe', -1.5, 0.9, 180], ['Helena', 'mulher', 0, 0.9, 180], ['Irmã', 'mulher', 1.5, 0.9, 180]], 'Helena diz: “És o primeiro. Eu sou a segunda.” E depois: “Já posso pôr a mesa para quatro, e lembrar-me de ti.”'],
+      ],
+      lesson: 'Não se procurou nenhum culpado e não se disse que os problemas de Helena vinham dali. Deu-se um nome e um lugar. O casal, que olhava cada um para seu lado, pôde olhar em conjunto para a mesma perda.',
+    },
+    {
+      title: 'A enxaqueca de Vasco',
+      story: 'Vasco, 47 anos, tem enxaquecas diagnosticadas e tratadas por um neurologista. Quer perceber porque se zanga tanto com elas.',
+      frames: [
+        ['De costas para a dor', [['Vasco', 'homem', 0.8, 0.2, 90], ['Enxaqueca', 'pedra', -0.9, 0.2, 'Vasco']], 'Vasco coloca a enxaqueca atrás de si. “Está sempre a apanhar-me.”'],
+        ['Olhar para ela', [['Vasco', 'homem', 1.4, 0.4, 'Enxaqueca'], ['Enxaqueca', 'pedra', -1, 0, 'Vasco']], 'De frente e mais longe, Vasco diz: “Quando ela vem, é a única altura em que paro.”'],
+      ],
+      lesson: 'Não apareceu um antepassado, e não era preciso. Vasco saiu com uma pergunta sobre o seu descanso e continuou o tratamento. O terapeuta não falou de causas nem prometeu menos crises.',
+    },
+  ],
+  sheet: {
+    keep: ['Quem morreu continua a fazer parte.', 'Reconhecer e reparar ajuda. Castigar-se não ajuda ninguém.', 'Um segredo não se anuncia a partir de uma sensação.', 'Sentido não é causa.'],
+    ask: ['Está a ser acompanhado por um médico?', 'O que falta dizer a quem partiu?', 'Isto é dos pais ou também pertence aos filhos?'],
+    care: 'Se a pessoa falar em morrer ou estiver em perigo, pare e fique com ela. 112, SNS 24 808 24 24 24, APAV 116 006.',
+    task: 'Faça a sua lista de encaminhamento: um médico, dois psicólogos, a urgência mais próxima e as linhas de apoio.',
+  },
   practice: ['seguir', 'excluido', 'sintoma'],
   reflect: 'Que tema deste módulo lhe seria mais difícil acompanhar? O que precisaria para o fazer bem, ou para saber encaminhar?',
   sources: [

@@ -33,7 +33,56 @@ export default {
       'Em Portugal, a Ordem dos Psicólogos alertou em 2022 para os riscos do método e disse que não é uma intervenção psicológica. No Brasil, o Conselho Federal de Psicologia publicou em 2023 uma nota técnica que o considera incompatível com a prática da psicologia.',
       'Quem se forma deve conhecer estas críticas e saber responder-lhes com a sua prática. Voltamos a elas no módulo 10.',
     ]],
+    ['As três gerações do método', [
+      'Ajuda distinguir três formas de trabalhar, porque ainda hoje convivem.',
+      { list: [
+        '**Clássica**: o terapeuta pergunta, move os representantes e propõe frases. Procura uma imagem final em que todos tenham lugar. É a forma que se aprende primeiro.',
+        '**Movimentos da alma ou do espírito**: poucas pessoas, quase sem palavras. Os representantes movem-se sozinhos, devagar. Pede muita experiência a quem conduz, porque há menos pontos de apoio.',
+        '**Estrutural e organizacional**: em vez de familiares, representam-se partes de uma decisão, de uma equipa ou de um conflito. As regras são mais explícitas e a linguagem é mais neutra.',
+      ] },
+      'Este curso ensina a forma clássica, com menos frases feitas e mais perguntas ao cliente.',
+    ]],
+    ['O que ficou e o que se deixou para trás', [
+      'Um método vivo revê-se. Da obra de Hellinger ficou o essencial: a atenção a quem falta, o respeito por quem veio antes, a economia de palavras, a ideia de que os sintomas de uma família podem falar de amor e de lealdade.',
+      'Outras coisas foram sendo abandonadas por muitos profissionais: o tom de certeza, as sessões em grandes salas com pessoas em sofrimento, a hierarquia entre homem e mulher, a reverência obrigatória e o silêncio sobre o que acontece depois da sessão.',
+      'Quando ler um livro clássico, faça duas colunas. Numa escreva o que observou e pode verificar com o cliente. Na outra, o que é convicção do autor. Vai precisar das duas para falar com clareza do seu trabalho.',
+    ]],
+    ['O que não é uma constelação', [
+      { list: [
+        'Não é um **teatro**: ninguém representa bem ou mal.',
+        'Não é uma **adivinhação**: não revela o passado nem o futuro.',
+        'Não é um **ritual religioso**, embora possa tocar em questões de fé.',
+        'Não é uma **psicoterapia** só por si. Pode ser usada por um psicoterapeuta dentro de um acompanhamento.',
+        'Não é um **julgamento** da família, com culpados e inocentes.',
+      ] },
+    ]],
   ],
+  examples: [
+    {
+      title: 'A primeira imagem de Marta',
+      story: 'Marta, 38 anos, nunca viu uma constelação. Diz: “Sinto-me sempre de fora em minha casa.” O terapeuta pede-lhe que coloque os pais, o irmão e ela própria, sem pensar muito.',
+      frames: [
+        ['O que Marta colocou', [['Mãe', 'mulher', -0.9, -0.8, 'Irmão'], ['Pai', 'homem', 0.9, -0.8, 'Irmão'], ['Irmão', 'homem', 0, 0.7, 'Mãe'], ['Marta', 'mulher', 3, 1.4, 90]], 'Os pais olham para o irmão. Marta está longe e virada para fora. Nada disto prova que os pais a esqueceram. É a imagem que ela traz.'],
+        ['Depois de um só movimento', [['Mãe', 'mulher', -0.9, -0.8, 'Marta'], ['Pai', 'homem', 0.9, -0.8, 'Marta'], ['Irmão', 'homem', -0.6, 1, 'Marta'], ['Marta', 'mulher', 2.2, 1, 'Mãe']], 'O terapeuta só pediu que Marta se virasse e que os outros a olhassem. Marta disse: “Não sabia que também eu estava de costas.”'],
+      ],
+      lesson: 'A primeira constelação serve para ver. Marta percebeu que a distância tinha dois lados. O terapeuta não explicou nada: fez um movimento e perguntou o que mudava.',
+    },
+    {
+      title: 'A mesma família, dois estilos',
+      story: 'Num grupo de formação, dois terapeutas trabalham o mesmo tema fictício: um pai que perdeu o irmão em criança e um filho muito protetor.',
+      frames: [
+        ['A imagem de partida', [['Pai', 'homem', -1, 0, 270], ['Filho', 'menino', 0.4, 0, 'Pai'], ['Tio', 'menino', -3, 0, 'Pai', 'deitado']], 'O pai olha para o irmão que morreu. O filho segue o pai com os olhos.'],
+        ['Onde chegaram os dois', [['Pai', 'homem', -1.4, 0, 'Filho'], ['Filho', 'menino', 1.4, 0.4, 60], ['Tio', 'menino', -3, 0, 'Pai', 'deitado']], 'O filho volta-se para a frente. O pai, com o irmão junto dele, consegue olhar para o filho.'],
+      ],
+      lesson: 'O primeiro terapeuta fez perguntas, moveu o pai e propôs uma frase: “Este é o meu irmão.” O segundo ficou calado seis minutos, até o pai se virar sozinho. Chegaram a um lugar parecido. A diferença está no apoio que cada forma dá ao cliente, e em quanto pede a quem conduz.',
+    },
+  ],
+  sheet: {
+    keep: ['A constelação mostra uma imagem interior, não factos.', 'Hellinger juntou várias influências: psicodrama, escultura familiar, lealdades invisíveis e fenomenologia.', 'Há estilos muito diferentes com o mesmo nome.', 'As críticas fazem parte da formação.'],
+    ask: ['Com quem se formou e durante quanto tempo?', 'Como conduz: com perguntas, com frases, em silêncio?', 'O que faz se alguém não ficar bem depois da sessão?'],
+    care: 'Não prometa resultados e não apresente a constelação como psicoterapia se não for psicoterapeuta.',
+    task: 'Explique o que é uma constelação familiar em cinco linhas, como se falasse com alguém que nunca ouviu a palavra.',
+  },
   practice: ['licao-campo'],
   reflect: 'O que o trouxe até às constelações? E que pergunta gostaria de fazer a quem as critica?',
   sources: [

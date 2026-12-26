@@ -45,7 +45,67 @@ export default {
       'Um curso escrito dá as bases. Para conduzir pessoas é preciso prática acompanhada. Como referência, a associação alemã DGfS pede pelo menos dois anos de formação, com 240 horas letivas de curso, grupos de pares, observação de outros profissionais e supervisão.',
       'Representar, observar, constelar os seus próprios temas e ter supervisão são os passos seguintes.',
     ]],
+    ['Um exemplo de texto de consentimento', [
+      'Adapte-o à sua situação e, se tiver dúvidas, peça a um jurista que o reveja:',
+      { list: [
+        '“Uma constelação familiar é um trabalho de observação com representantes ou figuras. Não é um ato médico nem psicológico.”',
+        '“Pode sentir emoções fortes durante a sessão e nos dias seguintes.”',
+        '“Pode parar quando quiser, sem explicar.”',
+        '“Os estudos sobre o método são poucos e não garantem resultados.”',
+        '“Não altere medicação nem tratamentos por causa desta sessão.”',
+        '“Guardo o seu nome, o contacto e breves notas. Pode pedir para os ver ou apagar.”',
+      ] },
+      'Leia-o com a pessoa. Um papel assinado sem conversa protege pouco.',
+    ]],
+    ['Ler um estudo sem ser especialista', [
+      { list: [
+        '**Quantas pessoas?** Com poucas, um resultado pode ser acaso.',
+        '**Havia comparação?** Sem outro grupo, não se sabe se as pessoas melhorariam na mesma.',
+        '**O que se mediu?** Bem-estar não é o mesmo que cura de uma doença.',
+        '**Quanto tempo depois?** Duas semanas dizem menos do que um ano.',
+        '**Quem fez o estudo?** Quem ensina o método pode ver melhor o que confirma a sua ideia.',
+        '**Falou-se de efeitos negativos?** Se não se perguntou, não se sabe.',
+      ] },
+      'Um testemunho emocionado é valioso para quem o viveu. Como prova, vale pouco: não ouvimos falar de quem desistiu.',
+    ]],
+    ['Preços, publicidade e promessas', [
+      'Diga o preço antes. Não venda pacotes a quem está em crise, nem sugira que parar a meio “deixa o campo aberto”. É uma forma de prender pelo medo.',
+      'Na publicidade, evite “cura”, “resolve” e “garantido”, bem como listas de doenças. Descreva o que faz, quanto dura e a sua formação. Não publique imagens de sessões nem testemunhos que permitam reconhecer alguém.',
+    ]],
+    ['Grupo, poder e limites', [
+      'Num grupo há pressão para pertencer, e quem conduz representa a autoridade. Diga em voz alta que discordar é bem-vindo. Repare em quem ficou calado.',
+      'Entre terapeuta e cliente não há relações íntimas, negócios nem favores. Se a gratidão se transforma em dependência e a pessoa já não decide nada sem uma constelação, proponha uma pausa e outro tipo de apoio.',
+    ]],
+    ['Cuidar de quem cuida', [
+      'Ouvir muitas histórias pesadas cansa. Sinais de alerta: sonhar com casos, irritação, vontade de salvar alguém, necessidade de ser admirado. São temas para a supervisão.',
+      'Faça uma lista curta do que o traz de volta: dormir, andar, estar com pessoas que não falam de constelações. Um terapeuta descansado erra menos.',
+    ]],
   ],
+  examples: [
+    {
+      title: 'O comentário a mais',
+      story: 'Depois de uma constelação que correu bem, um terapeuta diz a Dulce, 60 anos: “Acho que há aqui um segredo grave.” Duas semanas depois ela telefona. Não dorme e tirou da parede as fotografias dos pais.',
+      frames: [
+        ['A imagem com que Dulce terminou', [['Dulce', 'mulher', 0, 0.9, 0], ['Mãe', 'mulher', -0.8, -0.8, 'Dulce'], ['Pai', 'homem', 0.8, -0.8, 'Dulce']], 'Os pais atrás, a olhar para ela. Dulce sentia-se em paz.'],
+        ['A imagem depois do comentário', [['Dulce', 'mulher', 2.6, 1.2, 60], ['Mãe', 'mulher', -0.8, -0.8, 0], ['Pai', 'homem', 0.8, -0.8, 0], ['?', 'caixa', 0, 0.6, 0]], 'Uma suspeita sem fundamento entrou no meio e afastou-a.'],
+      ],
+      lesson: 'O terapeuta ouviu, disse “não tinha base para o que afirmei e lamento”, e perguntou o que ela própria sentia sobre os pais. Dulce voltou a pendurar as fotografias. O pedido de desculpa foi claro e sem “mas”. O caso foi a supervisão.',
+    },
+    {
+      title: 'Saber não começar',
+      story: 'Ivo, 25 anos, inscreve-se num grupo. Na conversa prévia conta que dorme duas horas por noite há uma semana, que tem ideias a correr e que ouve o avô falar com ele.',
+      frames: [
+        ['O que se faz', [['Ivo', 'homem', 0, 0.4, 0], ['Terapeuta', 'pessoa', -1.4, 0.4, 'Ivo'], ['Médico', 'pessoa', 1.6, 0.4, 'Ivo'], ['Irmã', 'mulher', 0.4, -1.2, 'Ivo']], 'O terapeuta não coloca nada. Explica que o grupo não é o lugar certo agora, pergunta em quem Ivo confia e, com ele, liga à irmã.'],
+      ],
+      lesson: 'Não houve constelação, e foi um bom trabalho. Ivo foi visto por um médico nesse dia, acompanhado pela irmã. Constelar o avô podia ter agravado a confusão.',
+    },
+  ],
+  sheet: {
+    keep: ['Consentimento é uma conversa, e pode ser retirado.', 'A evidência é animadora mas pouca.', 'Saber encaminhar é parte do ofício.', 'Um curso dá bases. A prática pede supervisão.'],
+    ask: ['O que prometi, mesmo sem querer?', 'Esta pessoa precisa de outra ajuda antes desta?', 'Diria isto à frente de um colega que respeito?'],
+    care: 'Não constele em crise psicótica, risco de suicídio, sob efeito de álcool ou drogas, nem quem vem obrigado.',
+    task: 'Escreva o seu texto de consentimento em menos de dez linhas e leia-o em voz alta a alguém de fora.',
+  },
   practice: ['trabalho'],
   reflect: 'Escreva, em cinco frases, o que diria a um novo cliente antes da primeira sessão. Inclua um limite e uma dúvida honesta.',
   sources: [

@@ -37,7 +37,60 @@ export default {
       'O genograma é um desenho da família em pelo menos três gerações. Por convenção, os homens são quadrados, as mulheres são círculos, a linha horizontal liga o casal e os filhos vêm por baixo, do mais velho à esquerda para o mais novo à direita. Uma cruz assinala quem morreu.',
       'Comece por datas e nomes. Só depois procure repetições: idades, profissões, separações, silêncios. Uma repetição é uma pergunta, ainda não é uma causa.',
     ]],
+    ['Causas em círculo', [
+      'Costumamos explicar em linha reta: ele cala-se porque ela grita. O olhar sistémico repara no círculo: ele cala-se, ela levanta a voz para o alcançar, ele cala-se mais. Cada um vive o seu gesto como resposta ao do outro.',
+      'Perguntas em círculo ajudam a ver isto: “Quando a sua mãe se zanga, quem se aproxima dela? E o que faz o seu pai nesse momento? Quem repara primeiro que a tensão está a subir?”',
+      'O círculo descreve hábitos entre pessoas com poder parecido. Não serve para explicar a violência. Quem agride é responsável, faça o outro o que fizer.',
+    ]],
+    ['Observar com método', [
+      'Diante de um campo, siga sempre a mesma ordem. Evita saltar para a história mais emocionante.',
+      { list: [
+        '**Quem está e quem falta.** Conte as pessoas e compare com os factos.',
+        '**Para onde olha cada um.** Siga cada olhar até ao fim, mesmo que acabe no vazio.',
+        '**Distâncias.** Quem está mais perto de quem? Há grupos? Alguém isolado?',
+        '**Quem está entre quem.** Um lugar no meio liga ou separa.',
+        '**O corpo.** Peso, tensão, vontade de recuar ou de sair.',
+      ] },
+      'Só depois formule uma hipótese, numa frase curta e com “talvez”. Uma boa hipótese diz também o que a faria cair: “Talvez o filho segure o casal. Se sair do meio e nada mudar, não é isso.”',
+    ]],
+    ['Preparar a recolha de factos', [
+      'Pedir informações à família pode ser, por si, um passo importante. Há conversas que nunca aconteceram por falta de uma pergunta simples.',
+      { list: [
+        'Nomes, datas e lugares de nascimento, casamento e morte.',
+        'Relações anteriores dos pais e dos avós.',
+        'Crianças que morreram, perdas na gravidez de que a família fale, adoções.',
+        'Mudanças de país, guerra, prisão, falências, heranças disputadas.',
+        'Doenças graves, acidentes, profissões que se repetem.',
+      ] },
+      'Diga ao cliente que não precisa de saber tudo. “Não sei” e “nunca me falaram disso” são respostas úteis. E ninguém deve ser pressionado a contar.',
+    ]],
   ],
+  examples: [
+    {
+      title: 'A mesma imagem, três frases',
+      story: 'Num exercício, três alunos olham para o campo colocado por Hugo, 29 anos, e dizem o que veem.',
+      frames: [
+        ['O campo de Hugo', [['Mãe', 'mulher', -1.6, -0.4, 'Hugo'], ['Pai', 'homem', 2.4, -1.2, 45], ['Hugo', 'homem', -0.4, 0.6, 'Pai']], 'A primeira aluna diz: “O pai abandonou-os.” O segundo diz: “A mãe controla o filho.” A terceira diz: “A mãe olha para o Hugo, o Hugo olha para o pai e o pai olha para fora.”'],
+        ['O que mostrou a pergunta seguinte', [['Mãe', 'mulher', -1.6, -0.4, 'Hugo'], ['Pai', 'homem', 2.4, -1.2, 'Avô'], ['Hugo', 'homem', -0.4, 0.6, 'Pai'], ['Avô', 'homem', 3.6, 0.2, 'Pai', 'deitado']], 'O terapeuta pergunta para onde olha o pai. Hugo lembra-se: “O meu avô morreu quando ele tinha catorze anos.” Coloca-se o avô.'],
+      ],
+      lesson: 'Só a terceira frase é uma observação, e foi ela que permitiu perguntar. As duas primeiras fechavam a história antes de começar.',
+    },
+    {
+      title: 'Uma hipótese que caiu',
+      story: 'Sara, 45 anos, queixa-se de cansaço em casa. O terapeuta pensa que falta apoio dos pais dela e coloca-os atrás.',
+      frames: [
+        ['Com os pais atrás', [['Sara', 'mulher', 0, 0.6, 0], ['Mãe', 'mulher', -0.7, -1.2, 'Sara'], ['Pai', 'homem', 0.7, -1.2, 'Sara']], 'O terapeuta espera alívio. Sara diz: “Sinto-me empurrada. Ainda mais cansada.”'],
+        ['Voltar atrás e perguntar', [['Sara', 'mulher', -0.8, 0.4, 'Companheira'], ['Companheira', 'mulher', 1, 0.4, 'Sara'], ['Mãe', 'mulher', -1.6, -2, 'Sara'], ['Pai', 'homem', -0.2, -2, 'Sara']], 'O terapeuta afasta os pais e pergunta quem falta. “A minha companheira. Ainda não lhe disse que não aguento.”'],
+      ],
+      lesson: 'O erro não foi ter uma hipótese. Seria insistir nela. O campo e a cliente responderam, e o terapeuta voltou atrás à frente de todos.',
+    },
+  ],
+  sheet: {
+    keep: ['Num sistema, a mudança de um toca nos outros.', 'Facto, observação e interpretação são coisas diferentes.', 'O campo é uma imagem de trabalho e não uma força provada.', 'Uma repetição é uma pergunta.'],
+    ask: ['Quem está e quem falta?', 'Para onde olha cada um?', 'O que é que eu vi, e o que é que eu acrescentei?'],
+    care: 'O olhar em círculo não explica a violência nem divide a culpa com quem a sofreu.',
+    task: 'Desenhe o seu genograma com três gerações. Assinale as datas que não sabe e a quem as poderia perguntar.',
+  },
   practice: ['licao-leitura'],
   reflect: 'Desenhe o seu genograma com três gerações. De quem lhe falta o nome? Quem poderia perguntar?',
   sources: [

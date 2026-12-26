@@ -37,7 +37,60 @@ export default {
       'O caminho costuma ter três tempos: ver a quem pertence o que se carrega, reconhecer essa pessoa e o seu destino, e deixar com ela o que é dela, com respeito.',
       'Um cuidado: nem tudo é emaranhamento. Uma depressão, um despedimento ou uma relação violenta têm causas próprias e pedem ajuda própria. Procurar sempre um antepassado pode atrasar essa ajuda.',
     ]],
+    ['Vários grupos, várias consciências', [
+      'Cada pessoa pertence a muitos grupos: a família, o trabalho, os amigos, uma igreja, um país. Cada um tem as suas regras, muitas nunca ditas. Sentimos o puxão quando passam a pedir coisas diferentes, como no filho que estudou e já não sabe como falar à mesa dos pais.',
+      'Um exercício simples é completar a frase “na minha família, uma boa pessoa…”. As respostas mostram as regras de pertença: não se queixa, trabalha muito, não fala de dinheiro, fica perto da mãe.',
+      'Ver a regra já dá alguma liberdade. A pessoa pode decidir com qual quer continuar e agradecer às outras o que protegeram noutro tempo.',
+    ]],
+    ['Seguir uma pista de emaranhamento', [
+      'Há sinais que convidam a perguntar se algo pertence a outra pessoa:',
+      { list: [
+        'a emoção é muito maior do que a situação;',
+        'a pessoa diz “sempre fui assim” ou “isto não parece meu”;',
+        'um acontecimento repete-se com a mesma idade ou no mesmo ponto da vida;',
+        'há um tema de que todos se desviam;',
+        'a queixa mantém-se apesar de muitos esforços sensatos.',
+      ] },
+      'Perguntas úteis: “A quem, na família, ficaria bem esta frase?”, “Quem mais viveu algo assim?”, “Que idade sente que tem quando isto aparece?”',
+      'Se nada surgir, largue a pista. Quem procura um antepassado para cada tristeza acaba sempre por encontrar um.',
+    ]],
+    ['Camadas de sentimento', [
+      'É frequente os sentimentos virem em camadas. À superfície está a zanga, que afasta. Por baixo aparece a dor, e mais fundo o amor que a tornou possível. Saltar uma camada não resulta: se o terapeuta fala de dor quando a pessoa ainda está zangada, ela nega, e com razão.',
+      'Siga a ordem. Dê primeiro palavras ao que está à vista: “estou furioso contigo”. Se for verdade, o corpo solta-se, e a camada seguinte chega sozinha.',
+      'Há também zangas que são inteiramente da própria pessoa. Quem foi maltratado tem direito à sua raiva. Não lhe diga que a “herdou”.',
+    ]],
+    ['Culpa por ser diferente', [
+      'Sair de um emaranhamento pode deixar uma sensação de solidão. O problema também dava companhia: ligava a alguém. Por isso há quem veja a solução, sinta alívio e volte ao mesmo dias depois.',
+      'Não o trate como falhanço. Pode perguntar: “De que forma quer continuar ligado a essa pessoa, agora que já não carrega isto por ela?” Um gesto concreto ajuda, como uma fotografia na parede ou uma data lembrada.',
+    ]],
   ],
+  examples: [
+    {
+      title: 'A zanga que não era só de Bruno',
+      story: 'Bruno, 36 anos, explode com a companheira por ninharias. Diz: “Depois nem percebo porquê.” O pai de Bruno calou a vida toda a zanga contra o sócio que o arruinou.',
+      frames: [
+        ['O que Bruno coloca', [['Bruno', 'homem', 0.6, 0.4, 'Carla'], ['Carla', 'mulher', 2.4, 0.8, 90], ['Pai', 'homem', -1.8, -1, 180]], 'Bruno aponta para Carla. O pai está de costas e com os ombros tensos.'],
+        ['Quem devia estar zangado', [['Bruno', 'homem', 0.2, 1, 'Pai'], ['Carla', 'mulher', 2, 1.2, 'Bruno'], ['Pai', 'homem', -1.8, -0.8, 'Sócio'], ['Sócio', 'homem', -3.2, 0.6, 'Pai']], 'Colocado o sócio, o pai vira-se para ele e endireita-se. Bruno diz: “As mãos deixaram de me doer.”'],
+        ['Bruno volta-se', [['Bruno', 'homem', 0.8, 0.8, 'Carla'], ['Carla', 'mulher', 2.4, 0.8, 'Bruno'], ['Pai', 'homem', -1.8, -0.8, 'Sócio'], ['Sócio', 'homem', -3.2, 0.6, 'Pai']], 'Bruno diz ao pai: “Essa zanga é tua, e tens razão para a ter.” Depois olha para Carla: “Descarreguei em ti o que não era teu. Lamento.”'],
+      ],
+      lesson: 'Descobrir de onde vem a zanga não desculpa o que Bruno fez a Carla. Por isso a última frase é dita a ela. Se houvesse medo ou agressão, a sessão seria outra: primeiro a segurança de Carla.',
+    },
+    {
+      title: '“Antes eu do que tu”',
+      story: 'Joana, 27 anos, adoece sempre que a mãe tem uma crise de tristeza. Está acompanhada pelo médico de família.',
+      frames: [
+        ['Olhar para a dor da mãe', [['Joana', 'mulher', 0.4, 0.4, 'Mãe'], ['Mãe', 'mulher', -1, -0.4, 225, 'baixo']], 'Joana inclina-se para a mãe. A mãe olha para o chão e não a vê.'],
+        ['A mãe com apoio', [['Joana', 'mulher', 1.6, 1.2, 'Mãe'], ['Mãe', 'mulher', -0.8, -0.4, 'Joana'], ['Avó', 'mulher', -1.8, -1.6, 'Mãe']], 'A avó entra atrás da mãe. A mãe consegue olhar para a filha: “Isto é meu. Eu tenho quem me ajude.”'],
+      ],
+      lesson: 'Dizer a Joana “pare de carregar” não chegava. Precisava de ver a mãe apoiada por alguém. Na vida real, esse apoio pode ser uma consulta, um amigo ou uma irmã. E Joana continua a ser seguida pelo seu médico.',
+    },
+  ],
+  sheet: {
+    keep: ['A boa consciência fala de pertença, não de justiça.', 'Emaranhamento: viver algo que pertence a outro.', 'Os sentimentos vêm em camadas. Não salte nenhuma.', 'Nem tudo é emaranhamento.'],
+    ask: ['A quem, na família, ficaria bem esta frase?', 'Que idade sente que tem quando isto aparece?', 'O que está por baixo desta zanga?'],
+    care: 'Nunca diga a quem foi maltratado que a sua raiva é herdada.',
+    task: 'Complete cinco vezes a frase “na minha família, uma boa pessoa…”. Sublinhe a regra que quer manter e a que já não lhe serve.',
+  },
   practice: ['triangulo', 'substituicao', 'amparo'],
   reflect: 'Lembre-se de uma escolha sua que lhe deu má consciência perante a família e que hoje sabe ter sido boa.',
   sources: [
