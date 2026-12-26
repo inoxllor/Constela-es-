@@ -1,0 +1,153 @@
+// Módulo do curso. Em cada pergunta: enunciado, resposta certa, três erradas, explicação.
+export default {
+  id: 'm9',
+  title: 'Trabalho individual e à distância',
+  line: 'Bonecos, objetos, âncoras no chão e o campo virtual.',
+  aims: ['Conduzir uma sessão individual com figuras.', 'Adaptar o trabalho ao ecrã.', 'Preparar a segurança de uma sessão à distância.'],
+  sections: [
+    ['Sem grupo', [
+      'Nem todos querem ou podem expor-se num grupo. Na sessão individual usam-se bonecos, objetos, folhas no chão ou um campo virtual. O casal Schneider começou com figuras Playmobil do filho, e muitos profissionais seguiram essa ideia.',
+      'O que muda é a fonte da informação. As figuras não sentem nem falam. Quem sente é o cliente, quando olha para a imagem ou toca numa figura. O terapeuta partilha o que nota como hipótese.',
+    ]],
+    ['Escolher o material', [
+      { list: [
+        'As figuras precisam de uma **frente** visível, para se saber para onde olham.',
+        'Devem ser neutras. Uma figura com cara zangada já traz uma história.',
+        'Tamanhos diferentes ajudam a distinguir adultos e crianças.',
+        'Uma base delimitada, como um pano ou um tabuleiro, marca o campo.',
+      ] },
+      'Com **âncoras no chão**, folhas com o nome e uma seta, o cliente põe-se de pé em cada lugar e nota o que sente. Entre lugares, saia por um momento para um ponto neutro.',
+    ]],
+    ['Conduzir passo a passo', [
+      { list: [
+        'Encontrar a questão e recolher os factos.',
+        'Escolher as figuras: primeiro o cliente e quem é central no tema.',
+        'Deixar o cliente colocar em silêncio.',
+        'Olhar juntos: distância, direção, quem falta.',
+        'Experimentar um movimento e perguntar “o que muda em si?”.',
+        'Propor uma frase, se fizer falta.',
+        'Fechar com uma imagem que a pessoa possa levar e arrumar as figuras com calma.',
+      ] },
+      'Uma sessão individual pode ser mais mental do que um grupo. Traga a pessoa de volta ao corpo: a respiração, os pés no chão, o peito.',
+    ]],
+    ['No ecrã', [
+      'Num campo virtual, os dois veem a mesma imagem. O cliente pode mover as figuras ele próprio, e isso mantém-no ativo. Use a vista “a partir daqui” para olhar pelos olhos de cada pessoa.',
+      'No ecrã perde-se parte do corpo: as mãos, os pés, a respiração. Compense perguntando mais e falando mais devagar. Deixe silêncios e avise que são silêncios, para a pessoa não pensar que a ligação caiu.',
+    ]],
+    ['Segurança à distância', [
+      { list: [
+        'Confirme no início onde a pessoa está e se está sozinha e à vontade.',
+        'Tenha um telefone e o contacto de alguém próximo.',
+        'Combine o que fazem se a ligação cair.',
+        'Peça que ninguém conduza nem trabalhe durante a sessão.',
+        'Não grave sem consentimento claro e dado antes.',
+        'Reserve mais tempo para o fecho. Ao desligar, a pessoa fica sozinha.',
+      ] },
+      'Há situações em que a distância não serve: crise aguda, risco de suicídio, violência em casa ou falta de privacidade.',
+    ]],
+    ['Constelar sozinho', [
+      'Trabalhar a sua própria história com figuras pode ser um bom exercício de observação. Escolha temas leves e escreva o que nota. Se o tema for pesado, faça-o acompanhado.',
+    ]],
+    ['Uma sessão individual ao minuto', [
+      'Uma hora chega bem para uma sessão, com esta divisão aproximada:',
+      { list: [
+        '**0 a 10**: chegar, saber como a pessoa está, encontrar a questão.',
+        '**10 a 20**: factos essenciais e escolha das figuras.',
+        '**20 a 25**: o cliente coloca em silêncio.',
+        '**25 a 45**: observar, mover, dizer.',
+        '**45 a 55**: fechar a imagem e voltar ao presente.',
+        '**55 a 60**: combinar o que a pessoa faz a seguir.',
+      ] },
+      'Se aos 45 minutos aparecer um tema novo e pesado, não o abra. Diga que o viu e que terá tempo próprio.',
+    ]],
+    ['Falar pelas figuras', [
+      'No trabalho individual, o terapeuta pode emprestar a voz a uma figura: “Imagine que o seu pai diz: isto é meu e eu trato disso. Como lhe soa?” Diga sempre quando está a falar por alguém e quando volta a ser terapeuta.',
+      'Com âncoras no chão, marque-o com o corpo. Fale como pai em cima da folha do pai. Depois saia, vá a um ponto neutro e só então pergunte. Se misturar os dois lugares, o cliente deixa de saber com quem está a falar.',
+      'O cliente também pode trocar de lugar: “Ponha o dedo na figura da sua mãe. O que vê ela daqui?”',
+    ]],
+    ['Usar bem o campo virtual', [
+      { list: [
+        'Comece com o botão “De cima”, para comparar distâncias.',
+        'Passe a “Ver a partir daqui” quando a pessoa disser “ele nem repara em mim”. Ver confirma ou desfaz a ideia.',
+        'Use a postura “Olha o chão” ou “Deitado” com aviso prévio.',
+        'Use “Anular” para voltar atrás sem drama quando um movimento não serve.',
+        'Diga em voz alta o que está a fazer: “vou aproximar a mãe um passo.” Um movimento inesperado no ecrã assusta.',
+      ] },
+      'As sugestões que a plataforma mostra só o terapeuta as vê. São ideias para uma pergunta, nunca uma conclusão a ler ao cliente.',
+    ]],
+    ['Quando a emoção sobe à distância', [
+      'Sem poder tocar nem oferecer um copo de água, as palavras têm de ser mais concretas.',
+      { list: [
+        'Peça à pessoa que ponha os dois pés no chão e olhe em volta.',
+        '“Diga-me três coisas que está a ver aí.”',
+        'Sugira que vá buscar água, com a chamada ligada.',
+        'Afaste as figuras no campo ou esconda a imagem por um momento.',
+        'Pergunte se quer continuar, parar ou só conversar.',
+      ] },
+      'Não desligue enquanto a pessoa não estiver de volta. Se não ficar bem, telefone ao contacto combinado.',
+    ]],
+    ['Grupos em linha', [
+      'Também se trabalha com grupos por vídeo. Os representantes ficam em suas casas e dizem o que sentem, ou movem figuras num campo partilhado. Limite o número de pessoas, peça câmaras ligadas e nomes visíveis, e feche a sala a quem chega tarde.',
+      'Saia do papel com o mesmo cuidado que teria numa sala: levantar-se, sacudir os braços, dizer o próprio nome.',
+    ]],
+  ],
+  examples: [
+    {
+      title: 'A decisão de Nuno, com cinco figuras',
+      story: 'Nuno, 34 anos, recebeu uma proposta de trabalho em Bruxelas. Os pais têm um café em Viseu e contam com ele. Sessão individual, no campo virtual.',
+      frames: [
+        ['Nuno entre dois lados', [['Nuno', 'homem', 0, 0.4, 0], ['Mãe', 'mulher', -2, -0.6, 'Nuno'], ['Pai', 'homem', -1.6, 0.8, 'Nuno'], ['Bruxelas', 'casa', 2.4, 0.2, 'Nuno']], 'Nuno coloca-se virado para nenhum dos lados. “Se escolher um, perco o outro.”'],
+        ['Ver a partir dos pais', [['Nuno', 'homem', 0, 0.4, 'Mãe'], ['Mãe', 'mulher', -2, -0.6, 'Nuno'], ['Pai', 'homem', -1.6, 0.8, 'Café'], ['Bruxelas', 'casa', 2.4, 0.2, 'Nuno'], ['Café', 'casa', -3.2, 0.8, 'Pai']], 'Na vista do pai, Nuno repara que o pai olha para o café. “Ele tem lá a vida dele. Não está à minha espera.”'],
+        ['Pais atrás, caminho à frente', [['Nuno', 'homem', 0.4, 0.3, 'Bruxelas'], ['Mãe', 'mulher', -1.4, -0.5, 'Nuno'], ['Pai', 'homem', -1.4, 0.9, 'Nuno'], ['Bruxelas', 'casa', 2.6, 0.2, 'Nuno'], ['Café', 'casa', -3.2, 0.8, 'Pai']], 'Nuno experimenta virar-se. “Dá-me vontade de chorar e de ir.” O terapeuta não lhe diz que vá.'],
+      ],
+      lesson: 'A mudança veio de Nuno, ao olhar pelos olhos do pai. A constelação não tomou a decisão. Mostrou-lhe que não tinha de escolher entre ir e ser filho.',
+    },
+    {
+      title: 'A ligação que caiu',
+      story: 'Sessão à distância com Rita, 41 anos. A meio de uma frase para a avó, a imagem congela e a chamada cai.',
+      frames: [
+        ['No momento da falha', [['Rita', 'mulher', 0.8, 0.6, 'Avó'], ['Avó', 'mulher', -1, -0.4, 'Rita']], 'Rita estava a chorar. O terapeuta telefona de imediato, como tinham combinado no início.'],
+        ['Fechar pelo telefone', [['Rita', 'mulher', 1.6, 0.8, 45], ['Avó', 'mulher', -0.2, -0.4, 'Rita']], 'Pelo telefone, pergunta-lhe onde está, pede-lhe que se sente e descreve o último gesto: “A avó fica atrás de si.”'],
+      ],
+      lesson: 'O plano combinado valeu mais do que qualquer técnica. O terapeuta não tentou retomar a emoção por telefone. Fechou com simplicidade, ligou outra vez ao fim da tarde e marcaram nova sessão.',
+    },
+  ],
+  sheet: {
+    keep: ['As figuras não sentem. Quem sente é o cliente.', 'Diga sempre quando fala por uma figura.', 'No ecrã: mais perguntas, mais devagar, mais tempo para fechar.', 'Combine no início o que fazem se a ligação cair.'],
+    ask: ['Onde está e está à vontade para falar?', 'O que vê essa pessoa a partir dali?', 'Como está agora, no corpo?'],
+    care: 'A distância não serve em crise aguda, risco de suicídio, violência em casa ou falta de privacidade.',
+    task: 'Para a próxima sessão à distância, escreva onde está a pessoa, o telefone, um contacto próximo e o que farão se a ligação cair.',
+  },
+  practice: ['interrompido', 'trabalho', 'sintoma'],
+  reflect: 'Abra um campo livre, coloque três figuras e descreva o que vê em cinco frases, sem nenhuma interpretação.',
+  sources: [
+    ['Bertold Ulsamer, The Art and Practice of Family Constellations'],
+    ['Código de conduta da ISCA (espaço digital, em inglês)', 'https://isca-network.org/about/code-of-ethics/'],
+  ],
+  questions: [
+    ['Na sessão individual com figuras, quem sente o que se passa em cada lugar?', 'O cliente', 'As figuras', 'O terapeuta, em vez do cliente', 'Ninguém, porque falta o grupo', 'As figuras não sentem. O terapeuta pode partilhar hipóteses.'],
+    ['Que material usou o casal Schneider quando começou a trabalhar sem grupo?', 'Figuras Playmobil', 'Cartas de tarot', 'Fotografias de família', 'Pedras de rio', 'Eram do filho e estavam simplesmente à mão.'],
+    ['Porque precisam as figuras de uma frente visível?', 'Para se saber para onde olham', 'Para ficarem mais bonitas', 'Para se distinguir a idade e a altura de cada uma', 'Para poderem ficar de pé', 'A direção do olhar é uma das informações principais.'],
+    ['Porque se preferem figuras neutras?', 'Porque uma expressão marcada já traz uma história', 'Porque são mais baratas de substituir', 'Porque as crianças não as reconhecem', 'Porque assim não se distingue o pai da mãe nem o filho da filha', 'Uma cara zangada condiciona a leitura.'],
+    ['Para que serve um pano ou tabuleiro por baixo das figuras?', 'Para delimitar o campo', 'Para proteger a mesa de riscos', 'Para atrair os antepassados', 'Para esconder as figuras que sobram', 'Vê-se com clareza o que está dentro e o que está fora.'],
+    ['O que são âncoras no chão?', 'Folhas com nome e direção, onde o cliente se põe de pé', 'Pesos que impedem as figuras de cair quando alguém toca na mesa', 'Frases ditas no fim da sessão', 'Pessoas do grupo que ficam sentadas', 'Permitem sentir cada lugar com o corpo.'],
+    ['O que convém fazer entre dois lugares, com âncoras no chão?', 'Passar por um ponto neutro', 'Saltar depressa para o seguinte', 'Rasgar a folha anterior', 'Trocar os nomes das folhas', 'Ajuda a deixar um lugar antes de entrar noutro.'],
+    ['Que figuras se colocam primeiro?', 'O cliente e quem é central no tema', 'Os bisavós, do mais velho ao mais novo', 'Todos os irmãos e primos', 'O terapeuta e a sua família', 'Começa-se pelo mínimo e acrescenta-se se for preciso.'],
+    ['Que pergunta acompanha melhor cada movimento?', '“O que muda em si?”', '“Percebeu a mensagem?”', '“Está melhor assim, certo?”', '“Quem é que tinha razão?”', 'É aberta e devolve a atenção ao cliente.'],
+    ['O cliente analisa muito e sente pouco. O que ajuda?', 'Voltar ao corpo: respiração, pés, peito', 'Explicar-lhe melhor a teoria', 'Acrescentar mais figuras depressa para haver mais informação', 'Pedir-lhe que se emocione', 'A sessão individual tende a ser mais mental, e o corpo equilibra.'],
+    ['Quem deve colocar as figuras, em princípio?', 'O cliente', 'O terapeuta, para ganhar tempo', 'Um familiar do cliente', 'Quem tiver mais experiência', 'A imagem é do cliente. O terapeuta pode propor movimentos depois.'],
+    ['Que vantagem tem o cliente mover ele próprio as figuras no ecrã?', 'Mantém-se ativo e ligado à sua imagem', 'O terapeuta pode fazer outra coisa', 'A sessão fica mais curta', 'Dispensa a questão inicial', 'Se só assiste, distrai-se mais facilmente.'],
+    ['Para que serve a vista “a partir daqui”, no campo virtual?', 'Para olhar pelos olhos de uma das figuras', 'Para gravar a sessão em vídeo', 'Para convidar outra pessoa', 'Para medir a distância em metros entre as figuras do campo', 'Mostra o que essa pessoa vê e o que não vê.'],
+    ['O que se perde mais no ecrã?', 'Parte dos sinais do corpo', 'A possibilidade de fazer perguntas', 'A confidencialidade, sempre', 'O tema da sessão', 'Compensa-se com mais perguntas e um ritmo mais lento.'],
+    ['Porque se deve avisar que vai haver silêncio, numa sessão à distância?', 'Para a pessoa não pensar que a ligação caiu', 'Porque o silêncio é proibido por telefone', 'Para poder desligar o microfone e sair', 'Porque o silêncio encurta a sessão', 'No ecrã, o silêncio confunde-se com uma falha.'],
+    ['O que se confirma logo no início, à distância?', 'Onde a pessoa está e se está à vontade', 'A marca do computador', 'O valor da sessão seguinte', 'A opinião da família sobre a sessão e quem a vai pagar', 'Se for preciso pedir ajuda, é essencial saber onde está.'],
+    ['Porque se pede o contacto de alguém próximo?', 'Para poder pedir ajuda se for preciso', 'Para lhe contar o que se passou', 'Para o convidar como cliente', 'Para confirmar os factos da família', 'À distância não se pode estar ao lado da pessoa.'],
+    ['Um cliente entra na sessão dentro do carro, em andamento. O que faz?', 'Adia ou espera até estar parado e num lugar seguro', 'Começa, se ele prometer ter cuidado', 'Pede-lhe que feche os olhos por instantes enquanto não chega ao destino', 'Faz só a parte das frases', 'Conduzir durante uma sessão é perigoso.'],
+    ['Quando se pode gravar uma sessão?', 'Com consentimento claro, dado antes', 'Sempre, para proteger o terapeuta', 'Quando o cliente não repara', 'Quando a sessão corre bem', 'Sem consentimento prévio não se grava.'],
+    ['Porque se reserva mais tempo para o fecho à distância?', 'Porque ao desligar a pessoa fica sozinha', 'Porque a ligação é mais lenta', 'Porque há mais figuras para arrumar e o cliente tem de esperar', 'Porque assim se cobra mais', 'Não há a transição de sair da sala com alguém por perto.'],
+    ['Em que situação a sessão à distância não serve?', 'Quando há risco de suicídio ou crise aguda', 'Quando o cliente vive noutro país', 'Quando o cliente usa auscultadores e está sozinho em casa', 'Quando é a primeira constelação', 'Nesses casos é precisa ajuda presencial e especializada.'],
+    ['O cliente diz baixinho que o companheiro está no quarto ao lado e o controla. O que conclui?', 'Que falta privacidade e segurança para constelar agora', 'Que deve constelar já esse conflito', 'Que o companheiro deve entrar na sessão para dar a sua versão dos factos', 'Que basta baixar o som', 'A segurança vem primeiro. Fale-lhe da APAV só de forma segura.'],
+    ['Que cuidado convém a quem constela sozinho a sua história?', 'Escolher temas leves e procurar companhia nos pesados', 'Começar pelo trauma mais antigo', 'Trabalhar sempre de madrugada', 'Repetir até a imagem ficar perfeita e já não sentir nada ao olhar', 'Um tema pesado pede alguém ao lado.'],
+    ['A ligação cai a meio de um momento difícil. O que devia estar feito?', 'Um plano combinado no início, por exemplo telefonar', 'Um email a explicar a teoria do campo', 'Uma nova marcação automática para o mês seguinte', 'Nada, porque é um sinal do campo', 'O plano combinado evita que a pessoa fique sozinha sem saber o que fazer.'],
+  ],
+};

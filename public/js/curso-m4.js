@@ -1,0 +1,127 @@
+// Módulo do curso. Em cada pergunta: enunciado, resposta certa, três erradas, explicação.
+export default {
+  id: 'm4',
+  title: 'Consciência, lealdade e emaranhamentos',
+  line: 'Porque repetimos histórias que não são nossas, e como distinguir o que sentimos.',
+  aims: ['Explicar a boa e a má consciência em relação ao grupo.', 'Reconhecer cinco formas de emaranhamento.', 'Distinguir sentimentos primários, secundários e adotados.'],
+  sections: [
+    ['A consciência que nos liga ao grupo', [
+      'Hellinger descreveu a consciência como um sentido de pertença. Sentimo-nos inocentes quando fazemos o que o nosso grupo espera, e culpados quando arriscamos o lugar nele. Por isso a mesma ação pode dar boa consciência numa família e má consciência noutra.',
+      'Daqui sai uma ideia importante: a boa consciência não garante que se esteja a fazer bem. Muita gente fez mal com a sensação tranquila de ser leal aos seus.',
+      'Crescer pede, por vezes, aguentar alguma culpa: escolher outra profissão, outra religião, outra forma de viver, e continuar a pertencer.',
+    ]],
+    ['A consciência do conjunto', [
+      'Além desta consciência pessoal, que se sente, Hellinger falava de uma consciência coletiva, que não se sente. Serviria o grupo inteiro, zelando para que ninguém ficasse de fora e para que a ordem fosse respeitada. Só se notaria pelos efeitos, quando algo se repete.',
+      'É um modelo para ler repetições. Não é uma força medida nem demonstrada.',
+    ]],
+    ['O que é um emaranhamento', [
+      'Fala-se de emaranhamento quando alguém vive, sem dar por isso, algo que pertence a outra pessoa da família. Costuma nascer do amor e da lealdade de uma criança, que prefere carregar um peso a ver sofrer quem ama.',
+      { list: [
+        '**Triangulação**: um dos pais procura num filho um aliado contra o outro.',
+        '**Parentificação**: o filho cuida dos pais como se fosse pai ou mãe deles.',
+        '**Identificação**: alguém sente ou age como uma pessoa da família que foi esquecida.',
+        '**Repetição**: um destino volta a acontecer noutra geração.',
+        '**Substituição**: alguém carrega a dor no lugar de outro, com a lógica “antes eu do que tu”.',
+      ] },
+      'As frases interiores “eu sigo-te” e “antes eu do que tu” resumem duas destas lealdades. Na constelação procura-se passar de um amor que carrega às cegas a um amor que vê e respeita o destino do outro.',
+    ]],
+    ['Três tipos de sentimento', [
+      { list: [
+        '**Primários**: respondem ao que está a acontecer. São simples, passam e levam à ação. A tristeza depois de uma perda é um exemplo.',
+        '**Secundários**: tapam os primários. Duram, crescem com a repetição e deixam a pessoa no mesmo sítio, como a queixa constante no lugar da dor.',
+        '**Adotados**: parecem pertencer a outra pessoa. São desproporcionados para a vida de quem os sente.',
+      ] },
+      'Esta distinção ajuda a escolher o passo seguinte. Não serve para dizer a alguém que o que sente é falso.',
+    ]],
+    ['Sair do emaranhamento', [
+      'O caminho costuma ter três tempos: ver a quem pertence o que se carrega, reconhecer essa pessoa e o seu destino, e deixar com ela o que é dela, com respeito.',
+      'Um cuidado: nem tudo é emaranhamento. Uma depressão, um despedimento ou uma relação violenta têm causas próprias e pedem ajuda própria. Procurar sempre um antepassado pode atrasar essa ajuda.',
+    ]],
+    ['Vários grupos, várias consciências', [
+      'Cada pessoa pertence a muitos grupos: a família, o trabalho, os amigos, uma igreja, um país. Cada um tem as suas regras, muitas nunca ditas. Sentimos o puxão quando passam a pedir coisas diferentes, como no filho que estudou e já não sabe como falar à mesa dos pais.',
+      'Um exercício simples é completar a frase “na minha família, uma boa pessoa…”. As respostas mostram as regras de pertença: não se queixa, trabalha muito, não fala de dinheiro, fica perto da mãe.',
+      'Ver a regra já dá alguma liberdade. A pessoa pode decidir com qual quer continuar e agradecer às outras o que protegeram noutro tempo.',
+    ]],
+    ['Seguir uma pista de emaranhamento', [
+      'Há sinais que convidam a perguntar se algo pertence a outra pessoa:',
+      { list: [
+        'a emoção é muito maior do que a situação;',
+        'a pessoa diz “sempre fui assim” ou “isto não parece meu”;',
+        'um acontecimento repete-se com a mesma idade ou no mesmo ponto da vida;',
+        'há um tema de que todos se desviam;',
+        'a queixa mantém-se apesar de muitos esforços sensatos.',
+      ] },
+      'Perguntas úteis: “A quem, na família, ficaria bem esta frase?”, “Quem mais viveu algo assim?”, “Que idade sente que tem quando isto aparece?”',
+      'Se nada surgir, largue a pista. Quem procura um antepassado para cada tristeza acaba sempre por encontrar um.',
+    ]],
+    ['Camadas de sentimento', [
+      'É frequente os sentimentos virem em camadas. À superfície está a zanga, que afasta. Por baixo aparece a dor, e mais fundo o amor que a tornou possível. Saltar uma camada não resulta: se o terapeuta fala de dor quando a pessoa ainda está zangada, ela nega, e com razão.',
+      'Siga a ordem. Dê primeiro palavras ao que está à vista: “estou furioso contigo”. Se for verdade, o corpo solta-se, e a camada seguinte chega sozinha.',
+      'Há também zangas que são inteiramente da própria pessoa. Quem foi maltratado tem direito à sua raiva. Não lhe diga que a “herdou”.',
+    ]],
+    ['Culpa por ser diferente', [
+      'Sair de um emaranhamento pode deixar uma sensação de solidão. O problema também dava companhia: ligava a alguém. Por isso há quem veja a solução, sinta alívio e volte ao mesmo dias depois.',
+      'Não o trate como falhanço. Pode perguntar: “De que forma quer continuar ligado a essa pessoa, agora que já não carrega isto por ela?” Um gesto concreto ajuda, como uma fotografia na parede ou uma data lembrada.',
+    ]],
+  ],
+  examples: [
+    {
+      title: 'A zanga que não era só de Bruno',
+      story: 'Bruno, 36 anos, explode com a companheira por ninharias. Diz: “Depois nem percebo porquê.” O pai de Bruno calou a vida toda a zanga contra o sócio que o arruinou.',
+      frames: [
+        ['O que Bruno coloca', [['Bruno', 'homem', 0.6, 0.4, 'Carla'], ['Carla', 'mulher', 2.4, 0.8, 90], ['Pai', 'homem', -1.8, -1, 180]], 'Bruno aponta para Carla. O pai está de costas e com os ombros tensos.'],
+        ['Quem devia estar zangado', [['Bruno', 'homem', 0.2, 1, 'Pai'], ['Carla', 'mulher', 2, 1.2, 'Bruno'], ['Pai', 'homem', -1.8, -0.8, 'Sócio'], ['Sócio', 'homem', -3.2, 0.6, 'Pai']], 'Colocado o sócio, o pai vira-se para ele e endireita-se. Bruno diz: “As mãos deixaram de me doer.”'],
+        ['Bruno volta-se', [['Bruno', 'homem', 0.8, 0.8, 'Carla'], ['Carla', 'mulher', 2.4, 0.8, 'Bruno'], ['Pai', 'homem', -1.8, -0.8, 'Sócio'], ['Sócio', 'homem', -3.2, 0.6, 'Pai']], 'Bruno diz ao pai: “Essa zanga é tua, e tens razão para a ter.” Depois olha para Carla: “Descarreguei em ti o que não era teu. Lamento.”'],
+      ],
+      lesson: 'Descobrir de onde vem a zanga não desculpa o que Bruno fez a Carla. Por isso a última frase é dita a ela. Se houvesse medo ou agressão, a sessão seria outra: primeiro a segurança de Carla.',
+    },
+    {
+      title: '“Antes eu do que tu”',
+      story: 'Joana, 27 anos, adoece sempre que a mãe tem uma crise de tristeza. Está acompanhada pelo médico de família.',
+      frames: [
+        ['Olhar para a dor da mãe', [['Joana', 'mulher', 0.4, 0.4, 'Mãe'], ['Mãe', 'mulher', -1, -0.4, 225, 'baixo']], 'Joana inclina-se para a mãe. A mãe olha para o chão e não a vê.'],
+        ['A mãe com apoio', [['Joana', 'mulher', 1.6, 1.2, 'Mãe'], ['Mãe', 'mulher', -0.8, -0.4, 'Joana'], ['Avó', 'mulher', -1.8, -1.6, 'Mãe']], 'A avó entra atrás da mãe. A mãe consegue olhar para a filha: “Isto é meu. Eu tenho quem me ajude.”'],
+      ],
+      lesson: 'Dizer a Joana “pare de carregar” não chegava. Precisava de ver a mãe apoiada por alguém. Na vida real, esse apoio pode ser uma consulta, um amigo ou uma irmã. E Joana continua a ser seguida pelo seu médico.',
+    },
+  ],
+  sheet: {
+    keep: ['A boa consciência fala de pertença, não de justiça.', 'Emaranhamento: viver algo que pertence a outro.', 'Os sentimentos vêm em camadas. Não salte nenhuma.', 'Nem tudo é emaranhamento.'],
+    ask: ['A quem, na família, ficaria bem esta frase?', 'Que idade sente que tem quando isto aparece?', 'O que está por baixo desta zanga?'],
+    care: 'Nunca diga a quem foi maltratado que a sua raiva é herdada.',
+    task: 'Complete cinco vezes a frase “na minha família, uma boa pessoa…”. Sublinhe a regra que quer manter e a que já não lhe serve.',
+  },
+  practice: ['triangulo', 'substituicao', 'amparo'],
+  reflect: 'Lembre-se de uma escolha sua que lhe deu má consciência perante a família e que hoje sabe ter sido boa.',
+  sources: [
+    ['Bert Hellinger, A Simetria Oculta do Amor, Cultrix'],
+    ['Ivan Boszormenyi-Nagy e Geraldine Spark, Invisible Loyalties'],
+    ['Bertold Ulsamer, The Art and Practice of Family Constellations'],
+  ],
+  questions: [
+    ['No modelo de Hellinger, quando nos sentimos “inocentes”?', 'Quando fazemos o que o nosso grupo espera', 'Quando fazemos sempre o que é justo', 'Quando ninguém repara no que fizemos durante algum tempo', 'Quando cumprimos a lei do país', 'A inocência, aqui, é a sensação segura de pertencer.'],
+    ['E quando sentimos “culpa”, nesse mesmo modelo?', 'Quando arriscamos o nosso lugar no grupo', 'Quando alguém nos pede desculpa', 'Quando o grupo cresce depressa', 'Quando nos esquecemos de uma data', 'A má consciência avisa que a pertença está em risco.'],
+    ['A boa consciência garante que uma ação é boa?', 'Não: pode-se fazer mal por lealdade ao grupo', 'Sim: quem se sente bem agiu bem e não precisa de pensar mais', 'Sim, desde que a família aprove', 'Só nas famílias numerosas', 'A sensação de inocência fala de pertença e não de justiça.'],
+    ['Uma jovem escolhe uma profissão que a família desaprova e sente culpa. Como ler esta culpa?', 'Como o preço possível de crescer', 'Como prova de que escolheu mal', 'Como sinal de doença mental', 'Como castigo dos antepassados', 'Crescer pode pedir que se aguente alguma má consciência e se continue a pertencer.'],
+    ['O que distingue a consciência coletiva da pessoal, neste modelo?', 'Não se sente: nota-se só pelos efeitos', 'Só existe em famílias religiosas', 'Pertence apenas ao filho mais velho de cada geração', 'Sente-se com mais força no corpo', 'Serviria o grupo inteiro e apareceria em repetições.'],
+    ['Qual é o estatuto da “consciência coletiva” familiar?', 'É um modelo para ler repetições', 'É uma força medida em laboratório', 'É um conceito do Código Civil', 'É um diagnóstico psiquiátrico', 'Ajuda a pensar, mas não está demonstrada.'],
+    ['O que é um emaranhamento?', 'Viver, sem dar por isso, algo que pertence a outra pessoa da família', 'Discutir com os irmãos por causa da herança que ficou por dividir entre todos', 'Ter muitos parentes a viver na mesma casa', 'Não conseguir desenhar o genograma', 'O termo aponta para uma ligação inconsciente ao destino de outro.'],
+    ['De onde costuma nascer um emaranhamento, segundo este olhar?', 'Do amor e da lealdade de uma criança', 'Da falta de inteligência emocional dos pais e dos avós', 'Da vontade de enganar os pais', 'De uma maldição lançada à família', 'A criança prefere carregar a ver sofrer quem ama.'],
+    ['Um pai queixa-se da mãe ao filho e pede-lhe que tome partido. Que forma é esta?', 'Triangulação', 'Repetição', 'Reparação', 'Inclusão', 'O filho é puxado para o meio do conflito do casal.'],
+    ['Um rapaz de doze anos gere as contas e o humor da mãe. Que forma é esta?', 'Parentificação', 'Identificação', 'Projeção', 'Inclusão', 'O filho ocupa o lugar de quem cuida.'],
+    ['Uma neta sente uma vergonha que não entende, parecida com a de uma tia-avó esquecida. Que hipótese considerar?', 'Identificação', 'Triangulação', 'Equilíbrio', 'Precedência', 'Alguém sente como uma pessoa que foi apagada da memória da família.'],
+    ['Que frase interior corresponde à substituição?', '“Antes eu do que tu”', '“Agora é a tua vez”', '“Cada um por si”', '“Já não te conheço”', 'Alguém carrega no lugar do outro, por amor.'],
+    ['Que frase interior aponta para a ligação a alguém que morreu?', '“Eu sigo-te”', '“Eu ganho-te”', '“Eu corrijo-te”', '“Eu pago-te”', 'Se houver sinais de vontade de morrer, a constelação para e procura-se ajuda.'],
+    ['O que se procura quando se encontra um emaranhamento?', 'Passar de um amor que carrega a um amor que vê e respeita', 'Cortar a ligação à família de vez', 'Descobrir quem é o culpado e confrontá-lo diante de toda a família reunida', 'Convencer o cliente a sofrer menos', 'O amor mantém-se. Muda a forma.'],
+    ['Qual destes é um sentimento primário?', 'A tristeza no funeral de um amigo', 'A queixa repetida há vinte anos', 'Uma vergonha que não se explica pela própria vida', 'Uma irritação usada para não chorar', 'Responde ao que acontece, é simples e passa.'],
+    ['Como se reconhece um sentimento secundário?', 'Dura, cresce com a repetição e não leva à ação', 'É breve e conduz a um passo concreto que resolve a situação', 'Só aparece em crianças pequenas', 'É sempre silencioso e discreto', 'Tapa outro sentimento, por exemplo a queixa no lugar da dor.'],
+    ['O que sugere um sentimento adotado?', 'Que o que se sente pode pertencer a outra pessoa da família', 'Que o cliente foi adotado em criança', 'Que o cliente está a mentir ao terapeuta sobre a história da sua família', 'Que o sentimento vai desaparecer sozinho', 'É desproporcionado para a vida de quem o sente.'],
+    ['O cliente repete a mesma queixa com muita intensidade. O que faz mais sentido?', 'Abrandar e perguntar o que sente por baixo', 'Pedir-lhe que a repita mais alto', 'Dizer-lhe que o sentimento é falso', 'Mudar de cliente dentro do grupo', 'Procura-se o sentimento primário, sem desvalorizar a pessoa.'],
+    ['Quais são os três tempos para sair de um emaranhamento?', 'Ver a quem pertence, reconhecer e deixar com essa pessoa', 'Acusar, castigar e perdoar', 'Esquecer, mudar de casa e recomeçar longe de toda a família', 'Chorar, gritar e descansar', 'Só se consegue deixar o que antes foi visto e reconhecido.'],
+    ['Uma cliente vive com um companheiro violento. O terapeuta quer procurar a causa na bisavó. O que está errado?', 'Atrasa a ajuda de que ela precisa agora', 'Devia começar pela trisavó', 'Devia chamar primeiro o companheiro e ouvir também a versão dele', 'Nada: a causa vem sempre de trás', 'Perante violência atual, a prioridade é a segurança.'],
+    ['Nem tudo é emaranhamento. Qual é a consequência prática?', 'Considerar também causas atuais e outras ajudas', 'Deixar de perguntar pela família', 'Recusar clientes com problemas sérios', 'Constelar só pessoas felizes', 'Uma depressão ou um despedimento têm causas e apoios próprios.'],
+    ['No campo, o filho está entre a mãe e o pai, virado para nenhum. Que hipótese testar?', 'Triangulação: ver o que muda se sair do meio', 'Adoção: perguntar pelos pais biológicos e pela data em que nasceu', 'Repetição: colocar já os bisavós', 'Exclusão: retirar o filho do campo', 'Testa-se com um movimento pequeno e pergunta-se o que muda.'],
+    ['Na parentificação, que movimento costuma aliviar?', 'Os pais atrás, a dar apoio, e o filho à frente', 'O filho atrás, a segurar os pais', 'O filho fora do campo e os pais sozinhos', 'Todos em círculo, de costas uns para os outros', 'Repõe a direção do cuidado, de quem veio antes para quem veio depois.'],
+    ['Porque se pode sentir boa consciência ao repetir o fracasso do pai?', 'Porque repetir parece uma forma de lealdade', 'Porque fracassar dá sempre alegria', 'Porque o pai o obrigou por escrito', 'Porque a lei da ordem assim o exige, sem qualquer exceção', 'Ir mais longe pode ser sentido como traição. Pode-se honrar o pai de outra forma.'],
+  ],
+};

@@ -1,0 +1,127 @@
+// Módulo do curso. Em cada pergunta: enunciado, resposta certa, três erradas, explicação.
+export default {
+  id: 'm2',
+  title: 'O olhar sistémico',
+  line: 'Ver a família como um todo, partir de factos e observar antes de interpretar.',
+  aims: ['Explicar o que é um sistema e quem faz parte de um sistema familiar.', 'Separar factos, observações e interpretações.', 'Desenhar um genograma simples.'],
+  sections: [
+    ['A família como sistema', [
+      'Um sistema é um conjunto de elementos ligados entre si. Quando um muda, os outros ajustam-se. Numa família, um silêncio, uma doença ou uma chegada tocam em todos, mesmo em quem não sabe explicar porquê.',
+      'O olhar sistémico troca a pergunta “quem tem o problema?” por “o que se passa entre estas pessoas e para que serve isto no conjunto?”. Ninguém é a causa sozinho. Isto não retira a cada um a responsabilidade pelo que faz.',
+    ]],
+    ['Quem faz parte', [
+      'No trabalho com constelações costuma considerar-se que pertencem ao sistema familiar:',
+      { list: [
+        'os filhos, incluindo os que morreram ou não chegaram a nascer, e os meios-irmãos;',
+        'os pais e os irmãos deles;',
+        'os avós e, por vezes, gerações anteriores com destinos marcantes;',
+        'os parceiros anteriores que deram lugar a uma relação seguinte;',
+        'pessoas de fora ligadas à família por um benefício ou por um dano graves.',
+      ] },
+      'Fala-se de **família de origem** quando se olha para pais e irmãos, e de **família atual** quando se olha para o casal e os filhos. O tema do cliente ajuda a escolher por onde começar.',
+    ]],
+    ['Factos, observações e interpretações', [
+      'Um **facto** pode ser verificado: “o avô emigrou em 1964”. Uma **observação** descreve o que se vê agora: “a figura do pai está virada para fora”. Uma **interpretação** dá um sentido: “o pai abandonou a família”.',
+      'Na entrevista inicial pedem-se factos, porque as opiniões sobre os familiares condicionam quem ouve. “O meu pai era frio” diz algo sobre a relação. “O meu pai perdeu a mãe aos seis anos” abre uma pergunta.',
+      'Os acontecimentos que mais interessam são mortes precoces, separações, parceiros anteriores, adoções, emigração, guerras, crimes, falências e pessoas de quem não se fala.',
+    ]],
+    ['A atitude fenomenológica', [
+      'Hellinger descrevia três condições para ver com clareza: não ter intenção, não ter medo e estar em sintonia com o que se mostra. Na prática, quer dizer pôr de lado a vontade de provar uma teoria ou de salvar alguém.',
+      'É um exercício. Antes de concluir, descreva. Depois de concluir, pergunte ao cliente. Se ele disser que não é assim, a hipótese cai, por mais bonita que pareça.',
+    ]],
+    ['O campo e o que sabemos dele', [
+      'Muitas pessoas que representam desconhecidos relatam sensações que o cliente reconhece. Para o explicar, fala-se de um “campo que sabe” ou recorre-se aos campos morfogenéticos do biólogo Rupert Sheldrake.',
+      'Estas ideias são modelos. A hipótese de Sheldrake não é aceite pela ciência, e as sensações dos representantes também podem vir da empatia, da postura, da sugestão ou da sua própria história. Pode trabalhar com a imagem do campo sem a apresentar como facto provado.',
+    ]],
+    ['O genograma', [
+      'O genograma é um desenho da família em pelo menos três gerações. Por convenção, os homens são quadrados, as mulheres são círculos, a linha horizontal liga o casal e os filhos vêm por baixo, do mais velho à esquerda para o mais novo à direita. Uma cruz assinala quem morreu.',
+      'Comece por datas e nomes. Só depois procure repetições: idades, profissões, separações, silêncios. Uma repetição é uma pergunta, ainda não é uma causa.',
+    ]],
+    ['Causas em círculo', [
+      'Costumamos explicar em linha reta: ele cala-se porque ela grita. O olhar sistémico repara no círculo: ele cala-se, ela levanta a voz para o alcançar, ele cala-se mais. Cada um vive o seu gesto como resposta ao do outro.',
+      'Perguntas em círculo ajudam a ver isto: “Quando a sua mãe se zanga, quem se aproxima dela? E o que faz o seu pai nesse momento? Quem repara primeiro que a tensão está a subir?”',
+      'O círculo descreve hábitos entre pessoas com poder parecido. Não serve para explicar a violência. Quem agride é responsável, faça o outro o que fizer.',
+    ]],
+    ['Observar com método', [
+      'Diante de um campo, siga sempre a mesma ordem. Evita saltar para a história mais emocionante.',
+      { list: [
+        '**Quem está e quem falta.** Conte as pessoas e compare com os factos.',
+        '**Para onde olha cada um.** Siga cada olhar até ao fim, mesmo que acabe no vazio.',
+        '**Distâncias.** Quem está mais perto de quem? Há grupos? Alguém isolado?',
+        '**Quem está entre quem.** Um lugar no meio liga ou separa.',
+        '**O corpo.** Peso, tensão, vontade de recuar ou de sair.',
+      ] },
+      'Só depois formule uma hipótese, numa frase curta e com “talvez”. Uma boa hipótese diz também o que a faria cair: “Talvez o filho segure o casal. Se sair do meio e nada mudar, não é isso.”',
+    ]],
+    ['Preparar a recolha de factos', [
+      'Pedir informações à família pode ser, por si, um passo importante. Há conversas que nunca aconteceram por falta de uma pergunta simples.',
+      { list: [
+        'Nomes, datas e lugares de nascimento, casamento e morte.',
+        'Relações anteriores dos pais e dos avós.',
+        'Crianças que morreram, perdas na gravidez de que a família fale, adoções.',
+        'Mudanças de país, guerra, prisão, falências, heranças disputadas.',
+        'Doenças graves, acidentes, profissões que se repetem.',
+      ] },
+      'Diga ao cliente que não precisa de saber tudo. “Não sei” e “nunca me falaram disso” são respostas úteis. E ninguém deve ser pressionado a contar.',
+    ]],
+  ],
+  examples: [
+    {
+      title: 'A mesma imagem, três frases',
+      story: 'Num exercício, três alunos olham para o campo colocado por Hugo, 29 anos, e dizem o que veem.',
+      frames: [
+        ['O campo de Hugo', [['Mãe', 'mulher', -1.6, -0.4, 'Hugo'], ['Pai', 'homem', 2.4, -1.2, 45], ['Hugo', 'homem', -0.4, 0.6, 'Pai']], 'A primeira aluna diz: “O pai abandonou-os.” O segundo diz: “A mãe controla o filho.” A terceira diz: “A mãe olha para o Hugo, o Hugo olha para o pai e o pai olha para fora.”'],
+        ['O que mostrou a pergunta seguinte', [['Mãe', 'mulher', -1.6, -0.4, 'Hugo'], ['Pai', 'homem', 2.4, -1.2, 'Avô'], ['Hugo', 'homem', -0.4, 0.6, 'Pai'], ['Avô', 'homem', 3.6, 0.2, 'Pai', 'deitado']], 'O terapeuta pergunta para onde olha o pai. Hugo lembra-se: “O meu avô morreu quando ele tinha catorze anos.” Coloca-se o avô.'],
+      ],
+      lesson: 'Só a terceira frase é uma observação, e foi ela que permitiu perguntar. As duas primeiras fechavam a história antes de começar.',
+    },
+    {
+      title: 'Uma hipótese que caiu',
+      story: 'Sara, 45 anos, queixa-se de cansaço em casa. O terapeuta pensa que falta apoio dos pais dela e coloca-os atrás.',
+      frames: [
+        ['Com os pais atrás', [['Sara', 'mulher', 0, 0.6, 0], ['Mãe', 'mulher', -0.7, -1.2, 'Sara'], ['Pai', 'homem', 0.7, -1.2, 'Sara']], 'O terapeuta espera alívio. Sara diz: “Sinto-me empurrada. Ainda mais cansada.”'],
+        ['Voltar atrás e perguntar', [['Sara', 'mulher', -0.8, 0.4, 'Companheira'], ['Companheira', 'mulher', 1, 0.4, 'Sara'], ['Mãe', 'mulher', -1.6, -2, 'Sara'], ['Pai', 'homem', -0.2, -2, 'Sara']], 'O terapeuta afasta os pais e pergunta quem falta. “A minha companheira. Ainda não lhe disse que não aguento.”'],
+      ],
+      lesson: 'O erro não foi ter uma hipótese. Seria insistir nela. O campo e a cliente responderam, e o terapeuta voltou atrás à frente de todos.',
+    },
+  ],
+  sheet: {
+    keep: ['Num sistema, a mudança de um toca nos outros.', 'Facto, observação e interpretação são coisas diferentes.', 'O campo é uma imagem de trabalho e não uma força provada.', 'Uma repetição é uma pergunta.'],
+    ask: ['Quem está e quem falta?', 'Para onde olha cada um?', 'O que é que eu vi, e o que é que eu acrescentei?'],
+    care: 'O olhar em círculo não explica a violência nem divide a culpa com quem a sofreu.',
+    task: 'Desenhe o seu genograma com três gerações. Assinale as datas que não sabe e a quem as poderia perguntar.',
+  },
+  practice: ['licao-leitura'],
+  reflect: 'Desenhe o seu genograma com três gerações. De quem lhe falta o nome? Quem poderia perguntar?',
+  sources: [
+    ['Bert Hellinger, Ordens do Amor, Cultrix'],
+    ['Bertold Ulsamer, The Art and Practice of Family Constellations'],
+    ['Family Constellations, Wikipédia (críticas à ressonância mórfica, em inglês)', 'https://en.wikipedia.org/wiki/Family_Constellations'],
+  ],
+  questions: [
+    ['O que caracteriza um sistema?', 'Os elementos estão ligados, e a mudança de um toca nos outros', 'Todos os elementos são iguais e fazem o mesmo', 'Há sempre um elemento que causa todos os problemas', 'Os elementos funcionam sem influência uns dos outros e nunca mudam entre si', 'É esta ligação que leva a olhar para a relação e não só para o indivíduo.'],
+    ['Que pergunta traduz melhor o olhar sistémico?', '“O que se passa entre estas pessoas?”', '“Quem é o culpado disto?”', '“Qual deles está doente?”', '“Quem deve sair da família?”', 'O olhar sistémico procura relações e contexto em vez de um culpado.'],
+    ['Olhar para a família como sistema retira a responsabilidade a cada pessoa?', 'Não: cada um continua a responder pelo que faz', 'Sim: a culpa passa toda para os antepassados que já morreram', 'Sim: ninguém responde por nada num sistema', 'Só retira a responsabilidade aos mais velhos', 'O contexto ajuda a compreender. Não desculpa a violência nem outros atos.'],
+    ['Quem pertence também ao sistema familiar, neste trabalho?', 'Um parceiro anterior que deu lugar a uma nova relação', 'O vizinho com quem a família simpatiza e que a visita com frequência', 'O médico que acompanha a família', 'Todos os colegas de trabalho dos pais', 'Quem deu lugar a outra pessoa continua a contar, por exemplo a primeira mulher do avô.'],
+    ['Um irmão que morreu à nascença conta como membro da família?', 'Sim, tem o seu lugar entre os irmãos', 'Não, porque não chegou a viver com os outros', 'Só se os pais falarem dele todos os dias', 'Só se tiver sido o primeiro filho', 'Os filhos que morreram ou não nasceram fazem parte do sistema.'],
+    ['A que se chama família de origem?', 'Aos pais e irmãos do cliente', 'Ao casal e aos filhos do cliente', 'Aos sogros e cunhados do cliente', 'Aos antepassados com mais de cem anos', 'A família atual é a que o cliente formou. A de origem é aquela em que nasceu ou cresceu.'],
+    ['O cliente traz um conflito com o parceiro e os filhos. Que sistema convém olhar primeiro?', 'A família atual', 'A família dos bisavós', 'A família do terapeuta', 'A família do representante', 'O tema orienta a escolha. Pode ser preciso ir depois à família de origem.'],
+    ['Qual destas frases é um facto?', '“O avô emigrou em 1964.”', '“O avô nunca gostou de nós.”', '“O avô era um homem fraco.”', '“O avô estragou a família.”', 'Um facto pode ser verificado. As outras frases são juízos.'],
+    ['Qual destas frases é uma observação do campo?', '“A mãe está virada para fora.”', '“A mãe não quer saber dos filhos.”', '“A mãe tem saudades do primeiro amor.”', '“A mãe abandonou a família.”', 'A observação descreve o que se vê, sem lhe dar ainda um sentido.'],
+    ['“O pai está de costas porque rejeita o filho.” O que é esta frase?', 'Uma interpretação', 'Uma observação', 'Um facto', 'Uma regra', 'Estar de costas é o que se vê. A rejeição é um sentido que alguém acrescentou.'],
+    ['Porque se pedem factos em vez de opiniões sobre os familiares?', 'Porque as opiniões condicionam quem ouve e quem representa', 'Porque as opiniões do cliente não têm valor nenhum para o trabalho', 'Porque os factos permitem fazer um diagnóstico', 'Porque é proibido falar de sentimentos', 'As caracterizações influenciam o olhar do terapeuta e dos representantes.'],
+    ['Que informação é mais útil para preparar uma constelação?', 'Que um tio morreu novo e ninguém fala dele', 'Que a tia tem mau feitio nas festas', 'Que o cunhado gosta de futebol', 'Que a avó cozinhava melhor do que a mãe', 'Interessam acontecimentos marcantes: mortes precoces, separações, exclusões, emigração.'],
+    ['Que três condições descrevia Hellinger para ver com clareza?', 'Ausência de intenção, ausência de medo e sintonia', 'Rapidez, firmeza e autoridade, sem mostrar qualquer hesitação', 'Teoria, técnica e diagnóstico', 'Fé, obediência e silêncio', 'As três pedem ao terapeuta que ponha de lado o desejo de provar ou de salvar.'],
+    ['O cliente diz que a sua hipótese não faz sentido para ele. O que faz?', 'Larga a hipótese e volta ao que se observa', 'Insiste, porque a recusa prova que é verdade', 'Encerra a sessão por falta de abertura', 'Pede aos representantes que o convençam', 'Uma hipótese serve o cliente. Se não lhe serve, cai.'],
+    ['Quem propôs a ideia de campos morfogenéticos usada para explicar as constelações?', 'Rupert Sheldrake', 'Edmund Husserl', 'Virginia Satir', 'Murray Bowen', 'Sheldrake é biólogo. A sua hipótese é usada como modelo por muitos consteladores.'],
+    ['Qual é o estatuto científico da ressonância mórfica?', 'Não é aceite pela ciência', 'Está provada em laboratório desde 1980', 'É uma lei da física quântica', 'É ensinada na genética clínica', 'Pode usar-se como imagem, desde que não se apresente como facto provado.'],
+    ['De onde podem vir as sensações de um representante, além do “campo”?', 'Da empatia, da postura, da sugestão ou da sua própria história', 'Apenas da informação genética do cliente e do lugar onde a sessão acontece', 'Só da vontade de agradar ao terapeuta', 'Da memória das vidas passadas do cliente', 'Há várias explicações possíveis. Por isso, o que o representante diz é uma hipótese.'],
+    ['O que é um genograma?', 'Um desenho da família ao longo de várias gerações', 'Um teste genético feito aos pais e aos filhos', 'Uma lista de frases de solução', 'Um questionário de personalidade', 'Mostra quem é quem, as ligações e os acontecimentos principais.'],
+    ['Quantas gerações deve ter, pelo menos, um genograma de trabalho?', 'Três', 'Uma', 'Sete', 'Doze', 'Três gerações costumam bastar para ver ligações e repetições.'],
+    ['Num genograma, como se representam por convenção os homens e as mulheres?', 'Homens com quadrados, mulheres com círculos', 'Homens com círculos, mulheres com quadrados', 'Homens com estrelas, mulheres com luas', 'Homens a azul, mulheres a vermelho', 'É a convenção mais usada em saúde e serviço social.'],
+    ['Num genograma, por que ordem se colocam os filhos?', 'Do mais velho à esquerda para o mais novo à direita', 'Do mais novo à esquerda para o mais velho à direita', 'Primeiro as raparigas e depois os rapazes', 'Primeiro os vivos e depois os que morreram', 'A ordem de nascimento mantém-se, incluindo os que morreram.'],
+    ['Três gerações de mulheres separaram-se aos 35 anos. Como ler isto?', 'Como uma pergunta a explorar com o cliente', 'Como prova de que o cliente se vai separar', 'Como um erro no desenho do genograma', 'Como sinal de uma doença hereditária', 'Uma repetição convida a perguntar. Não demonstra uma causa nem prevê o futuro.'],
+    ['O que muda ao dizer “o meu pai perdeu a mãe aos seis anos” em vez de “o meu pai era frio”?', 'Passa-se de um juízo a um facto que abre uma pergunta', 'Passa-se de um facto a uma interpretação que já não se discute', 'Desculpa-se tudo o que o pai fez', 'Mostra-se que o filho tinha razão', 'O facto dá contexto sem obrigar a uma conclusão.'],
+    ['Qual é a ordem de trabalho mais cuidadosa?', 'Descrever, propor uma hipótese e perguntar ao cliente', 'Concluir, explicar e pedir ao cliente que aceite', 'Perguntar, julgar e dar um conselho', 'Interpretar, corrigir e só depois observar', 'Observar primeiro e confirmar com o cliente evita impor uma leitura.'],
+  ],
+};

@@ -1,43 +1,10 @@
 // A versão do GitHub Pages: ficheiros simples, numa subpasta, sem servidor da aplicação.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { createRequire } from 'node:module';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { build } from '../../scripts/site-praticar.js';
-
-const { chromium, devices } = createRequire(import.meta.url)('playwright');
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2' };
-const PREFIX = '/Constela-es-/';
+import { openPages } from './apoio-pages.js';
 
 test('praticar no GitHub Pages, no telemóvel', { timeout: 100000 }, async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), 'praticar-'));
-  t.after(() => rm(dir, { recursive: true }));
-  await build(dir);
-  const missing = [];
-  const server = createServer(async (req, res) => {
-    const { pathname } = new URL(req.url, 'http://x');
-    try {
-      assert.ok(pathname.startsWith(PREFIX));
-      const file = pathname.slice(PREFIX.length) || 'index.html';
-      const body = await readFile(join(dir, file));
-      res.writeHead(200, { 'Content-Type': TYPES[file.split('.').pop()] }).end(body);
-    } catch {
-      missing.push(pathname);
-      res.writeHead(404).end();
-    }
-  });
-  await new Promise((r) => server.listen(0, r));
-  const site = `http://localhost:${server.address().port}${PREFIX}`;
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  t.after(async () => { await browser.close(); server.close(); });
-  const page = await (await browser.newContext({ ...devices['Pixel 7'], deviceScaleFactor: process.env.SHOTS ? 2 : 1 })).newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  const shot = async (name) => { if (process.env.SHOTS) { await page.waitForTimeout(900); await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }); } };
+  const { site, page, shot, clean } = await openPages(t);
 
   // Abre sem código de entrada e o tutorial reconhece os passos
   await page.goto(site);
@@ -96,6 +63,5 @@ test('praticar no GitHub Pages, no telemóvel', { timeout: 100000 }, async (t) =
   // Um endereço de sessão real não tem para onde ir aqui
   await page.goto(`${site}sessao.html#abc.t.def`);
   await page.waitForURL(site);
-  assert.deepEqual(missing.filter((p) => p !== '/favicon.ico'), []);
-  assert.deepEqual(errors, []);
+  clean();
 });

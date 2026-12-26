@@ -1,0 +1,145 @@
+// Módulo do curso. Em cada pergunta: enunciado, resposta certa, três erradas, explicação.
+export default {
+  id: 'm10',
+  title: 'Ética, limites e evidência',
+  line: 'O que pode prometer, o que não pode, e como continuar a aprender.',
+  aims: ['Obter um consentimento informado verdadeiro.', 'Reconhecer quando não constelar e quando encaminhar.', 'Falar com honestidade sobre o que a investigação mostra.'],
+  sections: [
+    ['Consentimento informado', [
+      'Antes da primeira sessão, a pessoa deve saber o que é uma constelação, o que pode sentir, quanto custa, como são guardados os dados e que pode parar quando quiser. Deve saber também que o método é discutido e que não substitui cuidados de saúde.',
+      'O consentimento renova-se durante a sessão: “quer continuar?”, “posso propor um passo?”.',
+    ]],
+    ['O poder de quem conduz', [
+      'Quem conduz tem muita influência, sobretudo sobre quem chega frágil. Quanto mais insegura está a pessoa, menos se defende do que lhe dizem. Um comentário solto, como “acho que há aqui um segredo”, pode ficar a doer durante semanas.',
+      { list: [
+        'Fale em hipóteses e não em sentenças.',
+        'Aceite um não sem lhe chamar resistência.',
+        'Não peça gestos que humilhem.',
+        'Quando errar, diga-o e repare o que puder.',
+        'Não misture papéis: evite trabalhar com amigos, familiares ou parceiros.',
+      ] },
+    ]],
+    ['Quando não constelar', [
+      { list: [
+        'crise psicótica, mania ou grande confusão;',
+        'risco de suicídio ou de violência;',
+        'efeito de álcool ou de drogas;',
+        'trauma recente sem acompanhamento;',
+        'pessoa que vem obrigada por outra.',
+      ] },
+      'Encaminhar é parte do trabalho. Tenha uma lista de contactos: médico de família, psicólogos, serviços de urgência e apoio à vítima.',
+    ]],
+    ['O que diz a investigação', [
+      'Uma revisão de 2021, publicada na revista *Family Process*, encontrou doze estudos, com 568 participantes. Nove mostraram melhorias. Os autores escrevem que a quantidade e a qualidade da evidência são baixas. Nos estudos que procuraram efeitos negativos, alguns relataram-nos em 5 a 8% das pessoas.',
+      'Um ensaio aleatorizado alemão de 2013, com 208 adultos da população geral, encontrou melhorias aos quatro meses, em comparação com uma lista de espera. Uma lista de espera não permite saber se o efeito se deve à constelação ou à atenção e ao grupo.',
+      'Uma forma honesta de o dizer: “Há estudos com resultados animadores, mas são poucos. Não está provado que funcione melhor do que outras abordagens, nem que trate doenças.”',
+    ]],
+    ['O que dizem as ordens profissionais', [
+      'A Ordem dos Psicólogos Portugueses alertou em 2022 que o método não é uma intervenção psicológica e pode trazer falsa esperança. O Conselho Federal de Psicologia do Brasil apontou, em 2023, problemas com a forma como certas práticas tratam a violência, o género, a infância e o sigilo.',
+      'Se é psicólogo ou médico, confirme as regras da sua ordem. Se não é, não use títulos nem palavras que façam crer que é.',
+    ]],
+    ['Dados pessoais', [
+      'Aquilo que ouve sobre saúde, vida sexual, religião ou crimes é especialmente sensível. Guarde o mínimo, proteja o que guarda e apague o que já não precisa. Nunca use uma história real em aulas ou nas redes sem consentimento, mesmo com o nome mudado, se a pessoa puder ser reconhecida.',
+    ]],
+    ['Continuar a formação', [
+      'Um curso escrito dá as bases. Para conduzir pessoas é preciso prática acompanhada. Como referência, a associação alemã DGfS pede pelo menos dois anos de formação, com 240 horas letivas de curso, grupos de pares, observação de outros profissionais e supervisão.',
+      'Representar, observar, constelar os seus próprios temas e ter supervisão são os passos seguintes.',
+    ]],
+    ['Um exemplo de texto de consentimento', [
+      'Adapte-o à sua situação e, se tiver dúvidas, peça a um jurista que o reveja:',
+      { list: [
+        '“Uma constelação familiar é um trabalho de observação com representantes ou figuras. Não é um ato médico nem psicológico.”',
+        '“Pode sentir emoções fortes durante a sessão e nos dias seguintes.”',
+        '“Pode parar quando quiser, sem explicar.”',
+        '“Os estudos sobre o método são poucos e não garantem resultados.”',
+        '“Não altere medicação nem tratamentos por causa desta sessão.”',
+        '“Guardo o seu nome, o contacto e breves notas. Pode pedir para os ver ou apagar.”',
+      ] },
+      'Leia-o com a pessoa. Um papel assinado sem conversa protege pouco.',
+    ]],
+    ['Ler um estudo sem ser especialista', [
+      { list: [
+        '**Quantas pessoas?** Com poucas, um resultado pode ser acaso.',
+        '**Havia comparação?** Sem outro grupo, não se sabe se as pessoas melhorariam na mesma.',
+        '**O que se mediu?** Bem-estar não é o mesmo que cura de uma doença.',
+        '**Quanto tempo depois?** Duas semanas dizem menos do que um ano.',
+        '**Quem fez o estudo?** Quem ensina o método pode ver melhor o que confirma a sua ideia.',
+        '**Falou-se de efeitos negativos?** Se não se perguntou, não se sabe.',
+      ] },
+      'Um testemunho emocionado é valioso para quem o viveu. Como prova, vale pouco: não ouvimos falar de quem desistiu.',
+    ]],
+    ['Preços, publicidade e promessas', [
+      'Diga o preço antes. Não venda pacotes a quem está em crise, nem sugira que parar a meio “deixa o campo aberto”. É uma forma de prender pelo medo.',
+      'Na publicidade, evite “cura”, “resolve” e “garantido”, bem como listas de doenças. Descreva o que faz, quanto dura e a sua formação. Não publique imagens de sessões nem testemunhos que permitam reconhecer alguém.',
+    ]],
+    ['Grupo, poder e limites', [
+      'Num grupo há pressão para pertencer, e quem conduz representa a autoridade. Diga em voz alta que discordar é bem-vindo. Repare em quem ficou calado.',
+      'Entre terapeuta e cliente não há relações íntimas, negócios nem favores. Se a gratidão se transforma em dependência e a pessoa já não decide nada sem uma constelação, proponha uma pausa e outro tipo de apoio.',
+    ]],
+    ['Cuidar de quem cuida', [
+      'Ouvir muitas histórias pesadas cansa. Sinais de alerta: sonhar com casos, irritação, vontade de salvar alguém, necessidade de ser admirado. São temas para a supervisão.',
+      'Faça uma lista curta do que o traz de volta: dormir, andar, estar com pessoas que não falam de constelações. Um terapeuta descansado erra menos.',
+    ]],
+  ],
+  examples: [
+    {
+      title: 'O comentário a mais',
+      story: 'Depois de uma constelação que correu bem, um terapeuta diz a Dulce, 60 anos: “Acho que há aqui um segredo grave.” Duas semanas depois ela telefona. Não dorme e tirou da parede as fotografias dos pais.',
+      frames: [
+        ['A imagem com que Dulce terminou', [['Dulce', 'mulher', 0, 0.9, 0], ['Mãe', 'mulher', -0.8, -0.8, 'Dulce'], ['Pai', 'homem', 0.8, -0.8, 'Dulce']], 'Os pais atrás, a olhar para ela. Dulce sentia-se em paz.'],
+        ['A imagem depois do comentário', [['Dulce', 'mulher', 2.6, 1.2, 60], ['Mãe', 'mulher', -0.8, -0.8, 0], ['Pai', 'homem', 0.8, -0.8, 0], ['?', 'caixa', 0, 0.6, 0]], 'Uma suspeita sem fundamento entrou no meio e afastou-a.'],
+      ],
+      lesson: 'O terapeuta ouviu, disse “não tinha base para o que afirmei e lamento”, e perguntou o que ela própria sentia sobre os pais. Dulce voltou a pendurar as fotografias. O pedido de desculpa foi claro e sem “mas”. O caso foi a supervisão.',
+    },
+    {
+      title: 'Saber não começar',
+      story: 'Ivo, 25 anos, inscreve-se num grupo. Na conversa prévia conta que dorme duas horas por noite há uma semana, que tem ideias a correr e que ouve o avô falar com ele.',
+      frames: [
+        ['O que se faz', [['Ivo', 'homem', 0, 0.4, 0], ['Terapeuta', 'pessoa', -1.4, 0.4, 'Ivo'], ['Médico', 'pessoa', 1.6, 0.4, 'Ivo'], ['Irmã', 'mulher', 0.4, -1.2, 'Ivo']], 'O terapeuta não coloca nada. Explica que o grupo não é o lugar certo agora, pergunta em quem Ivo confia e, com ele, liga à irmã.'],
+      ],
+      lesson: 'Não houve constelação, e foi um bom trabalho. Ivo foi visto por um médico nesse dia, acompanhado pela irmã. Constelar o avô podia ter agravado a confusão.',
+    },
+  ],
+  sheet: {
+    keep: ['Consentimento é uma conversa, e pode ser retirado.', 'A evidência é animadora mas pouca.', 'Saber encaminhar é parte do ofício.', 'Um curso dá bases. A prática pede supervisão.'],
+    ask: ['O que prometi, mesmo sem querer?', 'Esta pessoa precisa de outra ajuda antes desta?', 'Diria isto à frente de um colega que respeito?'],
+    care: 'Não constele em crise psicótica, risco de suicídio, sob efeito de álcool ou drogas, nem quem vem obrigado.',
+    task: 'Escreva o seu texto de consentimento em menos de dez linhas e leia-o em voz alta a alguém de fora.',
+  },
+  practice: ['trabalho'],
+  reflect: 'Escreva, em cinco frases, o que diria a um novo cliente antes da primeira sessão. Inclua um limite e uma dúvida honesta.',
+  sources: [
+    ['Konkolÿ Thege e outros, revisão sistemática, Family Process, 2021 (em inglês)', 'https://pure.rug.nl/ws/portalfiles/portal/177231226/famp.12636.pdf'],
+    ['Weinhold e outros, ensaio aleatorizado, 2013 (em inglês)', 'https://pubmed.ncbi.nlm.nih.gov/24251855/'],
+    ['Alerta da Ordem dos Psicólogos, Diário de Notícias, 2022', 'https://www.dn.pt/sociedade/constelacoes-familiares-ordem-dos-psicologos-alerta-para-riscos-15353193.html'],
+    ['Conselho Federal de Psicologia, Nota Técnica 1/2023', 'https://site.cfp.org.br/em-nota-tecnica-sistema-conselhos-destaca-incompatibilidades-no-uso-da-constelacao-familiar-como-pratica-da-psicologia/'],
+    ['Código de ética da ISCA (em inglês)', 'https://isca-network.org/about/code-of-ethics/'],
+    ['Requisitos de formação da DGfS (em alemão)', 'https://systemaufstellung.com/richtlinien-zur-anerkennung-zum-systemaufsteller-dgfs'],
+  ],
+  questions: [
+    ['O que deve saber o cliente antes da primeira sessão?', 'O que pode sentir, quanto custa e que pode parar', 'Apenas a hora e a morada', 'Que os resultados são garantidos desde a primeira sessão paga', 'As histórias de outros clientes', 'Sem informação não há consentimento verdadeiro.'],
+    ['Quando se dá o consentimento?', 'Antes da sessão, e renova-se durante ela', 'Uma vez, e vale para todas as sessões seguintes', 'No fim, se correu bem', 'Só quando há gravação', 'A pessoa pode mudar de ideias a qualquer momento.'],
+    ['O cliente diz “não quero dizer essa frase”. O que faz?', 'Aceita e segue por outro caminho', 'Explica-lhe que está a resistir', 'Pede ao grupo que insista', 'Diz-lhe que assim não melhora', 'Um não é uma escolha e não um defeito.'],
+    ['Porque é arriscado comentar “acho que há aqui um segredo”?', 'Porque quem conduz tem influência e a dúvida pode ficar a doer', 'Porque os segredos são proibidos por lei e a sessão teria de ser comunicada às autoridades', 'Porque o cliente pode pedir desconto', 'Porque o grupo pode ficar aborrecido', 'O comentário não se prova e a pessoa leva-o para casa.'],
+    ['Percebe que errou com um cliente. O que faz?', 'Reconhece o erro e repara o que puder', 'Explica-lhe que o erro lhe será útil daqui a algum tempo', 'Espera que ele não tenha notado', 'Diz que foi o campo que errou', 'Justificar o erro serve quem conduz e não o cliente.'],
+    ['Um amigo próximo pede-lhe uma constelação. O que é mais prudente?', 'Sugerir-lhe outro profissional', 'Fazê-la de graça', 'Fazê-la em segredo', 'Fazê-la com a família dele presente', 'Misturar papéis retira liberdade aos dois.'],
+    ['Em que situação não se deve constelar?', 'Quando a pessoa está em crise psicótica', 'Quando a pessoa está nervosa', 'Quando a pessoa tem mais de setenta anos', 'Quando a pessoa nunca constelou', 'Precisa de cuidados de saúde, e a sessão pode desorganizar mais.'],
+    ['Um participante chega ao grupo alcoolizado. O que faz?', 'Não o deixa constelar nem representar nesse dia', 'Dá-lhe um papel pequeno', 'Coloca o álcool como representante e trabalha esse tema', 'Espera que a constelação o acalme', 'Falta-lhe capacidade para consentir e para se proteger.'],
+    ['Uma mulher traz o marido, que não quer estar ali. O que faz?', 'Não constela quem vem obrigado', 'Começa pelo marido, para o convencer', 'Pede-lhe que assine e avança', 'Usa-o como representante do pai', 'Participar tem de ser uma escolha livre.'],
+    ['O que significa encaminhar?', 'Indicar outra ajuda mais adequada à pessoa', 'Abandonar o cliente difícil', 'Mandar o cliente para outra cidade', 'Repetir a sessão com outro tema', 'Conhecer o limite e indicar o caminho faz parte do trabalho.'],
+    ['Quantos estudos reuniu a revisão de 2021 na Family Process?', 'Doze', 'Duzentos', 'Dois', 'Mais de mil', 'Foram doze estudos, com 568 participantes ao todo.'],
+    ['O que concluíram os autores dessa revisão sobre a evidência?', 'Que aponta para benefício, mas é pouca e de baixa qualidade', 'Que o método está definitivamente provado para qualquer problema da vida', 'Que o método nunca tem qualquer efeito', 'Que é melhor do que a medicação', 'São precisos mais estudos controlados e mais longos.'],
+    ['Nessa revisão, alguns estudos relataram efeitos negativos. Em que proporção?', 'Em 5 a 8% das pessoas', 'Em nenhuma pessoa', 'Em metade das pessoas', 'Em 90% das pessoas', 'Por isso se avisa o cliente e se combina o acompanhamento.'],
+    ['Com que se comparou a constelação no ensaio alemão de 2013?', 'Com uma lista de espera', 'Com medicação', 'Com psicanálise', 'Com exercício físico', 'Participaram 208 adultos, sorteados entre os dois grupos.'],
+    ['Que limite tem comparar com uma lista de espera?', 'Não se sabe se o efeito vem do método ou da atenção e do grupo', 'O estudo deixa de poder ser publicado', 'Os participantes desistem todos', 'O resultado passa a ser sempre negativo para as pessoas que ficaram à espera', 'Uma comparação com outra intervenção diria mais.'],
+    ['Qual destas frases é honesta?', '“Há estudos animadores, mas são poucos.”', '“A ciência já provou que cura.”', '“Os estudos não interessam para nada.”', '“Funciona com toda a gente, à primeira.”', 'Diz o que se sabe e o que falta saber.'],
+    ['O que disse a Ordem dos Psicólogos Portugueses sobre o método?', 'Que não é uma intervenção psicológica', 'Que é recomendado em escolas', 'Que só se faz em hospitais', 'Que substitui a psicoterapia', 'O alerta de 2022 fala também de falsa esperança.'],
+    ['Que problema apontou o Conselho Federal de Psicologia do Brasil?', 'A forma como certas práticas tratam a violência e o género', 'O preço baixo das sessões', 'O uso de bonecos em vez de pessoas, que considera pouco rigoroso', 'A duração curta das formações', 'Apontou também o sigilo e os direitos das crianças.'],
+    ['Não é psicólogo nem médico. Como se apresenta?', 'Com a formação que tem, sem sugerir outra profissão', 'Como “terapeuta clínico”, por ser mais simples de explicar às pessoas', 'Como psicólogo de família não inscrito', 'Sem dizer nada, a não ser que perguntem', 'Criar uma ideia errada sobre a sua profissão engana o cliente.'],
+    ['Que dados do cliente se guardam?', 'O mínimo necessário, e protegidos', 'Tudo, para o caso de fazer falta', 'Só os da família, sem os do cliente', 'Os que o grupo achar interessantes', 'Dados sobre saúde ou vida íntima são especialmente sensíveis.'],
+    ['Quer contar um caso real numa aula. O que é preciso?', 'O consentimento da pessoa', 'Mudar só o primeiro nome', 'Esperar seis meses', 'Que o caso tenha corrido bem', 'Mesmo sem nome, a pessoa pode ser reconhecida.'],
+    ['Que duração mínima pede a DGfS para a formação?', 'Dois anos', 'Um fim de semana', 'Dez anos', 'Um mês intensivo', 'Inclui curso, grupos de pares, observação e supervisão.'],
+    ['Para que serve a supervisão?', 'Para rever o próprio trabalho com alguém experiente', 'Para vigiar os clientes entre sessões e saber se cumprem as frases', 'Para obter mais representantes', 'Para confirmar os diagnósticos', 'Ajuda a ver o que escapa e protege os clientes.'],
+    ['Terminou este curso. Qual é o passo seguinte mais responsável?', 'Praticar acompanhado, observar e ter supervisão', 'Abrir logo grupos com temas de trauma, enquanto a matéria está fresca', 'Dispensar mais formação', 'Dar formação a outros consteladores', 'O curso dá bases. Conduzir pessoas pede prática acompanhada.'],
+  ],
+};

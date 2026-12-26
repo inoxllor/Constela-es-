@@ -1,0 +1,115 @@
+// Módulo do curso. Em cada pergunta: enunciado, resposta certa, três erradas, explicação.
+export default {
+  id: 'm6',
+  title: 'Casal, relações anteriores e separação',
+  line: 'Dois adultos ao mesmo nível, com uma história que começou antes.',
+  aims: ['Descrever o casal como relação entre iguais.', 'Dar lugar às relações anteriores.', 'Acompanhar uma separação sem procurar culpados.'],
+  sections: [
+    ['Entre iguais', [
+      'Um casal é uma relação entre dois adultos do mesmo tamanho. Nenhum é pai, mãe, professor ou salvador do outro. Quando um educa e o outro obedece, a relação passa a parecer-se com a de pais e filhos, e o desejo costuma afastar-se.',
+      'Isto vale para todos os casais. O que se observa é o vínculo, o lugar e a troca, seja qual for o género das duas pessoas. A orientação sexual não é um emaranhamento, não tem causa a descobrir nem é tema a resolver.',
+    ]],
+    ['Dar e receber no casal', [
+      'A troca de coisas boas faz crescer a relação: um dá, o outro devolve um pouco mais. Dar demais também desequilibra, porque deixa o outro sem forma de devolver.',
+      'Quando há uma mágoa, ajuda dizer com clareza o que doeu e o que seria preciso para reparar. Quem magoou reconhece sem se justificar. Pedir perdão pode passar o peso para o outro, que fica obrigado a responder. “Lamento o que fiz” deixa a responsabilidade no lugar certo.',
+      'Este equilíbrio só existe entre pessoas livres. Onde há medo, controlo ou violência não há troca a equilibrar. Há alguém a proteger.',
+    ]],
+    ['Quem veio antes', [
+      'Cada um traz a sua família de origem: formas de zangar, de celebrar, de gastar, de calar. Muitas discussões de casal são encontros entre duas lealdades. Nenhuma das famílias está certa. O casal cria uma terceira maneira.',
+      'Traz também as relações anteriores. Uma relação que foi importante faz parte da história, e tratá-la com desprezo costuma pesar na atual. Reconhecer não é contar pormenores íntimos nem manter comparações.',
+      'Quando há filhos de uma relação anterior, eles já lá estavam. O novo companheiro ganha em respeitar esse lugar e não competir com ele.',
+    ]],
+    ['Ler um casal no campo', [
+      { list: [
+        '**Lado a lado, a olhar em frente**: partilham uma direção.',
+        '**De frente**: há encontro, ou confronto. A distância e a postura ajudam a distinguir.',
+        '**De costas**: não se veem. Repare para onde olha cada um.',
+        '**Um olha para fora do campo**: procure quem ou o que falta.',
+        '**Um filho no meio**: pode estar a ligar ou a separar os dois.',
+      ] },
+    ]],
+    ['Separar-se', [
+      'Uma separação faz luto, mesmo quando foi desejada. Procurar o culpado dá a ilusão de que tudo podia ter sido diferente e adia a tristeza.',
+      'Três passos costumam ajudar: reconhecer o que foi bom, assumir a própria parte no que falhou e deixar ao outro a parte dele. Se há filhos, a relação de pais continua.',
+      'O terapeuta não decide se um casal fica ou se separa. Também não diz que uma relação “acabou no campo”.',
+    ]],
+    ['Só marido, só mulher', [
+      'No início de uma relação, é fácil esperar que o outro seja tudo: abrigo, plateia, pai, mãe, melhor amigo. A desilusão que vem depois não prova que se escolheu mal. Mostra que o outro é uma pessoa.',
+      'Uma frase curta costuma trazer alívio aos dois: “Sou só o teu companheiro. Não sou o teu pai nem o teu filho.” O peso do “só” é a sua força: tira da relação aquilo que ela não pode dar.',
+      'O amor entre pais e filhos não acaba. O de um casal pode acabar, e por isso pede cuidado. Dizer “nunca te vou deixar” soa a promessa de adulto e pertence mais ao mundo da criança.',
+    ]],
+    ['Cada um com o seu destino', [
+      'Quem ama quer ajudar a carregar. “Eu levo isso contigo” é comovente e, às vezes, justo: um filho que morreu, uma doença, uma falência são dos dois. Mas a história familiar de cada um é de cada um.',
+      'Perante o luto antigo ou a zanga de família do outro, ajuda mais dizer “vejo o que levas e fico ao teu lado”. O outro sente-se respeitado, e quem o diz não se perde.',
+    ]],
+    ['Descobrir a discussão por baixo da discussão', [
+      'Quando um tema volta sempre, peça a cada um que complete duas frases: “Na minha família, isto fazia-se assim…” e “se eu cedesse nisto, sentia que…”. A loiça, o dinheiro ou o Natal deixam de ser o assunto, e aparece a lealdade.',
+      'No campo, pode colocar atrás de cada um os seus pais. Peça que se virem um instante para trás e depois de novo para o parceiro. Muitas pessoas dizem que passam a ver melhor quem têm à frente.',
+    ]],
+    ['Infidelidade, filhos e escolhas difíceis', [
+      'Uma infidelidade abre perguntas sobre os dois, mas a decisão de enganar foi de um. Não a explique com o que o outro “não dava”. Trabalhe o que cada um precisa agora e o que está disposto a fazer.',
+      'Quando um quer filhos e o outro não quer, ou não pode, não há culpados. A quem fica, ajuda ouvir: “Vejo do que abdicas para estar comigo.” A quem parte, ajuda poder ir sem ser acusado.',
+      'Em todos estes temas, veja se consegue estar do lado dos dois. Se der por si a escolher um, leve o caso a supervisão.',
+    ]],
+  ],
+  examples: [
+    {
+      title: 'Encostada',
+      story: 'Marco e Lia, ambos com 39 anos, dizem que “falta o ar” na relação. Vêm os dois e colocam-se a si próprios com figuras.',
+      frames: [
+        ['Muito perto, sem se verem', [['Marco', 'homem', 0.3, 0, 0], ['Lia', 'mulher', -0.55, 0.1, 0]], 'Lia encosta-se a Marco e sente calor. Marco sente um peso no ombro. Os dois olham em frente e nenhum vê o outro.'],
+        ['Um passo entre os dois', [['Marco', 'homem', 1.1, 0, 'Lia'], ['Lia', 'mulher', -1.1, 0, 'Marco']], 'Marco diz: “Sou só o teu marido.” Lia endireita-se: “Assim consigo ver-te. E fico com medo.”'],
+        ['Cada um com os seus atrás', [['Marco', 'homem', 1.1, 0.2, 'Lia'], ['Lia', 'mulher', -1.1, 0.2, 'Marco'], ['Pai de Lia', 'homem', -2.8, -0.6, 'Lia'], ['Mãe de Marco', 'mulher', 2.8, -0.6, 'Marco']], 'Colocam atrás de Lia o pai, que morreu cedo, e atrás de Marco a mãe. O medo de Lia baixa.'],
+      ],
+      lesson: 'A primeira imagem parecia a mais carinhosa. O que a denunciou foi os dois não se verem. Lia procurava em Marco o apoio do pai. Com o pai no lugar dele, Marco pôde ser só marido.',
+    },
+    {
+      title: 'A primeira mulher do Jorge',
+      story: 'Clara, 44 anos, não se entende com a filha de Jorge, de 14. Fala sempre de “a outra” quando se refere à mãe da rapariga.',
+      frames: [
+        ['“A outra” não está', [['Jorge', 'homem', 0, -0.4, 'Clara'], ['Clara', 'mulher', -1.6, 0, 'Jorge'], ['Filha', 'menina', 1.4, 0.8, 'Clara']], 'A filha olha para Clara, de lado. Clara diz: “Parece que me está a vigiar.”'],
+        ['Com nome e com lugar', [['Jorge', 'homem', -0.4, -0.6, 'Clara'], ['Clara', 'mulher', -1.9, 0.2, 'Helena'], ['Filha', 'menina', 1.9, 0.6, 'Helena'], ['Helena', 'mulher', 2.8, -0.4, 'Filha']], 'O terapeuta pergunta o nome: Helena. Clara diz-lhe: “És a mãe dela. Vieste antes de mim.” A filha deixa de olhar para Clara e aproxima-se da mãe.'],
+      ],
+      lesson: 'Dizer o nome mudou o tom. A rapariga guardava o lugar da mãe, porque mais ninguém o fazia. Clara não perdeu nada com o reconhecimento e ganhou uma relação possível com a enteada.',
+    },
+  ],
+  sheet: {
+    keep: ['O casal é uma relação entre adultos do mesmo tamanho.', 'Dar um pouco mais do que se recebeu faz crescer a troca.', 'As relações anteriores têm nome e lugar.', 'O terapeuta não decide se o casal fica.'],
+    ask: ['Veem-se um ao outro?', 'Quem está a ser procurado neste parceiro?', 'Se cedesse nisto, sentiria que traía quem?'],
+    care: 'Com medo, controlo ou violência não se trabalha o equilíbrio do casal. Fala-se de proteção e de apoio, em separado.',
+    task: 'Escolha uma discussão que se repete. Complete: “Na minha família, isto fazia-se assim…”',
+  },
+  practice: ['casal'],
+  reflect: 'Que costume da sua família de origem levou para as suas relações? Escolheu-o ou veio consigo?',
+  sources: [
+    ['Bert Hellinger, A Simetria Oculta do Amor, Cultrix'],
+    ['Johannes Neuhauser (org.), Para Que o Amor Dê Certo, Cultrix'],
+    ['Código de ética da ISCA (não discriminação, em inglês)', 'https://isca-network.org/about/code-of-ethics/'],
+  ],
+  questions: [
+    ['Como se descreve o casal neste trabalho?', 'Uma relação entre dois adultos ao mesmo nível', 'Uma relação entre quem guia e quem segue', 'Uma relação igual à de pais e filhos', 'Um acordo que depende das famílias de origem', 'Nenhum é maior do que o outro.'],
+    ['Um dos parceiros corrige e educa o outro. Com que relação se parece?', 'Com a de pais e filhos', 'Com a de irmãos gémeos', 'Com a de amigos de infância', 'Com a de colegas de trabalho', 'A igualdade perde-se e o desejo costuma afastar-se.'],
+    ['Como se trabalha com um casal de duas mulheres ou de dois homens?', 'Da mesma forma: olha-se para vínculo, lugar e troca', 'Procurando primeiro a causa da orientação', 'Atribuindo a um o papel de homem e a outro o de mulher', 'Encaminhando sempre para outro profissional', 'A orientação sexual não é um problema a resolver.'],
+    ['Um livro antigo explica a homossexualidade como emaranhamento. O que faz este curso?', 'Rejeita essa ideia: não é um problema nem um emaranhamento', 'Ensina-a como hipótese a testar', 'Aplica-a só quando o cliente é jovem', 'Aplica-a só quando a família pergunta ou quando o próprio tem dúvidas', 'É uma visão patologizante, criticada também pelo Conselho Federal de Psicologia do Brasil.'],
+    ['O que faz crescer a relação, segundo o princípio do equilíbrio?', 'Um dá e o outro devolve um pouco mais', 'Um dá tudo e nada pede em troca', 'Ambos contam cada gesto e exigem o mesmo', 'Ninguém dá até o outro começar', 'A troca de coisas boas aumenta com pequenos excessos dos dois lados.'],
+    ['Que risco tem dar demais?', 'Deixar o outro sem forma de devolver', 'Tornar a relação demasiado simples', 'Fazer com que o outro dê ainda mais', 'Nenhum: dar nunca desequilibra', 'Quem recebe demais pode afastar-se por se sentir em dívida.'],
+    ['O que distingue “lamento o que fiz” de “perdoa-me”?', 'Deixa a responsabilidade em quem magoou', 'É mais curto e mais fácil de dizer em voz alta', 'Obriga o outro a responder logo', 'Serve para quem não tem culpa', 'O pedido de perdão pode passar para o outro o peso de resolver.'],
+    ['Quem foi magoado tem de perdoar para a sessão ter valor?', 'Não: pode ouvir e deixar a culpa com quem a tem', 'Sim: sem perdão o campo não fecha', 'Sim: antes de o outro reconhecer o que fez, para dar o exemplo', 'Só se estiverem casados', 'O perdão não se exige nem se encena.'],
+    ['Há medo e controlo na relação. Aplica-se o princípio do equilíbrio?', 'Não: primeiro há uma pessoa a proteger', 'Sim: ambos devem ceder metade', 'Sim: quem sofre deu de menos', 'Só depois de aproximar os dois', 'O equilíbrio só existe entre pessoas livres.'],
+    ['Porque tantas discussões de casal parecem ser sobre pormenores?', 'Porque juntam duas lealdades às famílias de origem', 'Porque um dos dois está sempre a mentir sobre o que sente', 'Porque os casais felizes não discutem', 'Porque o campo está mal montado', 'Cada um defende, sem dar por isso, a maneira da sua família.'],
+    ['Qual das famílias de origem tem a maneira certa?', 'Nenhuma: o casal cria a sua', 'A do parceiro mais velho', 'A que tem mais posses', 'A da pessoa que ganha mais ou trabalha mais', 'O novo casal faz uma terceira maneira com o que traz de ambas.'],
+    ['Que lugar têm as relações anteriores importantes?', 'Fazem parte da história e merecem reconhecimento', 'Devem ser contadas ao pormenor', 'Devem ser apagadas para o casal começar', 'Têm prioridade sobre a relação atual', 'Reconhecer é diferente de comparar ou de expor a intimidade.'],
+    ['Ana casa com Luís, que tem um filho de oito anos. Quem já lá estava?', 'O filho', 'A Ana', 'Ambos chegaram ao mesmo tempo', 'Depende da idade da Ana', 'O filho veio antes no sistema de Luís. Ana ganha em respeitar esse lugar.'],
+    ['Que frase respeita a relação anterior do companheiro?', '“Vieste antes de mim. Respeito o teu lugar.”', '“Agora que cheguei, deixas de contar para nós.”', '“Comigo é que ele aprendeu a amar.”', '“Conta-me tudo o que falhou convosco.”', 'Reconhece sem competir nem perguntar pela intimidade.'],
+    ['No campo, os dois estão lado a lado, a olhar em frente. Que leitura propor?', 'Partilham uma direção', 'Estão em confronto', 'Um deles está excluído', 'Um filho separa-os', 'É uma hipótese, a confirmar com quem está no campo.'],
+    ['Os dois estão de costas. Qual é o passo seguinte mais cuidadoso?', 'Reparar para onde olha cada um', 'Virá-los de imediato um para o outro', 'Concluir que a relação terminou', 'Retirar um deles do campo', 'O olhar pode apontar para alguém ou algo que falta.'],
+    ['Um dos parceiros olha para fora do campo. Que pergunta faz?', '“Para quem ou para onde está a olhar?”', '“Porque já não gosta do outro?”', '“Desde quando é infiel?”', '“Quando é que vai sair de casa?”', 'A pergunta aberta evita acusar com base numa posição.'],
+    ['O que faz a procura do culpado numa separação?', 'Adia a tristeza', 'Acelera o luto', 'Protege os filhos', 'Repõe a ordem', 'Dá a ilusão de que tudo podia ter sido diferente.'],
+    ['Quais são os três passos que ajudam a fechar uma relação?', 'Reconhecer o bom, assumir a própria parte e deixar a do outro', 'Esquecer o bom, provar a culpa e exigir desculpa', 'Mudar de casa, cortar contactos e recomeçar', 'Contar aos filhos, dividir os amigos e vender tudo o que era dos dois', 'Cada um fica com o que é seu.'],
+    ['O casal separou-se e tem filhos. O que continua?', 'A relação de pais', 'A relação de casal', 'A obrigação de viver perto', 'Nada, depois do divórcio', 'Os dois continuam ligados pelo cuidado dos filhos.'],
+    ['Um cliente pergunta: “Pelo que se vê no campo, devo separar-me?” O que responde?', 'Que a decisão é dele e que o campo não decide', 'Que sim, porque as figuras estão longe', 'Que não, porque os filhos estão no meio', 'Que deve repetir a constelação até dar certo', 'O terapeuta não decide a vida do casal.'],
+    ['O que pode mostrar um filho colocado entre os dois?', 'Que está a ligar ou a separar o casal', 'Que é o mais importante da família, acima do próprio casal', 'Que o casal quer ter mais filhos', 'Que a família está em equilíbrio', 'Convém ver o que acontece quando sai do meio.'],
+    ['Quem magoou o companheiro explica longamente as suas razões. O que falta?', 'Reconhecer o que fez, sem se justificar', 'Dar mais pormenores sobre o que aconteceu', 'Pedir ao outro que também se desculpe', 'Mudar rapidamente de assunto', 'A justificação ocupa o lugar do reconhecimento.'],
+    ['Só um dos membros do casal vem à sessão. O que pode trabalhar?', 'O seu lugar e a sua parte na relação', 'As mudanças que o outro tem de fazer', 'Os segredos do companheiro ausente', 'A decisão final em nome dos dois', 'Trabalha-se com quem está, sem falar pelo ausente.'],
+  ],
+};

@@ -1,0 +1,107 @@
+// O curso no GitHub Pages: módulo, quiz, teste final guardado a meio e resultado.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openPages, PHONE } from './apoio-pages.js';
+import { question } from '../../public/js/curso-prova.js';
+
+const DESKTOP = { viewport: { width: 1280, height: 800 } };
+for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]]) {
+  test(`fazer o curso, ${device}`, { timeout: 100000 }, async (t) => {
+    const { site, page, shot, clean } = await openPages(t, options);
+    const fits = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'a página sai do ecrã');
+    const heading = (text) => page.waitForSelector(`h1:text-is("${text}")`);
+
+    await page.goto(site);
+    await page.click('text=Abrir o curso');
+    await heading('Curso de constelações familiares');
+    assert.equal(await page.locator('.modules li').count(), 10);
+    await fits();
+    await shot(`curso-inicio-${device}`);
+    for (let i = 1; i <= 10; i++) {
+      await page.goto(`${site}curso.html#m${i}`);
+      await page.waitForSelector(`text=Módulo ${i} de 10`);
+      await fits();
+      assert.doesNotMatch(await page.innerText('main'), /\*|undefined|\[object/);
+    }
+    await page.goto(`${site}curso.html#m3`);
+    await heading('As ordens do amor');
+    await shot(`curso-modulo-${device}`);
+
+    // Exemplos com imagens, glossário e fichas de uma folha
+    await page.click('.contents >> text=Exemplos comentados');
+    await page.waitForFunction(() => document.activeElement.textContent === 'Exemplos comentados');
+    assert.equal(await page.locator('.example svg[role=img]').count(), 5);
+    await shot(`curso-exemplos-${device}`);
+    await page.goto(`${site}curso.html#glossario`);
+    await heading('Glossário');
+    await shot(`curso-glossario-${device}`);
+    await page.fill('#procura', 'consciencia');
+    await page.waitForSelector('.term:visible >> text=Boa e má consciência');
+    assert.ok(await page.locator('.term:visible').count() < 5);
+    await fits();
+    await page.goto(`${site}curso.html#fichas`);
+    await heading('Fichas para imprimir');
+    const list = await page.locator('.sheets a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    assert.equal(list.length, 16);
+    for (const href of list) {
+      await page.goto(`${site}curso.html${href}`);
+      await page.waitForSelector('main.sheet >> text=Imprimir');
+      await fits();
+      const pdf = await page.pdf({ preferCSSPageSize: true });
+      assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g).length, 1, `${href} não cabe numa folha`);
+    }
+    await page.goto(`${site}curso.html#m3`);
+    await heading('As ordens do amor');
+
+    // Quiz: uma errada e nove certas
+    await page.click('text=Fazer o quiz');
+    for (let i = 0; i < 10; i++) {
+      await page.waitForSelector(`text=Pergunta ${i + 1} de 10`);
+      await page.check(`.choice input[value="${i ? 0 : 2}"]`);
+      await page.click('text=Responder');
+      await page.waitForSelector(i ? '.feedback >> text=Certo.' : '.feedback >> text=A resposta certa é');
+      if (!i) await shot(`curso-quiz-${device}`);
+      await page.click(i < 9 ? 'text=Pergunta seguinte' : 'text=Ver o resultado');
+    }
+    await page.waitForSelector('text=9 em 10');
+    await page.click('text=Módulos');
+    await page.waitForSelector('.modules >> text=Melhor quiz: 9 em 10');
+
+    // Teste: 40 certas, 9 erradas, 1 em branco, com a página recarregada a meio
+    await page.click('text=Ir para o teste final');
+    await page.click('text=Começar o teste');
+    const seen = new Set();
+    for (let i = 0; i < 50; i++) {
+      await page.waitForSelector(`text=Pergunta ${i + 1} de 50.`);
+      seen.add(await page.innerText('.choices legend'));
+      if (i === 20) {
+        await page.reload();
+        await page.waitForSelector('text=Pergunta 21 de 50. Respondidas: 20.');
+        await shot(`curso-teste-${device}`);
+      }
+      if (i < 49) {
+        await page.check(`.choice input[value="${i < 40 ? 0 : 1}"]`);
+        await page.click('.actions >> text=Seguinte');
+      }
+    }
+    assert.equal(seen.size, 50);
+    await page.click('text=Ver todas as perguntas');
+    assert.equal(await page.locator('.jump .answered').count(), 49);
+    await fits();
+    await page.click('text=Entregar o teste');
+    await page.click('text=Falta 1 resposta. Entregar mesmo assim?');
+    await heading('Passou no teste final');
+    await page.waitForSelector('text=40 em 50');
+    assert.equal(await page.locator('.review li').count(), 10);
+    await fits();
+    await shot(`curso-resultado-${device}`);
+
+    // Repetir: o sorteio traz perguntas que ainda não saíram
+    await page.click('text=Fazer outro teste');
+    await page.waitForSelector('text=Resultados anteriores');
+    await page.click('text=Começar o teste');
+    const next = await page.evaluate(() => JSON.parse(localStorage.getItem('curso')).exam.items.map((x) => x.id));
+    assert.equal(next.filter((id) => seen.has(question(id).text)).length, 0);
+    clean();
+  });
+}
