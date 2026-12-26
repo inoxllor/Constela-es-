@@ -47,6 +47,15 @@ Em `/praticar`, o terapeuta treina sozinho, sem chamada e sem convite:
 
 Os representantes dizem o que sentem em cada lugar. São vozes simuladas por regras simples (`public/js/pratica.js`), não uma previsão. Os casos estão em `public/js/casos.js`. Depois de a página abrir, tudo corre no navegador; estudos e notas ficam só nele.
 
+## Curso de formação
+
+Só na versão do GitHub Pages, em `curso.html`: dez módulos, um quiz por módulo e um teste final.
+
+- **Conteúdo**: um ficheiro por módulo, `public/js/curso-m1.js` a `curso-m10.js`, com a lição, os exercícios, as fontes e 24 perguntas. Em cada pergunta, a primeira resposta é a certa; a ordem é sorteada ao mostrar. Os textos são próprios.
+- **Quiz**: 10 perguntas do módulo, com explicação a seguir a cada resposta. Passa com 7.
+- **Teste final**: 50 perguntas sorteadas das 240, cinco por módulo. Passa com 35. Ao repetir, saem primeiro as que o aluno ainda não viu.
+- **Limites**: não há inscrições nem contas. O progresso fica no navegador do aluno, e quem souber abrir os ficheiros do site consegue ver as respostas. Para inscrições e resultados fiáveis, a correção tem de passar para um servidor.
+
 ### Versão no GitHub Pages
 
 Em https://inoxllor.github.io/Constela-es-/ fica uma versão só de prática: campo livre, casos e frases, sem servidor, código de entrada, áudio ou vídeo. O processo `.github/workflows/praticar.yml` corre os testes, monta-a a partir de `public/` e publica-a a cada alteração neste ramo. Só é preciso escolher uma vez, em *Settings > Pages > Source*, a opção *GitHub Actions*.

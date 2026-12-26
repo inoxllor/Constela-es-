@@ -7,7 +7,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = join(ROOT, 'public');
 const MODULES = join(ROOT, 'node_modules');
 
-const PAGES = { 'praticar.html': 'index.html', 'sessao.html': 'sessao.html', 'frases.html': 'frases.html', 'guia.html': 'guia.html' };
+const PAGES = { 'praticar.html': 'index.html', 'sessao.html': 'sessao.html', 'frases.html': 'frases.html', 'guia.html': 'guia.html', 'curso.html': 'curso.html' };
 const SESSIONS = 'https://constelacoes.onrender.com/';
 // Sem servidor nem chamada: estes módulos não chegam à versão de prática.
 const REPLACED = {
@@ -32,6 +32,13 @@ function page(name, html) {
   const back = '<a href="/painel" class="plain">Voltar ao painel</a>';
   if (name === 'praticar.html') {
     out = swap(out, back, '<a href="frases.html" class="plain">Frases e soluções</a>');
+    out = swap(out, '<section>\n    <h2>Tutorial</h2>', `<section>
+    <h2>Curso de formação</h2>
+    <p class="lead">Dez módulos sobre constelações familiares, com um quiz em cada um e um teste final de 50 perguntas.</p>
+    <p><a href="curso.html" class="primary">Abrir o curso</a></p>
+  </section>
+  <section>
+    <h2>Tutorial</h2>`);
     out = swap(out, '<div id="cases"></div>', `<div id="cases"></div>
   <section>
     <h2>Trabalhar com clientes</h2>
