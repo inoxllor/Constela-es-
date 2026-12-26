@@ -3,6 +3,7 @@ export default {
   id: 'm10',
   title: 'Ética, limites e evidência',
   line: 'O que pode prometer, o que não pode, e como continuar a aprender.',
+  cover: [1, 0],
   aims: ['Obter um consentimento informado verdadeiro.', 'Reconhecer quando não constelar e quando encaminhar.', 'Falar com honestidade sobre o que a investigação mostra.'],
   sections: [
     ['Consentimento informado', [
@@ -20,7 +21,7 @@ export default {
       ] },
     ]],
     ['Quando não constelar', [
-      { list: [
+      { avoid: [
         'crise psicótica, mania ou grande confusão;',
         'risco de suicídio ou de violência;',
         'efeito de álcool ou de drogas;',
@@ -32,7 +33,8 @@ export default {
     ['O que diz a investigação', [
       'Uma revisão de 2021, publicada na revista *Family Process*, encontrou doze estudos, com 568 participantes. Nove mostraram melhorias. Os autores escrevem que a quantidade e a qualidade da evidência são baixas. Nos estudos que procuraram efeitos negativos, alguns relataram-nos em 5 a 8% das pessoas.',
       'Um ensaio aleatorizado alemão de 2013, com 208 adultos da população geral, encontrou melhorias aos quatro meses, em comparação com uma lista de espera. Uma lista de espera não permite saber se o efeito se deve à constelação ou à atenção e ao grupo.',
-      'Uma forma honesta de o dizer: “Há estudos com resultados animadores, mas são poucos. Não está provado que funcione melhor do que outras abordagens, nem que trate doenças.”',
+      'Uma forma honesta de o dizer:',
+      { say: ['“Há estudos com resultados animadores, mas são poucos. Não está provado que funcione melhor do que outras abordagens, nem que trate doenças.”'] },
     ]],
     ['O que dizem as ordens profissionais', [
       'A Ordem dos Psicólogos Portugueses alertou em 2022 que o método não é uma intervenção psicológica e pode trazer falsa esperança. O Conselho Federal de Psicologia do Brasil apontou, em 2023, problemas com a forma como certas práticas tratam a violência, o género, a infância e o sigilo.',
@@ -47,7 +49,7 @@ export default {
     ]],
     ['Um exemplo de texto de consentimento', [
       'Adapte-o à sua situação e, se tiver dúvidas, peça a um jurista que o reveja:',
-      { list: [
+      { say: [
         '“Uma constelação familiar é um trabalho de observação com representantes ou figuras. Não é um ato médico nem psicológico.”',
         '“Pode sentir emoções fortes durante a sessão e nos dias seguintes.”',
         '“Pode parar quando quiser, sem explicar.”',
@@ -84,6 +86,7 @@ export default {
   examples: [
     {
       title: 'O comentário a mais',
+      after: 'O poder de quem conduz',
       story: 'Depois de uma constelação que correu bem, um terapeuta diz a Dulce, 60 anos: “Acho que há aqui um segredo grave.” Duas semanas depois ela telefona. Não dorme e tirou da parede as fotografias dos pais.',
       frames: [
         ['A imagem com que Dulce terminou', [['Dulce', 'mulher', 0, 0.9, 0], ['Mãe', 'mulher', -0.8, -0.8, 'Dulce'], ['Pai', 'homem', 0.8, -0.8, 'Dulce']], 'Os pais atrás, a olhar para ela. Dulce sentia-se em paz.'],
@@ -93,6 +96,7 @@ export default {
     },
     {
       title: 'Saber não começar',
+      after: 'Quando não constelar',
       story: 'Ivo, 25 anos, inscreve-se num grupo. Na conversa prévia conta que dorme duas horas por noite há uma semana, que tem ideias a correr e que ouve o avô falar com ele.',
       frames: [
         ['O que se faz', [['Ivo', 'homem', 0, 0.4, 0], ['Terapeuta', 'pessoa', -1.4, 0.4, 'Ivo'], ['Médico', 'pessoa', 1.6, 0.4, 'Ivo'], ['Irmã', 'mulher', 0.4, -1.2, 'Ivo']], 'O terapeuta não coloca nada. Explica que o grupo não é o lugar certo agora, pergunta em quem Ivo confia e, com ele, liga à irmã.'],

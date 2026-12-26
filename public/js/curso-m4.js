@@ -3,6 +3,7 @@ export default {
   id: 'm4',
   title: 'Consciência, lealdade e emaranhamentos',
   line: 'Porque repetimos histórias que não são nossas, e como distinguir o que sentimos.',
+  cover: [1, 0],
   aims: ['Explicar a boa e a má consciência em relação ao grupo.', 'Reconhecer cinco formas de emaranhamento.', 'Distinguir sentimentos primários, secundários e adotados.'],
   sections: [
     ['A consciência que nos liga ao grupo', [
@@ -35,7 +36,7 @@ export default {
     ]],
     ['Sair do emaranhamento', [
       'O caminho costuma ter três tempos: ver a quem pertence o que se carrega, reconhecer essa pessoa e o seu destino, e deixar com ela o que é dela, com respeito.',
-      'Um cuidado: nem tudo é emaranhamento. Uma depressão, um despedimento ou uma relação violenta têm causas próprias e pedem ajuda própria. Procurar sempre um antepassado pode atrasar essa ajuda.',
+      { care: 'Um cuidado: nem tudo é emaranhamento. Uma depressão, um despedimento ou uma relação violenta têm causas próprias e pedem ajuda própria. Procurar sempre um antepassado pode atrasar essa ajuda.' },
     ]],
     ['Vários grupos, várias consciências', [
       'Cada pessoa pertence a muitos grupos: a família, o trabalho, os amigos, uma igreja, um país. Cada um tem as suas regras, muitas nunca ditas. Sentimos o puxão quando passam a pedir coisas diferentes, como no filho que estudou e já não sabe como falar à mesa dos pais.',
@@ -51,13 +52,14 @@ export default {
         'há um tema de que todos se desviam;',
         'a queixa mantém-se apesar de muitos esforços sensatos.',
       ] },
-      'Perguntas úteis: “A quem, na família, ficaria bem esta frase?”, “Quem mais viveu algo assim?”, “Que idade sente que tem quando isto aparece?”',
+      'Perguntas úteis:',
+      { say: ['“A quem, na família, ficaria bem esta frase?”', '“Quem mais viveu algo assim?”', '“Que idade sente que tem quando isto aparece?”'] },
       'Se nada surgir, largue a pista. Quem procura um antepassado para cada tristeza acaba sempre por encontrar um.',
     ]],
     ['Camadas de sentimento', [
       'É frequente os sentimentos virem em camadas. À superfície está a zanga, que afasta. Por baixo aparece a dor, e mais fundo o amor que a tornou possível. Saltar uma camada não resulta: se o terapeuta fala de dor quando a pessoa ainda está zangada, ela nega, e com razão.',
       'Siga a ordem. Dê primeiro palavras ao que está à vista: “estou furioso contigo”. Se for verdade, o corpo solta-se, e a camada seguinte chega sozinha.',
-      'Há também zangas que são inteiramente da própria pessoa. Quem foi maltratado tem direito à sua raiva. Não lhe diga que a “herdou”.',
+      { care: 'Há também zangas que são inteiramente da própria pessoa. Quem foi maltratado tem direito à sua raiva. Não lhe diga que a “herdou”.' },
     ]],
     ['Culpa por ser diferente', [
       'Sair de um emaranhamento pode deixar uma sensação de solidão. O problema também dava companhia: ligava a alguém. Por isso há quem veja a solução, sinta alívio e volte ao mesmo dias depois.',
@@ -67,6 +69,7 @@ export default {
   examples: [
     {
       title: 'A zanga que não era só de Bruno',
+      after: 'Sair do emaranhamento',
       story: 'Bruno, 36 anos, explode com a companheira por ninharias. Diz: “Depois nem percebo porquê.” O pai de Bruno calou a vida toda a zanga contra o sócio que o arruinou.',
       frames: [
         ['O que Bruno coloca', [['Bruno', 'homem', 0.6, 0.4, 'Carla'], ['Carla', 'mulher', 2.4, 0.8, 90], ['Pai', 'homem', -1.8, -1, 180]], 'Bruno aponta para Carla. O pai está de costas e com os ombros tensos.'],
@@ -77,6 +80,7 @@ export default {
     },
     {
       title: '“Antes eu do que tu”',
+      after: 'O que é um emaranhamento',
       story: 'Joana, 27 anos, adoece sempre que a mãe tem uma crise de tristeza. Está acompanhada pelo médico de família.',
       frames: [
         ['Olhar para a dor da mãe', [['Joana', 'mulher', 0.4, 0.4, 'Mãe'], ['Mãe', 'mulher', -1, -0.4, 225, 'baixo']], 'Joana inclina-se para a mãe. A mãe olha para o chão e não a vê.'],

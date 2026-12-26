@@ -7,6 +7,8 @@ import { lessonById } from '../../public/js/licoes.js';
 import FICHAS from '../../public/js/curso-fichas.js';
 import TERMS from '../../public/js/curso-glossario.js';
 import { describe, readFrame } from '../../public/js/curso-imagem.js';
+import { minutes } from '../../public/js/curso-licao.js';
+import { between, turn } from '../../public/js/curso-movimento.js';
 import { FIELD_RADIUS } from '../../public/js/shared.js';
 
 const ids = (items) => items.map((x) => x.id);
@@ -73,6 +75,35 @@ test('exemplos: cada olhar tem destino e as figuras não se sobrepõem', () => {
   assert.equal(describe([['Mãe', 'mulher', 0, 0, 'Rui'], ['Rui', 'homem', 1, 0, 90], ['Avô', 'homem', 2, 0, 0, 'deitado']]),
     'Campo visto de cima. Mãe olha para Rui; Rui olha para a direita; Avô, no chão.');
   assert.throws(() => readFrame([['Mãe', 'mulher', 0, 0, 'Ninguém']]));
+});
+
+test('cada exemplo aparece numa secção e cada módulo tem capa e tempo de leitura', () => {
+  const kinds = ['list', 'steps', 'avoid', 'say', 'care'];
+  for (const m of MODULES) {
+    const titles = m.sections.map(([title]) => title);
+    assert.equal(new Set(titles).size, titles.length, m.id);
+    for (const x of m.examples) assert.ok(titles.includes(x.after), `${x.title}: ${x.after}`);
+    assert.ok(m.examples[m.cover[0]].frames[m.cover[1]], `${m.id}: capa`);
+    assert.ok(minutes(m) >= 3 && minutes(m) <= 20, `${m.id}: ${minutes(m)} min`);
+    for (const [title, blocks] of m.sections) for (const b of blocks) {
+      assert.ok(typeof b === 'string' || (Object.keys(b).length === 1 && kinds.includes(Object.keys(b)[0])), `${m.id}: ${title}`);
+    }
+  }
+});
+
+test('movimento: roda pelo lado mais curto, e quem entra aparece no seu lugar', () => {
+  assert.equal(turn(350, 10, 0.5), 360);
+  assert.equal(turn(10, 350, 0.5), 0);
+  const [a, b] = [readFrame([['Rui', 'homem', 0, 0, 0]]), readFrame([['Rui', 'homem', 2, 0, 0], ['Avô', 'homem', -2, 0, 'Rui']])];
+  const [rui, avo] = between(a, b, 0.5);
+  assert.ok(rui.x === 1 && rui.show === 1 && avo.x === -2 && avo.show === 0.5);
+  for (const m of MODULES) for (const x of m.examples) for (let i = 1; i < x.frames.length; i++) {
+    const [from, to] = [readFrame(x.frames[i - 1][1]), readFrame(x.frames[i][1])];
+    for (const p of between(from, to, 1).filter((q) => q.show)) {
+      const end = to.find((q) => q.label === p.label);
+      assert.ok(Math.hypot(p.x - end.x, p.z - end.z) < 1e-9 && Math.abs(Math.cos(((p.deg - end.deg) * Math.PI) / 180) - 1) < 1e-9, `${x.title}: ${p.label}`);
+    }
+  }
 });
 
 test('glossário e fichas: sem repetidos e com módulos que existem', () => {

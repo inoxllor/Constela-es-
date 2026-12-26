@@ -3,6 +3,7 @@ export default {
   id: 'm3',
   title: 'As ordens do amor',
   line: 'Pertença, ordem e equilíbrio: os três princípios que orientam a leitura.',
+  cover: [1, 1],
   aims: ['Explicar os três princípios com exemplos do dia a dia.', 'Reconhecer no campo sinais de cada um.', 'Usar os princípios como perguntas e não como leis.'],
   sections: [
     ['Três princípios', [
@@ -28,11 +29,11 @@ export default {
     ]],
     ['Como usar os princípios', [
       'Diante de uma constelação, faça três perguntas: Falta alguém? Cada um está no seu lugar? O que circula entre eles?',
-      'Não use os princípios para ditar comportamentos: “tem de honrar o seu pai”, “a mulher segue o homem”, “perdeu o direito a pertencer”. Hellinger escreveu algumas frases deste tipo, próprias do seu tempo e das suas convicções. Muitos profissionais deixaram-nas de lado, e este curso também.',
+      { care: 'Não use os princípios para ditar comportamentos: “tem de honrar o seu pai”, “a mulher segue o homem”, “perdeu o direito a pertencer”. Hellinger escreveu algumas frases deste tipo, próprias do seu tempo e das suas convicções. Muitos profissionais deixaram-nas de lado, e este curso também.' },
     ]],
     ['Dar lugar, passo a passo', [
       'Incluir alguém é mais do que colocar uma figura no campo. Costuma ter quatro momentos.',
-      { list: [
+      { steps: [
         '**Nomear**: dizer quem é, de preferência com o nome próprio.',
         '**Olhar**: virar para essa pessoa quem até ali olhava para outro lado.',
         '**Reconhecer**: dizer uma frase simples, como “também és um de nós”.',
@@ -57,6 +58,7 @@ export default {
   examples: [
     {
       title: 'A tia Lurdes',
+      after: 'Dar lugar, passo a passo',
       story: 'Inês, 33 anos, cuida de todos e não tem vida própria. Conta, quase sem querer, que a tia Lurdes ficou solteira para tratar dos avós e que na família se ria dela.',
       frames: [
         ['Sem a tia', [['Mãe', 'mulher', -1.2, -0.6, 'Inês'], ['Pai', 'homem', 1, -0.8, 'Inês'], ['Inês', 'mulher', 0, 1, 'Mãe']], 'Todos olham para Inês. Ela diz: “Pesa-me nos ombros.”'],
@@ -67,6 +69,7 @@ export default {
     },
     {
       title: 'Os irmãos trocados',
+      after: 'Ordem: quem veio antes e quem veio depois',
       story: 'Rui, 40 anos, é o segundo de três. O mais velho, Paulo, esteve preso, e Rui passou a ser tratado como o mais velho.',
       frames: [
         ['Rui em primeiro', [['Rui', 'homem', -1, 0.6, 180], ['Ana', 'mulher', 0.4, 0.6, 180], ['Paulo', 'homem', 3, 1.6, 90], ['Mãe', 'mulher', -0.6, -1.6, 'Rui'], ['Pai', 'homem', 0.8, -1.6, 'Rui']], 'Os pais olham para Rui. Paulo está longe, virado para fora.'],

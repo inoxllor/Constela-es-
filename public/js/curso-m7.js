@@ -3,6 +3,7 @@ export default {
   id: 'm7',
   title: 'Perdas, culpa, segredos e sintomas',
   line: 'Os temas que mais pesam, e onde o cuidado conta mais do que a técnica.',
+  cover: [0, 2],
   aims: ['Acompanhar o luto e as perdas na gravidez sem julgar.', 'Distinguir culpa, castigo e reparação.', 'Trabalhar com sintomas sem fazer promessas de saúde.'],
   sections: [
     ['Morte e luto', [
@@ -21,15 +22,15 @@ export default {
     ]],
     ['Segredos', [
       'Um segredo de família pode sentir-se sem ser conhecido. Na constelação basta, muitas vezes, reconhecer que existe algo e a quem pertence.',
-      'Nunca anuncie um segredo que julga ter visto: um abuso, um pai diferente, um crime. As sensações dos representantes não provam nada. Uma suspeita lançada assim pode destruir relações e criar memórias falsas.',
+      { care: 'Nunca anuncie um segredo que julga ter visto: um abuso, um pai diferente, um crime. As sensações dos representantes não provam nada. Uma suspeita lançada assim pode destruir relações e criar memórias falsas.' },
     ]],
     ['Sintomas e doença', [
       'Pode colocar-se um sintoma no campo e perguntar o que muda quando a pessoa olha para ele. Às vezes aparece um tema importante. Isso não quer dizer que o tema causou a doença.',
-      'Nunca diga que alguém adoeceu por não aceitar a mãe, nem que vai melhorar se disser uma frase. Não sugira parar ou mudar medicação. Pergunte se a pessoa está acompanhada e respeite esse acompanhamento.',
+      { care: 'Nunca diga que alguém adoeceu por não aceitar a mãe, nem que vai melhorar se disser uma frase. Não sugira parar ou mudar medicação. Pergunte se a pessoa está acompanhada e respeite esse acompanhamento.' },
       'Com as dependências é igual. A leitura familiar pode ajudar a dar sentido, mas o tratamento é especializado.',
     ]],
     ['Quando parar', [
-      'Se a pessoa falar em morrer, em magoar-se ou em estar em perigo, pare a constelação e fique com ela. Em Portugal: 112 numa emergência, SNS 24 pelo 808 24 24 24, APAV pelo 116 006.',
+      { care: 'Se a pessoa falar em morrer, em magoar-se ou em estar em perigo, pare a constelação e fique com ela. Em Portugal: 112 numa emergência, SNS 24 pelo 808 24 24 24, APAV pelo 116 006.' },
     ]],
     ['De pé ou deitado', [
       'Numa constelação, quem morreu pode ser representado de pé ou deitado. De pé, quando há ainda algo a dizer ou um lugar por reconhecer, por exemplo um irmão que ninguém nomeia. Deitado, quando o que falta é aceitar que a morte aconteceu e deixar a pessoa em paz.',
@@ -37,8 +38,10 @@ export default {
     ]],
     ['Luto que não anda', [
       'Pode haver um luto parado quando a vida ficou organizada à volta da ausência: um quarto intacto há anos, um nome que não se diz, uma alegria que parece traição.',
-      'Três frases ajudam a testar onde está a pessoa: “Fazes-me falta”, “tens um lugar em mim”, “eu fico mais um pouco”. Se a última não sai, não insista e pergunte com calma. Uma vontade real de morrer leva-se sempre a sério: pare a constelação e procure ajuda.',
-      'Num suicídio na família, evite explicações. Não diga que a pessoa “seguiu” alguém. Quem fica carrega já perguntas suficientes, e a responsabilidade não é sua.',
+      'Três frases ajudam a testar onde está a pessoa:',
+      { say: ['“Fazes-me falta”', '“Tens um lugar em mim”', '“Eu fico mais um pouco”'] },
+      { care: 'Se a última não sai, não insista e pergunte com calma. Uma vontade real de morrer leva-se sempre a sério: pare a constelação e procure ajuda.' },
+      { care: 'Num suicídio na família, evite explicações. Não diga que a pessoa “seguiu” alguém. Quem fica carrega já perguntas suficientes, e a responsabilidade não é sua.' },
     ]],
     ['O que é dos pais e o que os filhos podem saber', [
       'Nem todos os segredos são iguais. A vida íntima dos pais não diz respeito aos filhos, e um filho pode deixá-la onde está: “Isso é vosso.”',
@@ -47,10 +50,10 @@ export default {
     ]],
     ['Quem fez mal também tem família', [
       'Algumas famílias descendem de quem cometeu crimes. Os netos podem sentir vergonha ou vontade de expiar o que não fizeram. Uma saída possível é olhar para as vítimas, reconhecer o que lhes foi feito e deixar a culpa com quem a tem. Depois, se fizer sentido, fazer algo de útil com essa memória.',
-      'Não coloque frente a frente uma vítima real e quem a agrediu, nem com representantes, sem formação em trauma e sem um pedido claro da pessoa. Ela pode trabalhar a sua força e a sua proteção sem ver o agressor.',
+      { care: 'Não coloque frente a frente uma vítima real e quem a agrediu, nem com representantes, sem formação em trauma e sem um pedido claro da pessoa. Ela pode trabalhar a sua força e a sua proteção sem ver o agressor.' },
     ]],
     ['Colocar um sintoma com cuidado', [
-      { list: [
+      { steps: [
         'Pergunte pelo acompanhamento médico e respeite-o.',
         'Explique o objetivo: ver a relação da pessoa com o sintoma, sem procurar a causa.',
         'Escolha uma figura neutra. Deixe o cliente decidir a distância.',
@@ -63,6 +66,7 @@ export default {
   examples: [
     {
       title: 'O irmão sem nome',
+      after: 'Morte e luto',
       story: 'Helena, 50 anos, pôs a mesa para cinco durante anos, numa casa de quatro. Sabe que houve um bebé, antes dela, que viveu dois dias.',
       frames: [
         ['A família que se conta', [['Mãe', 'mulher', -0.8, -1, 0, 'baixo'], ['Pai', 'homem', 0.8, -1, 90], ['Helena', 'mulher', -0.6, 1, 'Mãe'], ['Irmã', 'mulher', 0.8, 1, 'Pai']], 'A mãe olha para o chão. O pai olha para o lado. As filhas olham para os pais.'],
@@ -73,6 +77,7 @@ export default {
     },
     {
       title: 'A enxaqueca de Vasco',
+      after: 'Sintomas e doença',
       story: 'Vasco, 47 anos, tem enxaquecas diagnosticadas e tratadas por um neurologista. Quer perceber porque se zanga tanto com elas.',
       frames: [
         ['De costas para a dor', [['Vasco', 'homem', 0.8, 0.2, 90], ['Enxaqueca', 'pedra', -0.9, 0.2, 'Vasco']], 'Vasco coloca a enxaqueca atrás de si. “Está sempre a apanhar-me.”'],

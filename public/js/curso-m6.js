@@ -3,6 +3,7 @@ export default {
   id: 'm6',
   title: 'Casal, relações anteriores e separação',
   line: 'Dois adultos ao mesmo nível, com uma história que começou antes.',
+  cover: [0, 2],
   aims: ['Descrever o casal como relação entre iguais.', 'Dar lugar às relações anteriores.', 'Acompanhar uma separação sem procurar culpados.'],
   sections: [
     ['Entre iguais', [
@@ -12,7 +13,7 @@ export default {
     ['Dar e receber no casal', [
       'A troca de coisas boas faz crescer a relação: um dá, o outro devolve um pouco mais. Dar demais também desequilibra, porque deixa o outro sem forma de devolver.',
       'Quando há uma mágoa, ajuda dizer com clareza o que doeu e o que seria preciso para reparar. Quem magoou reconhece sem se justificar. Pedir perdão pode passar o peso para o outro, que fica obrigado a responder. “Lamento o que fiz” deixa a responsabilidade no lugar certo.',
-      'Este equilíbrio só existe entre pessoas livres. Onde há medo, controlo ou violência não há troca a equilibrar. Há alguém a proteger.',
+      { care: 'Este equilíbrio só existe entre pessoas livres. Onde há medo, controlo ou violência não há troca a equilibrar. Há alguém a proteger.' },
     ]],
     ['Quem veio antes', [
       'Cada um traz a sua família de origem: formas de zangar, de celebrar, de gastar, de calar. Muitas discussões de casal são encontros entre duas lealdades. Nenhuma das famílias está certa. O casal cria uma terceira maneira.',
@@ -35,7 +36,9 @@ export default {
     ]],
     ['Só marido, só mulher', [
       'No início de uma relação, é fácil esperar que o outro seja tudo: abrigo, plateia, pai, mãe, melhor amigo. A desilusão que vem depois não prova que se escolheu mal. Mostra que o outro é uma pessoa.',
-      'Uma frase curta costuma trazer alívio aos dois: “Sou só o teu companheiro. Não sou o teu pai nem o teu filho.” O peso do “só” é a sua força: tira da relação aquilo que ela não pode dar.',
+      'Uma frase curta costuma trazer alívio aos dois:',
+      { say: ['“Sou só o teu companheiro. Não sou o teu pai nem o teu filho.”'] },
+      'O peso do “só” é a sua força: tira da relação aquilo que ela não pode dar.',
       'O amor entre pais e filhos não acaba. O de um casal pode acabar, e por isso pede cuidado. Dizer “nunca te vou deixar” soa a promessa de adulto e pertence mais ao mundo da criança.',
     ]],
     ['Cada um com o seu destino', [
@@ -55,6 +58,7 @@ export default {
   examples: [
     {
       title: 'Encostada',
+      after: 'Só marido, só mulher',
       story: 'Marco e Lia, ambos com 39 anos, dizem que “falta o ar” na relação. Vêm os dois e colocam-se a si próprios com figuras.',
       frames: [
         ['Muito perto, sem se verem', [['Marco', 'homem', 0.3, 0, 0], ['Lia', 'mulher', -0.55, 0.1, 0]], 'Lia encosta-se a Marco e sente calor. Marco sente um peso no ombro. Os dois olham em frente e nenhum vê o outro.'],
@@ -65,6 +69,7 @@ export default {
     },
     {
       title: 'A primeira mulher do Jorge',
+      after: 'Quem veio antes',
       story: 'Clara, 44 anos, não se entende com a filha de Jorge, de 14. Fala sempre de “a outra” quando se refere à mãe da rapariga.',
       frames: [
         ['“A outra” não está', [['Jorge', 'homem', 0, -0.4, 'Clara'], ['Clara', 'mulher', -1.6, 0, 'Jorge'], ['Filha', 'menina', 1.4, 0.8, 'Clara']], 'A filha olha para Clara, de lado. Clara diz: “Parece que me está a vigiar.”'],

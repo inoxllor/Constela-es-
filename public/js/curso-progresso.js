@@ -1,6 +1,6 @@
 // O progresso do aluno, só neste navegador.
 const KEY = 'curso';
-const EMPTY = { quiz: {}, seenQuiz: {}, seenExam: {}, exam: null, results: [] };
+const EMPTY = { place: null, quiz: {}, seenQuiz: {}, seenExam: {}, exam: null, results: [] };
 let memory = null;
 
 export function read() {
