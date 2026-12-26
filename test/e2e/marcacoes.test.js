@@ -43,9 +43,9 @@ test('do horário do terapeuta à sessão marcada pelo cliente', { timeout: 9000
   await host.tap('text=Guardar');
   await host.waitForSelector('#message >> text=falta:');
   await host.fill('#contact', 'terapeuta@exemplo.pt');
-  await host.fill('.service [name=name]', 'Sessão individual');
-  await host.fill('.service [name=price]', '60');
+  assert.equal(await host.inputValue('.service [name=price]'), '85');
   for (const d of [1, 2, 3, 4, 5]) await host.tap(`[data-day="${d}"] >> text=Acrescentar`);
+  await host.selectOption('[data-day="1"] select >> nth=1', '19:00');
   await host.fill('#payment', 'MB WAY 900 000 000, até à véspera.');
   await host.fill('#policy', 'Sem custo até 24 horas antes.');
   await host.fill('#legalName', 'Exemplo, Lda.');
@@ -56,6 +56,7 @@ test('do horário do terapeuta à sessão marcada pelo cliente', { timeout: 9000
 
   await client.goto(site);
   await client.waitForSelector('#offer >> text=Sessão individual');
+  assert.match(await client.innerText('#services'), /85,00/);
   assert.match(await client.innerText('#legal'), /NIF 123456789/);
   await shot(client, 'site-inicio');
   await client.tap('#book a');

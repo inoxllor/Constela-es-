@@ -101,9 +101,11 @@ function serviceRow(s = {}) {
   box.dataset.id = s.id ?? `s${Date.now().toString(36)}`;
   return box;
 }
+// Listas em vez do campo de horas do navegador, que em alguns aparelhos mostra AM/PM.
+const TIMES = Array.from({ length: 49 }, (_, i) => `${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 function rangeRow([from, to] = ['10:00', '13:00']) {
   const time = (value, label) => {
-    const i = el('input', { type: 'time', value, step: 900 });
+    const i = el('select', {}, ...[...new Set([...TIMES, value])].sort().map((t) => el('option', { value: t, textContent: t, selected: t === value })));
     i.setAttribute('aria-label', label);
     return i;
   };
@@ -125,7 +127,7 @@ function showClosed() {
 function fill({ business: b, missing }) {
   for (const f of TEXTS) $(f).value = b[f];
   $('open').checked = b.open;
-  $('services').replaceChildren(...(b.services.length ? b.services : [{}]).map(serviceRow));
+  $('services').replaceChildren(...(b.services.length ? b.services : [{ name: 'Sessão individual', minutes: 60, cents: 8500 }]).map(serviceRow));
   $('hours').replaceChildren(...DAYS.map((d) => dayRow(d, b.hours[d[0]])));
   closed = b.closed;
   showClosed();
@@ -151,7 +153,7 @@ $('settings').addEventListener('submit', (e) => {
           id: s.dataset.id, name: value(s, 'name'), text: value(s, 'text'), minutes: value(s, 'minutes'), cents: Math.round(Number(value(s, 'price')) * 100),
         })),
         hours: Object.fromEntries([...$('hours').children].map((d) => [d.dataset.day,
-          [...d.querySelectorAll('.range')].map((r) => [...r.querySelectorAll('input')].map((i) => i.value))])),
+          [...d.querySelectorAll('.range')].map((r) => [...r.querySelectorAll('select')].map((i) => i.value))])),
       },
     }));
     say($('open').checked ? 'Guardado. As marcações estão abertas no site.' : 'Guardado. As marcações estão fechadas.', true);

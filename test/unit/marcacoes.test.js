@@ -32,6 +32,8 @@ test('horas livres respeitam horário, antecedência, folgas e o que está ocupa
   const start = Date.parse('2027-01-14T10:00:00Z');
   assert.deepEqual(day([[start, start + 1.5 * HOUR]], '2027-01-14'), ['11:30', '12:00'], 'conta o intervalo');
   assert.equal(day([], '2027-01-16'), undefined, 'sábado');
+  const late = cleanBusiness({ ...BUSINESS, hours: { 6: [['22:00', '24:00']] } });
+  assert.deepEqual(freeSlots(late, late.services[0], [], now)[0].slots.map((s) => iso(s).slice(11, 16)), ['22:00', '22:30', '23:00'], 'até à meia-noite');
 });
 
 test('o que o terapeuta escreve é validado', () => {
