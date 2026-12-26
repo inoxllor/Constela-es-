@@ -5,6 +5,8 @@ import { caseById, startObjects } from './casos.js';
 import { lessonById } from './licoes.js';
 import { voice } from './pratica.js';
 import { mountLesson, mountPractice, mountStudy } from './pratica-ui.js';
+import { appName, cleanCallUrl } from './chamada-externa.js';
+import { createChat } from './chat.js';
 import { createCall } from './call.js';
 import { createMedia } from './media.js';
 import { download, exportSession, importSession, phrases, practice, readSession, saveSession, studies, token } from './store.js';
@@ -218,12 +220,71 @@ function renderPeer() {
   document.body.classList.toggle('peer-cam', live && peer.cam);
   $('peerName').textContent = peer?.name ?? '';
   $('peerMuted').hidden = !peer || peer.mic;
-  $('peerText').textContent = !peer
+  const elsewhere = outside && !(live && peer.cam);
+  $('outsideOpen').hidden = !elsewhere;
+  document.body.classList.toggle('call-elsewhere', !!elsewhere);
+  $('peerText').textContent = elsewhere
+    ? appName(outside)
+    : !peer
     ? `À espera do ${peerWord}`
     : callFailures >= 2 && !live
-      ? 'O vídeo não passa nesta rede. Experimente outra rede Wi-Fi ou dados móveis.'
+      ? `O vídeo não passa nesta rede. ${isHost ? 'Use o chat ou outra app, no menu Mais.' : 'Use o chat para falar com o terapeuta.'}`
       : !live ? 'A ligar o vídeo…' : 'Câmara desligada';
 }
+
+// ---------- Quando o som ou o vídeo falham ----------
+
+const chat = createChat({
+  role,
+  send: (text) => online && net.send({ t: 'chat', text }),
+  onToggle: () => measure(),
+  onNews: (m) => toast(`${m.name}: ${m.text.length > 90 ? `${m.text.slice(0, 90)}…` : m.text}`),
+  onFail: () => toast('Sem ligação. A mensagem ficou por enviar: tente de novo dentro de momentos.'),
+});
+$('chatOpen').addEventListener('click', () => {
+  const open = $('chat').hidden;
+  closeSheets();
+  if (innerWidth < 800) showHints(false);
+  field.select(null);
+  stopPlacing();
+  chat.show(open);
+  if (open) $('chatText').focus();
+});
+
+/** Ligação da chamada noutra app. O microfone fica livre para ela. */
+let outside = null;
+function setOutside(url) {
+  // O endereço volta a ser verificado aqui, antes de aparecer como ligação.
+  const next = url ? cleanCallUrl(url) : null;
+  if (next === outside) return;
+  outside = next;
+  if (next) {
+    media.turnOff('audio');
+    media.turnOff('video');
+    $('outsideOpen').href = next;
+    toast(`A chamada passou para o ${appName(next)}. Toque em “Abrir chamada” e volte a esta página para ver o campo.`);
+  } else toast('A chamada voltou a esta página. Ligue o microfone e a câmara.');
+  if (isHost) store({ outside });
+  renderPeer();
+}
+$('outside').addEventListener('click', () => {
+  closeSheets();
+  $('outsideUrl').value = outside ?? '';
+  $('outsideNote').textContent = '';
+  $('outsideStop').hidden = !outside;
+  $('outsideDialog').showModal();
+});
+$('outsideYes').addEventListener('click', () => {
+  const url = cleanCallUrl($('outsideUrl').value);
+  if (!url) $('outsideNote').textContent = 'Cole a ligação completa da chamada, a começar por https://';
+  else if (!net.send({ t: 'outside', url })) $('outsideNote').textContent = 'Sem ligação ao servidor. Tente de novo dentro de momentos.';
+  else $('outsideDialog').close();
+});
+$('outsideUrl').addEventListener('input', () => { $('outsideNote').textContent = ''; });
+$('outsideStop').addEventListener('click', () => {
+  if (net.send({ t: 'outside', url: null })) $('outsideDialog').close();
+  else $('outsideNote').textContent = 'Sem ligação ao servidor. Tente de novo dentro de momentos.';
+});
 
 // ---------- Mensagens ----------
 
@@ -251,7 +312,9 @@ function onMessage(m) {
       }
       const saved = isHost && m.fresh && !practising ? readSession(sessionId) : null;
       applyState(saved ? { ...m, objects: saved.objects, guestCanMove: saved.guestCanMove !== false } : m);
-      if (saved) net.send({ t: 'restore', objects: saved.objects, guestCanMove: saved.guestCanMove, expelled: saved.expelled });
+      if (saved) net.send({ t: 'restore', objects: saved.objects, guestCanMove: saved.guestCanMove, expelled: saved.expelled, outside: saved.outside });
+      else setOutside(m.outside);
+      chat.history(m.chat);
       setPeer(m.peer);
       net.send({ t: 'media', mic: media.has('audio'), cam: media.has('video') });
       if (isHost && !m.peer && !invited && !practising) openInvite();
@@ -274,6 +337,8 @@ function onMessage(m) {
     case 'sel': field.setPeerSelection(m.id); break;
     case 'peer': setPeer(m.peer); break;
     case 'media': if (peer) Object.assign(peer, { mic: m.mic, cam: m.cam }); renderPeer(); break;
+    case 'chat': chat.add(m.msg, true); break;
+    case 'outside': setOutside(m.url); break;
     case 'sig': call.receive(m.d); break;
     case 'people': renderPeople(m); break;
     case 'ended': if (isHost) { save(); store({ ended: true }); } break;
@@ -502,7 +567,7 @@ function measure() {
   const wide = innerWidth >= 800;
   field?.setInsets({
     top: wide ? 40 : $('videos').offsetHeight + 24,
-    bottom: document.querySelector('.dock').offsetHeight + 24 + (wide || $('hints').hidden ? 0 : $('hints').offsetHeight + 8),
+    bottom: document.querySelector('.dock').offsetHeight + 24 + (wide ? 0 : Math.max(...[$('hints'), $('chat')].map((s) => (s.hidden ? 0 : s.offsetHeight + 8)))),
   });
 }
 
@@ -676,7 +741,7 @@ $('restart').addEventListener('click', () => {
 // ---------- Barra e menu ----------
 
 function closeSheets({ keepHints = innerWidth >= 800 } = {}) {
-  if (!keepHints) showHints(false);
+  if (!keepHints) { showHints(false); chat.show(false); }
   $('addSheet').hidden = true;
   $('menu').hidden = true;
   $('add').setAttribute('aria-expanded', 'false');
@@ -686,7 +751,7 @@ function toggleSheet(sheet, opener) {
   const open = sheet.hidden;
   closeSheets();
   if (!open) return;
-  if (innerWidth < 800) showHints(false);
+  if (innerWidth < 800) { showHints(false); chat.show(false); }
   field.select(null);
   stopPlacing();
   sheet.hidden = false;

@@ -35,3 +35,5 @@ export const PRESETS = [
     ['Casa', 'casa'], ['Segredo', 'caixa'], ['Vida', 'vela'],
   ] },
 ];
+/** Tamanho máximo de uma mensagem do chat. */
+export const MAX_CHAT = 1000;

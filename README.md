@@ -61,6 +61,8 @@ Em https://inoxllor.github.io/Constela-es-/ fica uma versão só de prática: ca
 - **Pontos cardeais**: o Norte está marcado a dourado na orla do campo.
 - **Postura**: de pé, a olhar o chão ou deitado.
 - **Ver a partir daqui**: ver o campo pelos olhos de um representante.
+- **Chat**: mensagens escritas entre os dois, para quando o som ou o vídeo falham. Ficam só na memória do servidor, até a sessão terminar.
+- **Fazer a chamada noutra app**: no menu *Mais*, o terapeuta cola a ligação de uma chamada (Google Meet, WhatsApp, Zoom ou outra) e o cliente recebe um botão para a abrir. O campo e o chat continuam no site.
 - **O cliente pode mover**: o terapeuta liga e desliga no menu *Mais*.
 
 No computador: setas para mover, `Q` e `E` para rodar, `Delete` para retirar, `Ctrl+Z` para anular.

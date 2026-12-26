@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanObject } from '../../public/js/objects.js';
+import { appName, cleanCallUrl } from '../../public/js/chamada-externa.js';
 import { createRooms } from '../../public/js/rooms.js';
 
 function setup() {
@@ -179,4 +180,40 @@ test('terminar fecha os dois e impede nova entrada', () => {
   assert.equal(g.m.closed, 'ended');
   assert.equal(rooms.isEnded('s'), true);
   assert.equal(rooms.size(), 0);
+});
+
+test('chat: os dois recebem, quem volta vê o que se escreveu, outra pessoa não', () => {
+  const { join } = setup();
+  const h = join('host', 'h');
+  let g = join('guest', 'g');
+  g.do({ t: 'chat', text: '  Não oiço nada \n' });
+  h.do({ t: 'chat', text: 'x'.repeat(5000) });
+  h.do({ t: 'chat', text: '   ' });
+  assert.deepEqual(h.got.filter((m) => m.t === 'chat'), g.got.filter((m) => m.t === 'chat'));
+  assert.deepEqual([h.room.chat.length, h.room.chat[0].text, h.room.chat[0].from, h.room.chat[1].text.length], [2, 'Não oiço nada', 'guest', 1000]);
+  g.leave();
+  g = join('guest', 'g');
+  assert.equal(g.last('welcome').chat.length, 2);
+  g.leave();
+  assert.equal(join('guest', 'outra').last('welcome').chat.length, 0);
+});
+
+test('chamada noutra app: só o terapeuta a define, e só com https', () => {
+  const { join } = setup();
+  const h = join('host', 'h');
+  const g = join('guest', 'g');
+  g.do({ t: 'outside', url: 'https://mau.exemplo/' });
+  assert.equal(h.room.outside, null);
+  h.do({ t: 'outside', url: 'https://meet.google.com/abc-defg-hij' });
+  assert.equal(g.last('outside').url, 'https://meet.google.com/abc-defg-hij');
+  h.do({ t: 'outside', url: 'javascript:alert(1)' });
+  assert.equal(g.last('outside').url, null);
+});
+
+test('ligações de chamada', () => {
+  assert.equal(cleanCallUrl('Junta-te: https://call.whatsapp.com/video/abc 😀'), 'https://call.whatsapp.com/video/abc');
+  assert.equal(cleanCallUrl(' meet.google.com/abc-defg-hij '), 'https://meet.google.com/abc-defg-hij');
+  for (const bad of ['', 'olá', 'http://meet.google.com/a', 'https://localhost/', 'https://a:b@exemplo.pt/', 'data:text/html,x', null]) assert.equal(cleanCallUrl(bad), null, String(bad));
+  assert.equal(appName('https://us05web.zoom.us/j/1'), 'Zoom');
+  assert.equal(appName('https://meet.google.com.exemplo.pt/'), 'meet.google.com.exemplo.pt');
 });

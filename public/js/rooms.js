@@ -1,10 +1,12 @@
 import { cleanList, cleanObject, cleanPatch, keepInside } from './objects.js';
-import { MAX_OBJECTS } from './shared.js';
+import { cleanCallUrl } from './chamada-externa.js';
+import { MAX_CHAT, MAX_OBJECTS } from './shared.js';
 
 const UNDO_LIMIT = 50;
 const GESTURE_MS = 1200;
 const EMPTY_ROOM_MS = 24 * 60 * 60 * 1000;
 const MAX_WAITING = 10;
+const CHAT_KEPT = 200;
 
 const other = (role) => (role === 'host' ? 'guest' : 'host');
 
@@ -19,6 +21,12 @@ class Room {
   /** Quem pediu para entrar: pid -> ligação. */
   waiting = new Map();
   expelled = new Set();
+  /** Mensagens escritas, para quem perder a ligação e voltar. Só em memória. */
+  chat = [];
+  chatPid = null;
+  chatCount = 0;
+  /** Ligação de uma chamada noutra app, ou null. */
+  outside = null;
 
   constructor(id, now) {
     this.id = id;
@@ -127,6 +135,11 @@ export function createRooms({ now = Date.now } = {}) {
       who.close(4002, 'refused');
       room.tellPeople();
     },
+    /** Passa a chamada para outra app, ou de volta para aqui. */
+    outside(room, m) {
+      room.outside = m.url ? cleanCallUrl(m.url) : null;
+      room.all({ t: 'outside', url: room.outside });
+    },
     expel(room, m) {
       const who = room.members.guest;
       if (!who || who.pid !== m.pid) return;
@@ -148,6 +161,7 @@ export function createRooms({ now = Date.now } = {}) {
       room.guestCanMove = m.guestCanMove !== false;
       for (const pid of Array.isArray(m.expelled) ? m.expelled.slice(0, 200) : []) room.expelled.add(String(pid));
       room.sync();
+      if (m.outside) hostOnly.outside(room, { url: m.outside });
       // Quem já estava autorizado antes do reinício volta sem pedir outra vez.
       for (const who of room.waiting.values()) if (who.hasTicket && !room.expelled.has(who.pid)) admit(room, who);
     },
@@ -162,6 +176,14 @@ export function createRooms({ now = Date.now } = {}) {
   };
 
   const relay = {
+    chat(room, m, role) {
+      const text = typeof m.text === 'string' ? m.text.trim().slice(0, MAX_CHAT) : '';
+      if (!text) return;
+      const msg = { id: `${now().toString(36)}-${++room.chatCount}`, from: role, name: room.members[role].info.name, text, at: now() };
+      room.chat.push(msg);
+      if (room.chat.length > CHAT_KEPT) room.chat.shift();
+      room.all({ t: 'chat', msg });
+    },
     sel(room, m, role) {
       room.members[role].sel = typeof m.id === 'string' ? m.id.slice(0, 24) : null;
       room.send(other(role), { t: 'sel', id: room.members[role].sel });
@@ -183,6 +205,7 @@ export function createRooms({ now = Date.now } = {}) {
     member.send({
       t: 'welcome', role, fresh: role === 'host' && room.restorable === true,
       objects: room.list(), guestCanMove: room.guestCanMove, canUndo: room.undo.length > 0,
+      chat: room.chat, outside: room.outside,
       peer: peer ? { sid: peer.sid, ...peer.info, sel: peer.sel ?? null } : null,
     });
     peer?.send({ t: 'peer', peer: { sid: member.sid, ...member.info, sel: null } });
@@ -194,6 +217,9 @@ export function createRooms({ now = Date.now } = {}) {
     room.waiting.delete(who.pid);
     room.expelled.delete(who.pid);
     room.members.guest = who;
+    // Outra pessoa nunca vê o que se escreveu com a anterior.
+    if (room.chatPid && room.chatPid !== who.pid) room.chat = [];
+    room.chatPid = who.pid;
     welcome(room, 'guest', who);
     room.tellPeople();
   }

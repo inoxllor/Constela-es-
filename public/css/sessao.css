@@ -44,7 +44,7 @@
 .talk .tile.peer .tile-name { left: 1rem; bottom: 6.5rem; }
 .talk .talk-toggle { top: max(0.625rem, env(safe-area-inset-top)); right: auto; left: 0.625rem; background: #0006; border-radius: 12px; }
 .talk .tile.self { z-index: 1; outline: 2px solid #fff9; }
-.talk .lower > :not(.dock, .menu) { display: none; }
+.talk .lower > :not(.dock, .menu, .chat) { display: none; }
 .talk #add, .talk #top, .talk #undo { display: none; }
 
 .lower { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 0.625rem max(0.625rem, env(safe-area-inset-bottom)); display: grid; gap: 0.5rem; justify-items: center; pointer-events: none; }
@@ -63,6 +63,30 @@
 .banner, .toast { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 1.5rem); text-align: center; border-radius: 10px; padding: 0.5rem 1rem; }
 .banner { top: 8.5rem; background: var(--candle); font-weight: 700; }
 .toast { top: 11.75rem; background: var(--ink); color: #fff; }
+
+/* Chat */
+.chat-open { pointer-events: auto; display: flex; align-items: center; gap: 0.375rem; min-height: 44px; padding: 0 0.875rem; border-radius: 999px; background: var(--paper); font-weight: 700; color: var(--felt-deep); box-shadow: 0 6px 24px #1d2c2b2e; }
+.count { min-width: 1.5rem; height: 1.5rem; padding: 0 0.375rem; border-radius: 999px; display: grid; place-items: center; background: var(--brick); color: #fff; font-size: 0.9375rem; line-height: 1; }
+.count[hidden] { display: none; }
+.talk .chat-open { z-index: 1; margin-left: auto; }
+.talk .tile.self { margin-left: 0; }
+.chat { max-height: min(50dvh, 28rem); grid-template-rows: auto auto minmax(0, 1fr) auto; padding: 0.625rem 0.875rem 0.875rem; }
+.chat h2 { font-size: 1.5rem; }
+.chat-list { grid-row: 3; list-style: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 0.5rem; align-content: start; }
+.chat-list li { justify-self: start; max-width: 85%; background: #e5ebe4; border-radius: 12px; padding: 0.375rem 0.75rem; }
+.chat-list .mine { justify-self: end; background: #dbe5dc; }
+.chat-list p { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.35; }
+.chat-list small { color: var(--soft); font-size: 0.875rem; }
+#chatForm { grid-row: 4; display: flex; gap: 0.5rem; align-items: end; }
+#chatText { flex: 1; min-width: 0; min-height: 48px; max-height: 7rem; field-sizing: content; padding: 0.625rem 0.75rem; font: inherit; line-height: 1.35; color: inherit; background: #fff; border: 1px solid #7f938c; border-radius: 10px; resize: none; }
+.call-elsewhere .peer .tile-text { padding-bottom: 4rem; font-weight: 700; overflow-wrap: anywhere; }
+.call-elsewhere .talk-toggle, .call-elsewhere #peerMuted { display: none; }
+.peer-cam .outside-open { display: none; }
+.outside-open { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 1.75rem; min-height: 40px; display: grid; place-items: center; border-radius: 8px; background: var(--candle); color: var(--ink); font-weight: 700; text-decoration: none; }
+.outside-open[hidden] { display: none; }
+#outsideUrl { width: 100%; }
+#outsideDialog a { color: var(--felt-deep); }
+#outsideDialog label { font-weight: 700; margin-bottom: -0.5rem; }
 
 /* Sugestões: um caderno só do terapeuta */
 .hints-open { background: var(--paper); border-radius: 999px; min-height: 44px; padding: 0 1.125rem; font-weight: 700; color: var(--felt-deep); box-shadow: 0 6px 24px #1d2c2b2e; justify-self: end; }
@@ -162,7 +186,9 @@ dialog h2 { font-size: 1.625rem; }
   .hints { position: fixed; top: 1rem; left: 1rem; width: 22rem; max-height: calc(100dvh - 19.5rem); }
   .hints-open { position: fixed; top: 1rem; left: 1rem; }
   .add { max-width: 34rem; }
+  .chat { position: fixed; right: 1rem; bottom: 6.5rem; width: 20rem; height: min(24rem, calc(100dvh - 34rem)); min-height: 15rem; }
 }
+@media (min-width: 1200px) { .chat { bottom: 1rem; height: min(28rem, calc(100dvh - 29rem)); min-height: 18rem; } }
 @media (min-width: 1200px) { .practice .lower:has(#panel[hidden]) .hints { max-height: calc(100dvh - 2rem); } }
 /* Telemóvel deitado: o painel fica ao lado, para não tapar o campo */
 @media (max-height: 480px) and (orientation: landscape) {
