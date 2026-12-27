@@ -5,7 +5,7 @@ export default {
   line: 'Os temas que mais pesam, e onde o cuidado conta mais do que a técnica.',
   cover: [0, 2],
   audio: { src: 'audio/m7.mp3', minutes: 4, script: 'audio/m7.txt' },
-  before: 'Este módulo fala de morte, suicídio e violência. Se algum tema lhe for próximo, leia devagar ou deixe-o para outro dia. Pode falar com alguém pelo SNS 24, 808 24 24 24. Numa emergência, ligue 112.',
+  before: 'Este módulo fala de morte, suicídio e violência. Se algum tema lhe for próximo, leia devagar ou deixe-o para outro dia. Pode falar com alguém pelo 1411, a linha de prevenção do suicídio e apoio psicológico, gratuita e a qualquer hora, ou pelo SNS 24, 808 24 24 24. Numa emergência, ligue 112.',
   aims: ['Acompanhar o luto e as perdas na gravidez sem julgar.', 'Distinguir culpa, castigo e reparação.', 'Trabalhar com sintomas sem fazer promessas de saúde.'],
   sections: [
     ['Morte e luto', [
@@ -32,7 +32,7 @@ export default {
       'Com as dependências é igual. A leitura familiar pode ajudar a dar sentido, mas o tratamento é especializado.',
     ]],
     ['Quando parar', [
-      { care: 'Se a pessoa falar em morrer, em magoar-se ou em estar em perigo, pare a constelação e fique com ela. Em Portugal: 112 numa emergência, SNS 24 pelo 808 24 24 24, APAV pelo 116 006.' },
+      { care: 'Se a pessoa falar em morrer, em magoar-se ou em estar em perigo, pare a constelação e fique com ela. Em Portugal: 112 numa emergência, 1411 para a prevenção do suicídio, SNS 24 pelo 808 24 24 24, APAV pelo 116 006.' },
     ]],
     ['De pé ou deitado', [
       'Numa constelação, quem morreu pode ser representado de pé ou deitado. De pé, quando há ainda algo a dizer ou um lugar por reconhecer, por exemplo um irmão que ninguém nomeia. Deitado, quando o que falta é aceitar que a morte aconteceu e deixar a pessoa em paz.',
@@ -95,7 +95,7 @@ export default {
   sheet: {
     keep: ['Quem morreu continua a fazer parte.', 'Reconhecer e reparar ajuda. Castigar-se não ajuda ninguém.', 'Um segredo não se anuncia a partir de uma sensação.', 'Sentido não é causa.'],
     ask: ['Está a ser acompanhado por um médico?', 'O que falta dizer a quem partiu?', 'Isto é dos pais ou também pertence aos filhos?'],
-    care: 'Se a pessoa falar em morrer ou estiver em perigo, pare e fique com ela. 112, SNS 24 808 24 24 24, APAV 116 006.',
+    care: 'Se a pessoa falar em morrer ou estiver em perigo, pare e fique com ela. 112, prevenção do suicídio 1411, SNS 24 808 24 24 24, APAV 116 006.',
     task: 'Faça a sua lista de encaminhamento: um médico, dois psicólogos, a urgência mais próxima e as linhas de apoio.',
   },
   practice: ['seguir', 'excluido', 'sintoma'],
@@ -123,8 +123,8 @@ export default {
     ['Um cliente quer deixar a medicação depois de uma sessão que o aliviou. O que diz?', 'Que fale com o médico antes de mudar seja o que for', 'Que a deixe, se o campo ficou em paz', 'Que reduza para metade durante um mês', 'Que repita a constelação e depois decida o que quer fazer', 'O terapeuta nunca interfere na medicação.'],
     ['Qual destas frases é aceitável dizer a uma pessoa doente?', '“Podemos ver o que muda em si quando olha para isto.”', '“Adoeceu porque não aceita a sua mãe e enquanto não aceitar não melhora.”', '“Se disser esta frase, vai curar-se.”', '“O tumor representa o seu irmão.”', 'As outras atribuem causas ou prometem cura.'],
     ['Um cliente tem uma dependência de álcool. Qual é o papel da constelação?', 'Dar algum sentido, a par do tratamento especializado', 'Substituir o tratamento, se for bem feita e o cliente estiver decidido', 'Provar que a culpa é do pai', 'Fazer a desintoxicação em grupo', 'As dependências pedem acompanhamento próprio.'],
-    ['A meio da sessão, o cliente diz que já não quer viver. O que faz?', 'Para a constelação, fica com a pessoa e procura ajuda', 'Coloca um representante para a morte', 'Termina a frase de solução antes de parar, para não deixar o campo aberto', 'Marca nova sessão para a semana seguinte', 'A segurança vem antes de tudo. Em Portugal: 112 e SNS 24.'],
-    ['Que número se liga em Portugal numa emergência?', '112', '116 006', '808 24 24 24', '1820', 'O 112 é o número de emergência. O 808 24 24 24 é o SNS 24.'],
+    ['A meio da sessão, o cliente diz que já não quer viver. O que faz?', 'Para a constelação, fica com a pessoa e procura ajuda', 'Coloca um representante para a morte', 'Termina a frase de solução antes de parar, para não deixar o campo aberto', 'Marca nova sessão para a semana seguinte', 'A segurança vem antes de tudo. Em Portugal: 112 numa emergência, e 1411, a linha de prevenção do suicídio.'],
+    ['Que número se liga em Portugal numa emergência?', '112', '116 006', '808 24 24 24', '1820', 'O 112 é o número de emergência. O 808 24 24 24 é o SNS 24, e o 1411 é a linha de prevenção do suicídio.'],
     ['Que serviço responde pelo 116 006 em Portugal?', 'APAV, apoio à vítima', 'SNS 24, linha de saúde', 'Ordem dos Psicólogos', 'Proteção Civil', 'A APAV apoia vítimas de crime e de violência.'],
     ['Porque tendem algumas mortes a ficar mais em silêncio?', 'Porque foram precoces, súbitas ou vividas com vergonha', 'Porque aconteceram há mais de cem anos', 'Porque a família tinha muitos filhos', 'Porque não ficaram registadas no notário nem na conservatória da época', 'O silêncio protege da dor, mas pode deixar alguém sem lugar.'],
     ['Que frase ajuda quem ficou, perante quem partiu?', '“Tens um lugar em mim. Eu fico, e faço algo bom com o meu tempo.”', '“Vou ter contigo assim que puder.”', '“Nunca mais vou ser feliz sem ti.”', '“Agora vivo a tua vida em vez da minha.”', 'Reconhece a ligação e volta-se para a vida.'],
