@@ -16,7 +16,7 @@ from tiny_voca.infer import load_model, sentences, speak_text
 
 ROOT = Path(__file__).resolve().parent.parent
 VOICES = {'A': 'F07', 'B': 'M02'}
-SENTENCE, TURN, SECTION = 0.35, 0.55, 1.4  # pausas, em segundos
+SENTENCE, TURN, SECTION = 0.25, 0.4, 1.1  # pausas, em segundos
 LEVEL = 0.07  # volume médio de cada fala, para as duas vozes soarem iguais
 # Como se diz, quando a escrita engana a voz. O texto do site fica com a grafia certa.
 SAY = {
@@ -42,7 +42,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('modulo')
     parser.add_argument('--vozes', type=Path, required=True)
-    parser.add_argument('--ritmo', type=float, default=1.0)
+    parser.add_argument('--ritmo', type=float, default=1.12)
     args = parser.parse_args()
     lines = [l for l in (ROOT / f'audio/{args.modulo}.txt').read_text('utf-8').splitlines() if l and not l.startswith('#')]
     model = load_model(args.vozes)
