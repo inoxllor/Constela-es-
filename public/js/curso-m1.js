@@ -4,7 +4,7 @@ export default {
   title: 'Origens e contexto',
   line: 'De onde vem o método, quem o influenciou e porque continua a ser discutido.',
   cover: [0, 0],
-  audio: { src: 'audio/m1.mp3', minutes: 8, script: 'audio/m1.txt' },
+  audio: { src: 'audio/m1.mp3', minutes: 7, script: 'audio/m1.txt' },
   aims: ['Situar Bert Hellinger e o percurso que o levou às constelações.', 'Reconhecer as influências de outros métodos.', 'Conhecer as principais críticas desde o início da formação.'],
   sections: [
     ['O que é uma constelação familiar', [
