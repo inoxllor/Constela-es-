@@ -8,36 +8,42 @@ const wordsOf = (b) => (typeof b === 'string' ? [b] : Object.values(b).flat());
 /** Tempo de leitura da lição, com os exemplos. */
 export function minutes(m) {
   const text = [...m.sections.flatMap(([title, blocks]) => [title, ...blocks.flatMap(wordsOf)]),
-    ...m.examples.flatMap((x) => [x.story, x.lesson, ...x.frames.map(([, , t]) => t)])].join(' ');
+    ...m.examples.flatMap((x) => [x.story, x.think, x.lesson, ...x.frames.map(([, , t]) => t)])].join(' ');
   return Math.round(text.split(/\s+/).length / WORDS_PER_MINUTE);
 }
 
 const items = (list, className, tag = 'ul') => el(tag, { className }, ...list.map((t) => el('li', {}, el('span', {}, ...rich(t)))));
 /** Blocos de uma secção: texto, { list }, { steps }, { avoid }, { say } e { care }. */
-export function block(b) {
-  if (typeof b === 'string') return el('p', {}, ...rich(b));
+export function block(b, explain) {
+  if (typeof b === 'string') return el('p', {}, ...rich(b, explain));
   if (b.steps) return items(b.steps, 'steps', 'ol');
   if (b.avoid) return items(b.avoid, 'avoid');
   if (b.say) return items(b.say, 'say');
   if (b.care) return el('div', { className: 'care' }, el('strong', { textContent: 'Atenção' }), el('p', {}, ...rich(b.care)));
-  return bullets(b.list);
+  return bullets(b.list, explain);
 }
 
-/** As imagens lado a lado e, a pedido, num só campo em que as figuras se movem. A legenda explica as formas de explained. */
-export function example(x, title, explained) {
+/**
+ * Primeiro a história, a imagem de partida e uma pergunta. O resto abre a pedido: a mover num só campo ou tudo lado a lado.
+ * Na impressão sai tudo. first junta a explicação de como se leem as imagens.
+ */
+export function example(x, title, first) {
   const box = frameBox(x.frames);
   const still = el('div', { className: 'frames' }, ...x.frames.map(([name, people, text], i) => el('figure', {},
     picture(people, box, x.clients, x.frames[i - 1]?.[1]), el('figcaption', {}, el('strong', { textContent: name }), el('p', { textContent: text })))));
-  const card = el('article', { className: 'example' }, title, el('p', { textContent: x.story }));
-  if (explained) card.append(el('p', { className: 'help', textContent: 'História inventada para estudo. O campo é visto de cima, e o bico de cada figura mostra para onde olha. O tracejado mostra de onde a figura veio.' }),
-    el('ul', { className: 'legend' }, ...legend(explained).map(([name, icons]) => el('li', {}, ...icons, name))));
-  card.append(still);
-  if (x.frames.length > 1) card.append(player(x, box, still));
-  card.append(el('p', { className: 'lesson' }, el('strong', { textContent: 'O que se aprende. ' }), x.lesson));
+  const card = el('article', { className: 'example closed' }, title, el('p', { textContent: x.story }));
+  if (first) card.append(el('p', { className: 'help', textContent: 'História inventada para estudo. O campo é visto de cima, e o bico de cada figura mostra para onde olha. O tracejado mostra de onde a figura veio.' }));
+  const learned = el('p', { className: 'lesson' }, el('strong', { textContent: 'O que se aprende. ' }), x.lesson);
+  learned.tabIndex = -1;
+  card.append(el('ul', { className: 'legend' }, ...legend([x]).map(([name, icons]) => el('li', {}, ...icons, name))), still,
+    el('p', { className: 'think' }, el('strong', { textContent: 'Antes de continuar. ' }), x.think));
+  const open = () => card.classList.remove('closed');
+  const all = button(x.frames.length > 1 ? 'Mostrar tudo' : 'Mostrar o que se aprende', 'plain', () => { open(); all.remove(); if (x.frames.length > 1) still.children[1].scrollIntoView({ block: 'nearest' }); learned.focus({ preventScroll: true }); });
+  card.append(x.frames.length > 1 ? player(x, box, still, all, open) : el('div', { className: 'actions noprint' }, all), learned);
   return card;
 }
 
-function player(x, box, still) {
+function player(x, box, still, all, open) {
   const last = x.frames.length - 1;
   let at = 0;
   let field = null;
@@ -59,6 +65,8 @@ function player(x, box, still) {
       view.append(field.svg, caption);
     }
     if (view.hidden) {
+      open();
+      all.remove();
       view.hidden = false;
       still.classList.add('off');
       back.hidden = close.hidden = false;
@@ -78,5 +86,5 @@ function player(x, box, still) {
     play.focus();
   });
   back.hidden = close.hidden = true;
-  return el('div', { className: 'player noprint' }, view, el('div', { className: 'actions' }, play, back, close));
+  return el('div', { className: 'player noprint' }, view, el('div', { className: 'actions' }, play, all, back, close));
 }

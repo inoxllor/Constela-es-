@@ -5,9 +5,10 @@ import { MODULES } from './curso-modulos.js';
 import { glossary, sheets } from './curso-apoio.js';
 import { bullets, button, el, link } from './curso-dom.js';
 import { frameBox, thumb } from './curso-imagem.js';
+import { explainer } from './curso-termos.js';
 import { block, example, minutes } from './curso-licao.js';
 import { stage } from './curso-movimento.js';
-import { countSeen, read, save, saveQuiz } from './curso-progresso.js';
+import { countSeen, keepQuiz, read, save, saveNote, saveQuiz } from './curso-progresso.js';
 import { BANK, drawExam, drawQuiz, EXAM_SIZE, grade, isPass, PASS, question, QUIZ_SIZE, validPaper } from './curso-prova.js';
 import { PATHS } from './site.js';
 
@@ -63,7 +64,7 @@ function hero() {
   const h1 = el('h1', { textContent: COURSE, tabIndex: -1 });
   return [h1, el('section', { className: 'hero' },
     el('div', { className: 'hero-text' }, h1,
-      el('p', { className: 'lead', textContent: `Dez módulos para ler ao seu ritmo, com exercícios no campo virtual e um quiz em cada um. No fim, um teste de ${EXAM_SIZE} perguntas.` }), start),
+      el('p', { className: 'lead', textContent: `Dez módulos para ler ao seu ritmo, com exercícios no campo virtual e um quiz em cada um. No fim, um teste de ${EXAM_SIZE} perguntas. São cerca de ${MODULES.reduce((n, x) => n + minutes(x), 0)} minutos de leitura, mais os exercícios.` }), start),
     el('div', { className: 'hero-field' }, field.svg, el('div', { className: 'hero-say' }, caption, move)))];
 }
 
@@ -95,10 +96,10 @@ function home() {
   return h1;
 }
 
-function exercises(ids) {
+function exercises(ids, from) {
   return el('ul', {}, ...ids.map((id) => {
     const item = lessonById(id) ?? CASES.find((c) => c.id === id);
-    return el('li', {}, link(`${PATHS.session}#pratica.p.${id}`, item.title), ` ${item.line}`);
+    return el('li', {}, link(`${PATHS.session}?curso=${from}#pratica.p.${id}`, item.title), ` ${item.line}`);
   }));
 }
 
@@ -125,11 +126,12 @@ function lesson(m, part) {
   // Destinos do índice, pela ordem da página: secções (1, 2…) e exemplos (e1, e2…).
   const stops = [];
   const stop = (key, node) => { stops.push([key, node]); return node; };
+  const explain = explainer();
   let pictures = 0;
-  const sections = m.sections.map(([title, blocks], i) => el('section', {}, stop(String(i + 1), heading('h2', title)), ...blocks.map(block),
+  const sections = m.sections.map(([title, blocks], i) => el('section', {}, stop(String(i + 1), heading('h2', title)), ...blocks.map((b) => block(b, explain)),
     ...m.examples.filter((x) => x.after === title).map((x) => {
       pictures += 1;
-      return example(x, stop(`e${pictures}`, heading('h3', x.title)), pictures === 1 && m.examples);
+      return example(x, stop(`e${pictures}`, heading('h3', x.title)), pictures === 1);
     })));
   const practice = stop(String(m.sections.length + 1), heading('h2', 'Praticar no campo'));
   const links = stops.map(([key, node]) => link(`#${m.id}/${key}`, node.tagName === 'H3' ? `Exemplo: ${node.textContent}` : node.textContent, node.tagName === 'H3' ? 'sub' : ''));
@@ -137,22 +139,25 @@ function lesson(m, part) {
   const index = el('details', { open: wide.matches }, el('summary', { textContent: 'Neste módulo' }), el('ul', { className: 'stops' }, ...links.map((a) => el('li', {}, a))));
   const contents = el('nav', { className: 'contents' }, index);
   contents.setAttribute('aria-label', 'Neste módulo');
+  const note = el('textarea', { id: 'note', rows: 4, maxLength: 1200, value: read().notes[m.id] ?? '' });
+  note.addEventListener('input', () => saveNote(m.id, note.value));
   const bar = el('div', { className: 'reading-bar' });
   bar.setAttribute('aria-hidden', 'true');
   const h1 = show(m.title,
     el('p', { className: 'help', textContent: `Módulo ${at + 1} de ${MODULES.length} · ${minutes(m)} min de leitura` }),
     el('p', { className: 'lead', textContent: m.line }),
     el('section', { className: 'panel' }, el('h2', { textContent: 'No fim deste módulo, saberá' }), bullets(m.aims)),
-    contents, ...sections,
-    el('section', {}, practice, exercises(m.practice)),
-    el('section', {}, el('h2', { textContent: 'Para pensar' }), el('p', { textContent: m.reflect })),
+    ...(m.before ? [block({ care: m.before })] : []), contents, ...sections,
+    el('section', {}, practice, exercises(m.practice, `${m.id}/${m.sections.length + 1}`)),
+    el('section', {}, el('h2', { textContent: 'Para pensar' }), el('label', { htmlFor: 'note', textContent: m.reflect }), note,
+      el('p', { className: 'help noprint', textContent: 'As suas notas ficam só neste navegador e saem no resumo do módulo, para imprimir.' })),
     el('section', { className: 'panel noprint' }, el('h2', { textContent: 'Quiz do módulo' }),
       el('p', { textContent: `${QUIZ_SIZE} perguntas, com a explicação a seguir a cada resposta. Passa com ${needed(QUIZ_SIZE)} certas e pode repetir com outras perguntas.` }),
       link(`#${m.id}/quiz`, 'Fazer o quiz', 'primary')),
-    el('p', { className: 'noprint' }, link(`#fichas/${m.id}`, 'Resumo do módulo, para imprimir')),
+    el('p', { className: 'noprint' }, link(`#fichas/${m.id}`, 'Resumo do módulo, para imprimir', 'next')),
     el('section', {}, el('h2', { textContent: 'Fontes e leituras' }),
       el('ul', {}, ...m.sources.map(([name, url]) => el('li', {}, url ? Object.assign(link(url, name), { rel: 'noopener' }) : name)))),
-    el('p', { className: 'noprint' }, next ? link(`#${next.id}`, `Módulo seguinte: ${next.title}`) : link('#teste', 'Ir para o teste final')), bar);
+    el('p', { className: 'noprint' }, next ? link(`#${next.id}`, `Módulo seguinte: ${next.title}`, 'next') : link('#teste', 'Ir para o teste final', 'next')), bar);
   root.className = 'lesson-page';
   wide.addEventListener('change', () => { index.open = wide.matches; }, { signal: leave.signal });
   follow(bar, stops.map(([, node]) => node), links);
@@ -179,9 +184,10 @@ const progress = (value, max, label) => {
 };
 
 function quiz(m) {
-  const items = drawQuiz(m.id, read().seenQuiz);
-  const answers = [];
-  let at = 0;
+  const kept = read().open[m.id];
+  const items = validPaper(kept?.items) && Array.isArray(kept.answers) && kept.answers.length < kept.items.length ? kept.items : drawQuiz(m.id, read().seenQuiz);
+  const answers = items === kept?.items ? [...kept.answers] : [];
+  let at = answers.length;
   const box = el('section', { className: 'panel quiz' });
 
   function step(focus = true) {
@@ -192,6 +198,9 @@ function quiz(m) {
     feedback.setAttribute('role', 'status');
     const check = button('Responder', 'primary', () => {
       answers[at] = chosen;
+      // Com a última resposta o quiz acabou: conta já, mesmo que a página feche antes do resultado.
+      if (answers.length < items.length) keepQuiz(m.id, { items, answers });
+      else record();
       for (const label of set.querySelectorAll('.choice')) {
         const input = label.querySelector('input');
         input.disabled = true;
@@ -213,23 +222,40 @@ function quiz(m) {
     if (focus) set.querySelector('legend').focus();
   }
 
+  function record() {
+    keepQuiz(m.id, null);
+    countSeen('seenQuiz', items);
+    const { right, total } = grade(items, answers);
+    saveQuiz(m.id, right, total);
+  }
   function finish() {
     const r = grade(items, answers);
-    countSeen('seenQuiz', items);
-    saveQuiz(m.id, r.right, r.total);
     const next = MODULES[MODULES.indexOf(m) + 1];
     const title = el('h2', { textContent: r.pass ? 'Passou neste quiz' : 'Ainda não passou neste quiz', tabIndex: -1 });
     box.replaceChildren(title, el('p', { className: 'big', textContent: `${r.right} em ${r.total}` }),
       el('p', { textContent: r.pass ? 'Pode seguir para o próximo passo ou repetir com outras perguntas.' : `São precisas ${needed(r.total)} certas. Releia o módulo e tente de novo: as perguntas mudam.` }),
       el('div', { className: 'actions' },
         r.pass ? link(next ? `#${next.id}` : '#teste', next ? 'Módulo seguinte' : 'Ir para o teste final', 'primary') : link(`#${m.id}`, 'Reler o módulo', 'primary'),
-        button('Repetir o quiz', 'plain', route)));
+        button('Repetir o quiz', 'plain', route)),
+      ...(r.wrong.length ? [el('details', { className: 'again' }, el('summary', { textContent: `Rever ${r.wrong.length === 1 ? 'a resposta errada' : `as ${r.wrong.length} respostas erradas`}` }), review(r.wrong))] : []));
     title.focus();
   }
 
   const h1 = show(`Quiz: ${m.title}`, box, el('p', {}, link(`#${m.id}`, 'Voltar ao módulo')));
   step(false);
   return h1;
+}
+
+/** As respostas erradas, com a certa e a explicação. No teste final, também o módulo a reler. */
+function review(wrong, withModule = false) {
+  return el('ul', { className: 'review' }, ...wrong.map(({ id, chosen }) => {
+    const q = question(id);
+    const at = MODULES.findIndex((m) => m.id === q.module);
+    return el('li', {}, el('strong', { textContent: q.text }),
+      el('p', { textContent: chosen === null ? 'Ficou sem resposta.' : `Respondeu: ${q.options[chosen]}` }),
+      el('p', { textContent: `Certa: ${q.options[0]}` }), el('p', { className: 'help', textContent: q.why }),
+      ...(withModule ? [el('p', {}, link(`#${q.module}`, `Reler o módulo ${at + 1}: ${MODULES[at].title}`))] : []));
+  }));
 }
 
 function examIntro() {
@@ -316,12 +342,7 @@ function result(r) {
     el('section', {}, el('h2', { textContent: 'Por módulo' }),
       el('ul', { className: 'scores' }, ...Object.entries(r.byModule).map(([id, s]) => el('li', {}, link(`#${id}`, name(id)), el('span', { textContent: `${s.right} em ${s.total}` }))))),
     ...(r.wrong.length ? [el('section', {}, el('h2', { textContent: 'O que rever' }),
-      el('ul', { className: 'review' }, ...r.wrong.map(({ id, chosen }) => {
-        const q = question(id);
-        return el('li', {}, el('strong', { textContent: q.text }),
-          el('p', { textContent: chosen === null ? 'Ficou sem resposta.' : `Respondeu: ${q.options[chosen]}` }),
-          el('p', { textContent: `Certa: ${q.options[0]}` }), el('p', { className: 'help', textContent: q.why }));
-      })))] : []));
+      review(r.wrong, true))] : []));
 }
 
 function route() {
@@ -333,5 +354,7 @@ function route() {
   if (m) return part === 'quiz' ? quiz(m) : lesson(m, part);
   return home();
 }
-route();
+const opened = route();
+// Quem entra por uma ligação a uma secção começa aí também com o teclado e o leitor de ecrã.
+if (location.hash.includes('/')) opened.focus({ preventScroll: true });
 addEventListener('hashchange', () => route().focus({ preventScroll: true }));

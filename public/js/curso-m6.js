@@ -61,6 +61,7 @@ export default {
       after: 'Só marido, só mulher',
       story: 'Marco e Lia, ambos com 39 anos, dizem que “falta o ar” na relação. Vêm os dois e colocam-se a si próprios com figuras.',
       clients: ['Marco', 'Lia'],
+      think: 'Estão encostados. Parece-lhe uma imagem de proximidade? O que vê cada um deles?',
       frames: [
         ['Muito perto, sem se verem', [['Marco', 'homem', 0.45, 0, 0], ['Lia', 'mulher', -0.55, 0.1, 0]], 'Lia encosta-se a Marco e sente calor. Marco sente um peso no ombro. Os dois olham em frente e nenhum vê o outro.'],
         ['Um passo entre os dois', [['Marco', 'homem', 1.1, 0, 'Lia'], ['Lia', 'mulher', -1.1, 0, 'Marco']], 'Marco diz: “Sou só o teu marido.” Lia endireita-se: “Assim consigo ver-te. E fico com medo.”'],
@@ -73,6 +74,7 @@ export default {
       after: 'Quem veio antes',
       story: 'Clara, 44 anos, não se entende com a filha de Jorge, de 14. Fala sempre de “a outra” quando se refere à mãe da rapariga.',
       clients: ['Clara'],
+      think: 'A filha olha para Clara. De quem estará ela a guardar o lugar?',
       frames: [
         ['“A outra” não está', [['Jorge', 'homem', 0, -0.4, 'Clara'], ['Clara', 'mulher', -1.6, 0, 'Jorge'], ['Filha', 'menina', 1.4, 0.8, 'Clara']], 'A filha olha para Clara, de lado. Clara diz: “Parece que me está a vigiar.”'],
         ['Com nome e com lugar', [['Jorge', 'homem', -0.4, -0.6, 'Clara'], ['Clara', 'mulher', -1.9, 0.2, 'Helena'], ['Filha', 'menina', 1.9, 0.6, 'Helena'], ['Helena', 'mulher', 2.8, -0.4, 'Filha']], 'O terapeuta pergunta o nome: Helena. Clara diz-lhe: “És a mãe dela. Vieste antes de mim.” A filha deixa de olhar para Clara e aproxima-se da mãe.'],

@@ -725,10 +725,17 @@ function renderPractice() {
   allDone = done === total;
 }
 
+// Quem vem de uma lição do curso volta à mesma lição.
+const course = PRACTICE_ONLY && practising ? /^m\d+\/\d+$/.exec(new URLSearchParams(location.search).get('curso') ?? '')?.[0] : null;
+if (course) {
+  $('leavePractice').textContent = 'Voltar ao curso';
+  $('courseBack').hidden = false;
+  $('courseBack').addEventListener('click', leavePractice);
+}
 function leavePractice() {
   save();
   leave();
-  location.href = PATHS.practice;
+  location.href = course ? `curso.html#${course}` : PATHS.practice;
 }
 $('leavePractice').addEventListener('click', leavePractice);
 $('restart').addEventListener('click', () => {

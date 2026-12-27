@@ -91,6 +91,22 @@
 .frames figure:only-child { max-width: 24rem; }
 .frames figcaption { display: grid; gap: 0.25rem; }
 .lesson { border-top: 1px solid var(--line); padding-top: 0.875rem; }
+.think { font: 500 1.25rem/1.35 'Alegreya', serif; color: var(--felt-deep); }
+.think strong { font: 700 1rem/1.4 'Alegreya Sans', sans-serif; display: block; color: var(--ink); }
+.lesson:focus { outline: none; }
+#note { width: 100%; box-sizing: border-box; padding: 0.75rem 0.875rem; border: 1px solid #7f938c; border-radius: 10px; background: #fff; font: inherit; color: inherit; resize: vertical; field-sizing: content; min-height: 7rem; max-height: 24rem; }
+.own-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.next { display: inline-flex; align-items: center; min-height: 48px; color: var(--felt-deep); font-weight: 700; }
+.again > .review { margin-top: 0.5rem; }
+.again .review li { background: none; padding: 0.875rem 0; border-radius: 0; border-top: 1px solid var(--line); }
+.gloss { display: inline; padding: 0; text-align: inherit; line-height: inherit; text-decoration: underline dotted; text-decoration-thickness: 2px; text-decoration-color: var(--felt); text-underline-offset: 0.2em; }
+.gloss-box { position: fixed; inset: auto 1rem 1rem; width: auto; max-width: 30rem; margin: 0 auto; padding: 1rem 1.25rem; border: 0; border-radius: 16px; background: var(--felt-deep); color: #fff; box-shadow: 0 8px 32px #1d2c2b66; }
+.gloss-box strong { display: block; font: 500 1.375rem/1.2 'Alegreya', serif; margin-bottom: 0.25rem; }
+@media screen {
+  .closed .frames { grid-template-columns: minmax(0, 28rem); }
+  .closed .frames figure:nth-child(n + 2), .closed .lesson { display: none; }
+}
+@media (max-width: 25rem) { .top nav { margin-left: -0.5rem; } .top nav .plain { padding-inline: 0.5rem; } }
 .field { width: 100%; height: auto; display: block; stroke: none; }
 .field .ground { fill: var(--felt); }
 .field .gaze { fill: #ffffff40; }
@@ -152,6 +168,9 @@
   body { background: #fff; }
   .top, .noprint, .contents, .reading-bar { display: none !important; }
   .frames.off { display: grid; }
+  .think { display: none; }
+  .gloss { text-decoration: none; }
+  #note { border: 0; padding: 0; min-height: 0; resize: none; }
   .steps li::before, .care { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .care { break-inside: avoid; }
   #course { max-width: none; margin: 0; padding: 0; }

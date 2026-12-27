@@ -73,6 +73,7 @@ export default {
       after: 'Factos, observações e interpretações',
       story: 'Num exercício, três alunos olham para o campo colocado por Hugo, 29 anos, e dizem o que veem.',
       clients: ['Hugo'],
+      think: 'Descreva este campo numa frase. Usou alguma palavra que não se vê na imagem?',
       frames: [
         ['O campo de Hugo', [['Mãe', 'mulher', -1.6, -0.4, 'Hugo'], ['Pai', 'homem', 2.4, -1.2, 45], ['Hugo', 'homem', -0.4, 0.6, 'Pai']], 'A primeira aluna diz: “O pai abandonou-os.” O segundo diz: “A mãe controla o filho.” A terceira diz: “A mãe olha para o Hugo, o Hugo olha para o pai e o pai olha para fora.”'],
         ['O que mostrou a pergunta seguinte', [['Mãe', 'mulher', -1.6, -0.4, 'Hugo'], ['Pai', 'homem', 2.4, -1.2, 'Avô'], ['Hugo', 'homem', -0.4, 0.6, 'Pai'], ['Avô', 'homem', 3.6, 0.2, 'Pai', 'deitado']], 'O terapeuta pergunta para onde olha o pai. Hugo lembra-se: “O meu avô morreu quando ele tinha catorze anos.” Coloca-se o avô.'],
@@ -84,6 +85,7 @@ export default {
       after: 'Observar com método',
       story: 'Sara, 45 anos, queixa-se de cansaço em casa. O terapeuta pensa que falta apoio dos pais dela e coloca-os atrás.',
       clients: ['Sara'],
+      think: 'Os pais estão atrás de Sara. Que efeito espera que isso tenha nela? E se ela disser o contrário?',
       frames: [
         ['Com os pais atrás', [['Sara', 'mulher', 0, 0.6, 0], ['Mãe', 'mulher', -0.7, -1.2, 'Sara'], ['Pai', 'homem', 0.7, -1.2, 'Sara']], 'O terapeuta espera alívio. Sara diz: “Sinto-me empurrada. Ainda mais cansada.”'],
         ['Voltar atrás e perguntar', [['Sara', 'mulher', -0.8, 0.4, 'Companheira'], ['Companheira', 'mulher', 1, 0.4, 'Sara'], ['Mãe', 'mulher', -1.6, -2, 'Sara'], ['Pai', 'homem', -0.2, -2, 'Sara']], 'O terapeuta afasta os pais e pergunta quem falta. “A minha companheira. Ainda não lhe disse que não aguento.”'],

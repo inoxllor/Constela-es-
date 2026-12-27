@@ -43,8 +43,10 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await shot(`curso-exemplos-${device}`);
     const card = page.locator('.example', { hasText: 'A tia Lurdes' });
     assert.equal(await card.locator('.frames .focus').count(), 3, 'a cliente tem contorno duplo em cada imagem');
-    assert.deepEqual(await page.locator('.legend li').allInnerTexts(), ['Cliente', 'Mulher', 'Homem']);
+    assert.deepEqual(await card.locator('.legend li').allInnerTexts(), ['Cliente', 'Mulher', 'Homem']);
     const spot = () => card.locator('.stage .name', { hasText: 'Lurdes' }).getAttribute('x');
+    assert.equal(await card.locator('.frames figure:visible').count(), 1, 'só a imagem de partida antes de pensar');
+    await shot(`curso-pensar-${device}`);
     await card.locator('text=Ver o movimento').click();
     await card.locator('.stage >> text=A tia entra, longe').waitFor();
     assert.ok(await card.locator('.stage svg').evaluate((s) => { const r = s.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'o campo ficou fora do ecrã');
@@ -60,6 +62,19 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     assert.equal(await card.locator('.frames:visible').count(), 1);
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForFunction(() => document.querySelector('.reading-bar').style.transform === 'scaleX(1)');
+    // Termo explicado na lição, notas guardadas e no resumo, exercício com volta à lição
+    await page.goto(`${site}curso.html#m4`);
+    await page.click('.gloss >> nth=0');
+    await page.waitForSelector('.gloss-box:popover-open');
+    await shot(`curso-termo-${device}`);
+    await page.keyboard.press('Escape');
+    await page.fill('#note', 'A minha avó Rosa');
+    await page.click('a[href*="pratica.p"] >> nth=0');
+    await page.click('#courseBack');
+    await page.waitForFunction(() => document.activeElement.textContent === 'Praticar no campo');
+    assert.equal(await page.inputValue('#note'), 'A minha avó Rosa');
+    await page.click('a:has-text("Resumo do módulo")');
+    await page.waitForSelector('.own-note:has-text("A minha avó Rosa")');
     await page.goto(`${site}curso.html#glossario`);
     await heading('Glossário');
     await shot(`curso-glossario-${device}`);
@@ -86,12 +101,20 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     for (let i = 0; i < 10; i++) {
       await page.waitForSelector(`text=Pergunta ${i + 1} de 10`);
       await page.check(`.choice input[value="${i ? 0 : 2}"]`);
-      await page.click('text=Responder');
+      await page.click('.actions >> text=Responder');
       await page.waitForSelector(i ? '.feedback >> text=Certo.' : '.feedback >> text=A resposta certa é');
       if (!i) await shot(`curso-quiz-${device}`);
-      await page.click(i < 9 ? 'text=Pergunta seguinte' : 'text=Ver o resultado');
+      if (i === 4) {
+        await page.reload();
+        await page.waitForSelector('text=Pergunta 6 de 10');
+        continue;
+      }
+      await page.click(`.actions >> text=${i < 9 ? 'Pergunta seguinte' : 'Ver o resultado'}`);
     }
     await page.waitForSelector('text=9 em 10');
+    await page.click('text=Rever a resposta errada');
+    assert.equal(await page.locator('.review li:visible').count(), 1);
+    await shot(`curso-fim-quiz-${device}`);
     await page.click('text=Módulos');
     await page.waitForSelector('.modules >> text=Melhor quiz: 9 em 10');
 

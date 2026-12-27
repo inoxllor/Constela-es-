@@ -2,6 +2,7 @@
 import { bullets, button, el, link, rich } from './curso-dom.js';
 import FICHAS from './curso-fichas.js';
 import TERMS from './curso-glossario.js';
+import { read } from './curso-progresso.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const simple = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -52,6 +53,7 @@ const lines = (label, n) => el('div', { className: 'lines' }, ...(label ? [el('p
 function block(b) {
   if (typeof b === 'string') return el('p', {}, ...rich(b));
   if (b.list) return bullets(b.list);
+  if (b.note) return el('p', { className: 'own-note', textContent: b.note });
   if (b.check) return el('ul', { className: 'checks' }, ...b.check.map((t) => el('li', { textContent: t })));
   if (b.lines) return lines(...b.lines);
   if (b.draw) return draw(b.draw);
@@ -61,7 +63,7 @@ function block(b) {
 }
 const moduleSheet = (m, i) => ({ id: m.id, title: m.title, line: `Resumo do módulo ${i + 1}`, back: [`#${m.id}`, 'Voltar ao módulo'], parts: [
   ['A reter', [{ list: m.sheet.keep }]], ['Perguntas que ajudam', [{ list: m.sheet.ask }]], ['Cuidado', [m.sheet.care]],
-  ['Exercício', [{ lines: [m.sheet.task, 6] }]], ['As minhas notas', [{ lines: ['', 5] }]],
+  ['Exercício', [{ lines: [m.sheet.task, 6] }]], ['As minhas notas', [...(read().notes[m.id]?.trim() ? [{ note: read().notes[m.id].trim() }] : []), { lines: ['', 5] }]],
 ] });
 
 function sheet(s, show) {
