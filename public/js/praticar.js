@@ -1,4 +1,8 @@
-import { CASES, LEVELS, startObjects } from './casos.js';
+import { card, day } from './cartao.js';
+import { CASES } from './casos.js';
+import { el, link } from './curso-dom.js';
+import { isPass, read } from './curso-progresso.js';
+import { scene } from './entrada-campo.js';
 import { LESSONS } from './licoes.js';
 import { map } from './mapa.js';
 import { PATHS, PRACTICE_ONLY } from './site.js';
@@ -6,23 +10,8 @@ import { importStudy, practice, studies, token } from './store.js';
 
 if (!PRACTICE_ONLY && !token.get()) location.replace('/entrar');
 
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
-
-function card(c, past) {
-  const text = el('div', {}, el('h3', { textContent: c.title }), el('p', { textContent: c.line }));
-  if (past) text.append(el('p', { className: 'state', textContent: `${c.steps ? 'Concluída' : 'Praticado'} a ${new Date(past.doneAt).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}` }));
-  const item = el('li', { className: 'case' }, el('a', { href: `${PATHS.session}#pratica.p.${c.id}` }, map(startObjects(c)), text));
-  if (past?.note) item.append(el('details', {}, el('summary', { textContent: 'A sua nota' }), el('p', { textContent: past.note })));
-  return item;
-}
-
 function studyCard(s) {
   const count = s.objects.length === 1 ? '1 representante' : `${s.objects.length} representantes`;
-  const day = new Date(s.savedAt).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' });
   const remove = el('button', { type: 'button', className: 'plain danger', textContent: 'Apagar' });
   remove.addEventListener('click', () => {
     // O segundo toque confirma.
@@ -31,7 +20,7 @@ function studyCard(s) {
     remove.textContent = 'Apagar mesmo?';
   });
   return el('li', { className: 'case' }, el('a', { href: `${PATHS.session}#pratica.p.${s.id}` }, map(s.objects),
-    el('div', {}, el('h3', { textContent: s.name || 'Estudo sem nome' }), el('p', { className: 'help', textContent: `${day} · ${count}${s.comment ? ' · com comentário' : ''}` }))),
+    el('div', {}, el('h3', { textContent: s.name || 'Estudo sem nome' }), el('p', { className: 'help', textContent: `${day(s.savedAt)} · ${count}${s.comment ? ' · com comentário' : ''}` }))),
   ...(s.note ? [el('details', {}, el('summary', { textContent: 'A sua nota' }), el('p', { textContent: s.note }))] : []), remove);
 }
 
@@ -45,13 +34,36 @@ document.getElementById('studyFile').addEventListener('change', async (e) => {
   try { location.href = `${PATHS.session}#pratica.p.${(await importStudy(file)).id}`; } catch (err) { document.getElementById('studyNote').textContent = err.message; }
 });
 
+/** O que ficou a meio: o curso, o último estudo e o próximo caso. */
+function unfinished(done) {
+  const list = [];
+  const { place, quiz } = read();
+  if (PRACTICE_ONLY && place) {
+    const q = quiz[place];
+    const name = place.startsWith('e') ? `módulo opcional ${place.slice(1)}` : `módulo ${place.slice(1)}`;
+    list.push(q && isPass(q.best, q.total) ? [PATHS.course, 'Continuar o curso'] : [`${PATHS.course}#${place}`, `Curso, ${name}`]);
+  }
+  const [study] = studies.all();
+  if (study) list.push([`${PATHS.session}#pratica.p.${study.id}`, `Estudo: ${study.name || 'sem nome'}`]);
+  const next = CASES.find((c) => !done[c.id]);
+  if (next && CASES.some((c) => done[c.id])) list.push([`${PATHS.session}#pratica.p.${next.id}`, `Próximo caso: ${next.title}`]);
+  return list;
+}
+
+const first = document.getElementById('first');
+first.href = `${PATHS.session}#pratica.p.${LESSONS[0].id}`;
+document.getElementById('learn').href = PATHS.course;
+document.getElementById('caseCount').textContent = `${CASES.length} casos inventados, em que os representantes dizem o que sentem.`;
+document.getElementById('scene').append(...scene());
+
 function render() {
   document.getElementById('studies').replaceChildren(...studies.all().map(studyCard));
   const done = practice.all();
   document.getElementById('lessons').replaceChildren(...LESSONS.map((l) => card(l, done[l.id])));
-  document.getElementById('cases').replaceChildren(...LEVELS.map((level) => el('section', {},
-    el('h2', { textContent: level }),
-    el('ul', { className: 'cases' }, ...CASES.filter((c) => c.level === level).map((c) => card(c, done[c.id]))))));
+  const open = unfinished(done);
+  document.getElementById('start').replaceChildren(...(open.length
+    ? [el('h2', { textContent: 'Continuar onde ficou' }), el('ul', {}, ...open.map(([href, text], i) => el('li', {}, link(href, text, i ? 'ghost' : 'primary light'))))]
+    : [first]));
 }
 render();
 // Ao voltar atrás, o navegador pode mostrar a página tal como estava.

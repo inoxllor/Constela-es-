@@ -12,7 +12,7 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     const heading = (text) => page.waitForSelector(`h1:text-is("${text}")`);
 
     await page.goto(site);
-    await page.click('text=Abrir o curso');
+    await page.click('.doors >> text=Aprender');
     await heading('Curso de introdução às constelações familiares');
     assert.equal(await page.locator('ol.modules li').count(), 10);
     assert.equal(await page.title(), 'Curso de introdução às constelações familiares');
@@ -23,7 +23,7 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await shot(`curso-inicio-movido-${device}`);
     await page.click('text=Começar o curso');
     await heading('Origens e contexto');
-    await page.click('.top >> text=Módulos');
+    await page.click('.subnav >> text=Módulos');
     await page.waitForSelector('text=Continuar no módulo 1');
     for (let i = 1; i <= 10; i++) {
       await page.goto(`${site}curso.html#m${i}`);

@@ -18,6 +18,7 @@ test('praticar sozinho: caso guiado e campo livre', { timeout: 110000 }, async (
 
   await host.goto(`${base}/painel`);
   await host.click('nav >> text=Praticar');
+  await host.click('.doors >> text=Praticar');
   await host.waitForSelector('text=Costas com costas');
   await shot(host, 'praticar-computador');
   await host.click('text=Costas com costas');
@@ -58,6 +59,7 @@ test('praticar sozinho: caso guiado e campo livre', { timeout: 110000 }, async (
   await host.waitForSelector('text=Tive pressa.');
 
   // Campo livre: coloca-se o que se quiser e o estudo fica guardado
+  await host.click('.menu >> text=Praticar');
   await host.click('#free');
   await host.waitForSelector('#caseBox >> text=O campo ainda está vazio');
   await put(host, 'Mãe', 480, 400, 90, 0);
@@ -88,6 +90,7 @@ test('praticar sozinho: caso guiado e campo livre', { timeout: 110000 }, async (
   await host.click('#studies >> text=Apagar');
   await host.click('text=Apagar mesmo?');
   await until(host, () => !document.querySelector('#studies li'));
+  await host.click('.menu >> text=Casos');
   await host.click('text=O luto da avó');
   await host.waitForSelector('#caseBox >> text=Que dinâmica');
   await shot(host, 'caso-telemovel');

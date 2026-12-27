@@ -57,10 +57,12 @@ function frameBoxOf(people, padX, padZ) {
   return [x - padX / 2, z - padZ / 2, Math.max(...xs) - x + padX, Math.max(...zs) - z + padZ];
 }
 
+/** Temas, lugares e objetos: um hexágono. */
+export const THING = 'M-.18-.32H.18L.37 0L.18 .32H-.18L-.37 0Z';
 const male = (kind) => kind === 'homem' || kind === 'menino';
 const female = (kind) => kind === 'mulher' || kind === 'menina';
 /** Contorno como nos genogramas: homem em quadrado, mulher em círculo, sexo por indicar em losango. */
-function outline(kind, r, attrs) {
+export function outline(kind, r, attrs) {
   if (male(kind)) return make('rect', { x: -r, y: -r, width: 2 * r, height: 2 * r, ...attrs });
   if (female(kind)) return make('circle', { r, ...attrs });
   return make('path', { d: `M0 ${-1.25 * r}L${1.25 * r} 0L0 ${1.25 * r}L${-1.25 * r} 0Z`, ...attrs });
@@ -73,7 +75,7 @@ export function body(p) {
   const g = make('g', {}, turns);
   const fill = KINDS[p.kind].color;
   const tone = p.client ? 'body client' : 'body';
-  if (!p.person) g.append(make('path', { d: 'M-.18-.32H.18L.37 0L.18 .32H-.18L-.37 0Z', class: 'body thing' }));
+  if (!p.person) g.append(make('path', { d: THING, class: 'body thing' }));
   else if (p.pose === 'deitado') turns.append(make('rect', { x: -0.22, y: -0.55, width: 0.44, height: 1.1, rx: male(p.kind) ? 0.02 : 0.22, fill, class: `${tone} lying` }));
   else {
     const reach = p.pose === 'baixo' ? 0.75 : 1.1;

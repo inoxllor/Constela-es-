@@ -1,0 +1,24 @@
+/* Imagens do campo vistas de cima: curso, entrada e casos. */
+.field { width: 100%; height: auto; display: block; stroke: none; }
+.field .ground { fill: var(--felt); }
+.field .gaze { fill: #ffffff40; }
+.field .body { stroke: #f7f8f4; stroke-width: 0.05; }
+.field .client { fill: var(--candle); }
+.field .focus { fill: var(--felt); stroke: #f7f8f4; stroke-width: 0.05; }
+.field .thing { fill: #c3cec8; }
+.field .lying { opacity: 0.8; stroke-dasharray: 0.12 0.08; }
+.field .trail { fill: none; stroke: #ffffffa0; stroke-width: 0.04; stroke-dasharray: 0.1 0.1; }
+.field .name { font: 700 0.36px 'Alegreya Sans', sans-serif; fill: #fff; text-anchor: middle; paint-order: stroke; stroke: var(--felt-deep); stroke-width: 0.1; stroke-linejoin: round; }
+.thumb { background: var(--felt); border-radius: 10px; }
+
+/* Abertura com o campo em movimento: entrada e curso. */
+.hero { background: var(--felt); color: #fff; border-radius: 24px; padding: 1.75rem 1.25rem 1.25rem; }
+.hero-text { display: grid; gap: 1rem; justify-items: start; align-content: center; }
+.hero-field { display: grid; gap: 0.75rem; }
+.hero-say { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.hero-say p { flex: 1 1 14rem; min-height: 3em; }
+.hero .ground { fill: none; }
+.primary.light { background: #fff; color: var(--felt-deep); }
+.primary.light:hover { background: #e5ebe4; }
+.ghost { min-height: 44px; padding: 0.375rem 1rem; border: 1px solid #ffffff90; border-radius: 10px; font-weight: 500; }
+.ghost:hover { background: #ffffff1f; }

@@ -954,7 +954,7 @@ if (course) {
 function leavePractice() {
   save();
   leave();
-  location.href = course ? `curso.html#${course}` : PATHS.practice;
+  location.href = course ? `curso.html#${course}` : practiceCase && !lesson ? PATHS.cases : PATHS.practice;
 }
 $('leavePractice').addEventListener('click', leavePractice);
 $('restart').addEventListener('click', () => {

@@ -9,7 +9,7 @@ test('ler, parar, silenciar e comentar', { timeout: 200000 }, async (t) => {
   const box = (text) => page.waitForSelector(`#caseBox >> text=${text}`);
   const list = () => page.evaluate(() => window.__sessao.field.list());
 
-  await page.goto(site);
+  await page.goto(`${site}casos.html`);
   await shot('praticar-casos');
   await page.click('text=Duas famílias, uma vida');
   await box('Este caso não tem uma resposta certa');
@@ -19,7 +19,7 @@ test('ler, parar, silenciar e comentar', { timeout: 200000 }, async (t) => {
   await shot('caso-leituras');
   assert.equal((await list()).find((o) => o.label === 'Cliente').color, '#d79b2b', 'o cliente é amarelo');
 
-  await page.goto(site);
+  await page.goto(`${site}casos.html`);
   await page.click('text=O pedido de Rita');
   await page.click('.option >> text=Coloco o casal');
   await page.waitForSelector('.hint >> text=divide com Rita');
