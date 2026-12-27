@@ -99,6 +99,12 @@
 .next { display: inline-flex; align-items: center; min-height: 48px; color: var(--felt-deep); font-weight: 700; }
 .again > .review { margin-top: 0.5rem; }
 .again .review li { background: none; padding: 0.875rem 0; border-radius: 0; border-top: 1px solid var(--line); }
+.listen { justify-items: stretch; }
+.listen audio { width: 100%; }
+.listen .note:empty { display: none; }
+.listen .actions { margin-left: -0.875rem; }
+.transcript summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--felt-deep); }
+.transcript div { display: grid; gap: 0.625rem; }
 .gloss { display: inline; padding: 0; text-align: inherit; line-height: inherit; text-decoration: underline dotted; text-decoration-thickness: 2px; text-decoration-color: var(--felt); text-underline-offset: 0.2em; }
 .gloss-box { position: fixed; inset: auto 1rem 1rem; width: auto; max-width: 30rem; margin: 0 auto; padding: 1rem 1.25rem; border: 0; border-radius: 16px; background: var(--felt-deep); color: #fff; box-shadow: 0 8px 32px #1d2c2b66; }
 .gloss-box strong { display: block; font: 500 1.375rem/1.2 'Alegreya', serif; margin-bottom: 0.25rem; }
