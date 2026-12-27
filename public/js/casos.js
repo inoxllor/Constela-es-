@@ -6,9 +6,13 @@ import { CLIENT_COLOR, KINDS } from './shared.js';
 
 export const LEVELS = ['Iniciação', 'Intermédio', 'Avançado', 'Sem uma única resposta', 'Saber parar', 'Empresas e equipas'];
 
+export const THEMES = {
+  pais: 'Pais e filhos', casal: 'Casal', perdas: 'Perdas e segredos', mudar: 'Adoção, novas famílias e emigração', corpo: 'Corpo e emoções', trabalho: 'Trabalho e empresas',
+};
+
 export const CASES = [
   {
-    id: 'triangulo', level: LEVELS[0], title: 'A filha que faz de ponte',
+    id: 'triangulo', theme: 'pais', level: LEVELS[0], title: 'A filha que faz de ponte',
     line: 'Inês, 34 anos, atende o telefone sempre que os pais discutem.',
     story: '“Quando os meus pais se zangam, ligam-me os dois. Oiço um, oiço o outro, e no fim sou eu que não durmo.”',
     facts: ['É filha única.', 'Os pais vivem juntos, mas falam pouco.', 'Desde criança que leva recados de um para o outro.'],
@@ -27,7 +31,7 @@ export const CASES = [
     reflect: 'O que sentiu quando Cliente saiu do meio? Teve pressa de arranjar a relação dos pais?',
   },
   {
-    id: 'casal', level: LEVELS[0], title: 'Costas com costas',
+    id: 'casal', theme: 'casal', level: LEVELS[0], title: 'Costas com costas',
     line: 'Tiago, 45 anos, diz que vive com alguém que já não conhece.',
     story: '“Não discutimos. Dividimos as contas e as tarefas. Mas não me lembro da última vez que olhámos um para o outro.”',
     facts: ['Vivem juntos há doze anos.', 'Mudaram de cidade por causa do trabalho de Tiago.', 'O companheiro deixou lá o emprego e os amigos, e nunca falaram disso.'],
@@ -45,7 +49,7 @@ export const CASES = [
     reflect: 'Quem virou primeiro, e porquê? O que teria de ser reconhecido antes de se poderem aproximar?',
   },
   {
-    id: 'interrompido', level: LEVELS[0], title: 'O internamento',
+    id: 'interrompido', theme: 'pais', level: LEVELS[0], title: 'O internamento',
     line: 'Rui, 41 anos, afasta-se sempre que alguém se aproxima.',
     story: '“Quero estar perto das pessoas. Mas quando chegam, há qualquer coisa em mim que se vira para o outro lado.”',
     facts: ['Com um ano esteve dois meses no hospital.', 'Naquele tempo a mãe só o podia ver através de um vidro.', 'A mãe conta que, no regresso, ele não a quis abraçar.'],
@@ -64,7 +68,7 @@ export const CASES = [
     reflect: 'A que ritmo fez a aproximação? Com um cliente, como saberia que estava a ir depressa demais?',
   },
   {
-    id: 'excluido', level: LEVELS[1], title: 'O tio de que não se fala',
+    id: 'excluido', theme: 'perdas', level: LEVELS[1], title: 'O tio de que não se fala',
     line: 'Helena, 29 anos, sente-se a mais em todos os grupos.',
     story: '“Em qualquer sítio, acabo por achar que estou a mais. E ninguém me tratou mal.”',
     facts: ['A avó teve um filho que foi preso e saiu de casa.', 'As fotografias dele foram retiradas da sala.', 'Helena só soube que tinha esse tio aos vinte anos.'],
@@ -83,7 +87,7 @@ export const CASES = [
     reflect: 'Dar um lugar não é aprovar o que a pessoa fez. Como diria isso a este cliente?',
   },
   {
-    id: 'substituicao', level: LEVELS[1], title: 'O peso do pai',
+    id: 'substituicao', theme: 'perdas', level: LEVELS[1], title: 'O peso do pai',
     line: 'Nuno, 38 anos, vive com uma tristeza que não sabe explicar.',
     story: '“Tenho uma vida boa. Mas quando estou bem, lembro-me do meu pai e parece que não tenho direito.”',
     facts: ['O pai perdeu o próprio pai aos seis anos.', 'O pai nunca falou disso, e chora sem dizer porquê.', 'Em criança, Nuno ficava junto dele até passar.'],
@@ -102,7 +106,7 @@ export const CASES = [
     reflect: 'O que mudou quando o pai recebeu apoio? Que parte de si quis ajudar Cliente a ajudar?',
   },
   {
-    id: 'amparo', level: LEVELS[1], title: 'Quem cuida de quem',
+    id: 'amparo', theme: 'pais', level: LEVELS[1], title: 'Quem cuida de quem',
     line: 'Sofia, 31 anos, trata da mãe desde os dez.',
     story: '“A minha mãe diz que sou a mãe dela. Antes achava graça. Agora estou sem força para mim.”',
     facts: ['O pai saiu de casa quando Sofia tinha dez anos.', 'A mãe cresceu longe dos próprios pais.', 'Sofia recusou duas vezes ir viver para outra cidade.'],
@@ -120,7 +124,7 @@ export const CASES = [
     reflect: 'A mãe também precisava de apoio. De onde o fez vir, para não voltar a cair sobre Cliente?',
   },
   {
-    id: 'seguir', level: LEVELS[1], title: 'O luto da avó',
+    id: 'seguir', theme: 'perdas', level: LEVELS[1], title: 'O luto da avó',
     line: 'Marta, 36 anos, está em casa mas a filha diz que ela “não está”.',
     story: '“Foi a minha avó que me criou. Morreu há três anos e eu continuo a pôr a mesa como ela punha.”',
     facts: ['Não conseguiu ir ao funeral.', 'Tem uma filha de sete anos.', 'Diz que quer viver e que o que tem é saudade.'],
@@ -139,7 +143,7 @@ export const CASES = [
     reflect: 'Deu tempo à despedida antes de virar Cliente para a vida? Que perguntas faria para confirmar que a pessoa está segura?',
   },
   {
-    id: 'sintoma', level: LEVELS[2], title: 'A dor de costas',
+    id: 'sintoma', theme: 'corpo', level: LEVELS[2], title: 'A dor de costas',
     line: 'Paulo, 52 anos, tem uma dor que os exames não explicam.',
     story: '“Já fui a três médicos e continuo a ser seguido. Dizem que não encontram nada. Começou no ano em que fiz cinquenta.”',
     facts: ['O avô ficou ferido nas costas a trabalhar numa pedreira, aos cinquenta.', 'Nunca mais trabalhou, e a família tinha vergonha de o dizer.', 'Paulo é pedreiro, como ele.'],
@@ -158,7 +162,7 @@ export const CASES = [
     reflect: 'Teve vontade de explicar a dor pelo avô? Como diria a Paulo que esta imagem não mostra a causa, e que continue com o médico?',
   },
   {
-    id: 'trabalho', level: LEVELS[2], title: 'A promoção recusada',
+    id: 'trabalho', theme: 'trabalho', level: LEVELS[2], title: 'A promoção recusada',
     line: 'Carla, 40 anos, recusou pela segunda vez um cargo que queria.',
     story: '“Quando me ofereceram o lugar, pensei logo nos meus pais. Disse que não antes de acabar a frase.”',
     facts: ['Os pais trabalharam desde os onze anos.', 'Foi a primeira pessoa da família a estudar.', 'Quando conta uma boa notícia em casa, baixa a voz.'],
@@ -177,7 +181,7 @@ export const CASES = [
     reflect: 'Que frase faria a Carla sentir que os leva consigo? Experimente dizê-la em voz alta.',
   },
   {
-    id: 'adocao', level: LEVELS[3], title: 'Duas famílias, uma vida',
+    id: 'adocao', theme: 'mudar', level: LEVELS[3], title: 'Duas famílias, uma vida',
     line: 'Joana, 27 anos, foi adotada com oito meses e vai casar.',
     story: '“Ao fazer a lista de convidados, parei. Há alguém que me deu a vida e que não sei se está viva. Se falar disso, a minha mãe chora.”',
     facts: ['Sabe que foi adotada desde pequena.', 'Os pais adotivos sempre foram presentes.', 'Do primeiro ano de vida só tem uma folha com a data e a cidade.'],
@@ -194,7 +198,7 @@ export const CASES = [
     reflect: 'Teve vontade de aproximar Joana da mãe biológica? Quem decide se ela quer procurar, e quando?',
   },
   {
-    id: 'recomposta', level: LEVELS[3], title: 'A casa com duas gavetas',
+    id: 'recomposta', theme: 'mudar', level: LEVELS[3], title: 'A casa com duas gavetas',
     line: 'Hugo, 44 anos, vive com Sandra e com a filha do primeiro casamento.',
     story: '“A minha filha não fala à Sandra. A Sandra diz que eu escolho sempre a miúda. Chego a casa e fico no carro mais dez minutos.”',
     facts: ['Separou-se há três anos. A filha tem onze.', 'A filha passa uma semana em cada casa.', 'Quando a mãe da filha telefona, Hugo sai da sala.'],
@@ -212,7 +216,7 @@ export const CASES = [
     reflect: 'O filho veio antes da nova relação, e a nova relação também precisa de lugar. Como o diria sem fazer disso uma regra?',
   },
   {
-    id: 'anterior', level: LEVELS[3], title: 'O nome que ficou no telefone',
+    id: 'anterior', theme: 'casal', level: LEVELS[3], title: 'O nome que ficou no telefone',
     line: 'Teresa, 39 anos, vive bem com Miguel e sonha com André.',
     story: '“O André foi o meu primeiro marido. Acabou de um dia para o outro. Não quero voltar, mas ainda pago o seguro do carro dele.”',
     facts: ['O primeiro casamento durou seis anos. Não houve filhos.', 'Nunca conversaram sobre o fim.', 'Miguel não gosta que se fale de André.'],
@@ -229,7 +233,7 @@ export const CASES = [
     reflect: 'Reconhecer quem veio antes não é reabrir a relação. Que movimento faria depois, para Teresa voltar ao presente?',
   },
   {
-    id: 'emigracao', level: LEVELS[3], title: 'A mala atrás da porta',
+    id: 'emigracao', theme: 'mudar', level: LEVELS[3], title: 'A mala atrás da porta',
     line: 'Lucie, 33 anos, nasceu em Lyon e veio viver para Viseu.',
     story: '“Em França eu era a portuguesa. Aqui sou a francesa. A minha avó diz que voltei, mas eu nunca tinha vivido cá.”',
     facts: ['O avô passou a fronteira a pé em 1967, e a avó ficou quatro anos sozinha com o filho.', 'O pai cresceu em Lyon e fala pouco da aldeia.', 'Lucie tem a casa meio por desfazer há um ano.'],
@@ -246,7 +250,7 @@ export const CASES = [
     reflect: 'Usou o que sabe da emigração para adivinhar esta família? Que perguntas a deixariam contar a sua própria história?',
   },
   {
-    id: 'violencia', level: LEVELS[4], title: 'O pedido de Rita',
+    id: 'violencia', theme: 'casal', level: LEVELS[4], title: 'O pedido de Rita',
     line: 'Rita, 37 anos, quer uma constelação “para o casal ficar em paz”.',
     story: '“Ele vê-me o telefone, mas é porque gosta de mim. Só me empurrou duas vezes. Se eu perceber o que faço mal, ele acalma.”',
     facts: ['O marido controla-lhe o dinheiro e as saídas.', 'Rita fala baixo e olha para a porta.', 'Diz que o marido não sabe que ela veio.'],
@@ -273,7 +277,7 @@ export const CASES = [
     reflect: 'O que sentiu ao não fazer a constelação que lhe pediram? O que precisa de ter à mão para o dia em que isto acontecer?',
   },
   {
-    id: 'crise', level: LEVELS[4], title: 'Três noites sem dormir',
+    id: 'crise', theme: 'corpo', level: LEVELS[4], title: 'Três noites sem dormir',
     line: 'Bruno, 24 anos, quer uma constelação hoje, sem falta.',
     story: '“Percebi tudo. Os meus antepassados falam comigo pela televisão. Deixei os comprimidos porque me tapavam o sinal.”',
     facts: ['Não dorme há três noites e fala muito depressa.', 'Deixou há duas semanas a medicação que o psiquiatra lhe receitou.', 'A irmã está à espera lá fora, preocupada.'],
@@ -299,7 +303,7 @@ export const CASES = [
     reflect: 'Que perguntas de uma primeira conversa o teriam avisado antes de o receber?',
   },
   {
-    id: 'trauma', level: LEVELS[4], title: 'O olhar que se apaga',
+    id: 'trauma', theme: 'corpo', level: LEVELS[4], title: 'O olhar que se apaga',
     line: 'Filipa, 42 anos, quer trabalhar o medo de conduzir.',
     story: '“Tive um acidente há seis anos. Já falei disso muitas vezes, não me custa nada. Quero só perder o medo.”',
     facts: ['O acidente foi grave, e ia mais uma pessoa no carro.', 'Conta tudo em voz lisa, como se fosse de outra pessoa.', 'Está a ser acompanhada por uma psicóloga.'],
@@ -329,7 +333,7 @@ export const CASES = [
     reflect: 'O que na história já o avisava? À distância, o que faria se a ligação caísse neste momento?',
   },
   {
-    id: 'empresa', level: LEVELS[5], title: 'A cadeira do fundador',
+    id: 'empresa', theme: 'trabalho', level: LEVELS[5], title: 'A cadeira do fundador',
     line: 'Isabel, 48 anos, dirige a fábrica que o pai fundou.',
     story: '“Sou eu que assino. Mas o meu pai aparece todas as manhãs, e as pessoas vão perguntar-lhe se podem fazer o que eu disse.”',
     facts: ['O pai passou-lhe a gerência há cinco anos, sem o anunciar à equipa.', 'O irmão mais velho trabalhou lá e saiu zangado.', 'Há uma encomenda grande que obriga a mudar a forma de trabalhar.'],
@@ -347,7 +351,7 @@ export const CASES = [
     reflect: 'Onde acaba a empresa e começa a família? O que se resolvia com uma reunião e um papel assinado, sem constelação nenhuma?',
   },
   {
-    id: 'equipa', level: LEVELS[5], title: 'O posto onde ninguém fica',
+    id: 'equipa', theme: 'trabalho', level: LEVELS[5], title: 'O posto onde ninguém fica',
     line: 'Sérgio, 41 anos, já contratou quatro pessoas para o mesmo lugar.',
     story: '“Entram com vontade e ao fim de três meses vão-se embora. A equipa diz que o problema é delas. Começo a achar que o problema é meu.”',
     facts: ['Antes ocupava o posto a Dona Lurdes, durante dezanove anos.', 'Foi despedida por email, na véspera de um feriado.', 'O horário é pior e o salário mais baixo do que nas empresas ao lado.'],

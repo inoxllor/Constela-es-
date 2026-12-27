@@ -7,17 +7,20 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = join(ROOT, 'public');
 const MODULES = join(ROOT, 'node_modules');
 
-const PAGES = { 'praticar.html': 'index.html', 'sessao.html': 'sessao.html', 'frases.html': 'frases.html', 'guia.html': 'guia.html', 'curso.html': 'curso.html' };
+const PAGES = { 'praticar.html': 'index.html', 'casos.html': 'casos.html', 'sessao.html': 'sessao.html', 'frases.html': 'frases.html', 'guia.html': 'guia.html', 'curso.html': 'curso.html' };
 const SESSIONS = 'https://constelacoes.onrender.com/';
 // Sem servidor nem chamada: estes módulos não chegam à versão de prática.
 const REPLACED = {
   'site.js': `export const PRACTICE_ONLY = true;
-export const PATHS = { panel: './', session: 'sessao.html', practice: './' };
+export const PATHS = { panel: './', session: 'sessao.html', practice: './', cases: 'casos.html', course: 'curso.html' };
 `,
   'net.js': 'export const connect = () => { throw new Error(\'Sem servidor nesta versão\'); };\n',
   'call.js': 'const none = () => {};\nexport const createCall = () => ({ setTrack: none, setIce: none, setPeer: none, receive: none, setGroup: none, stop: none });\n',
   'media.js': 'export const createMedia = () => ({ preview: null, track: () => null, has: () => false, turnOn: async () => false, turnOff() {}, stop() {} });\n',
 };
+const MENU = [['./', 'Início', 'praticar.html'], ['curso.html', 'Curso'], ['casos.html', 'Casos'], ['frases.html', 'Frases'], ['guia.html', 'Guia']];
+/** O mesmo menu em todas as páginas, com a página atual marcada. */
+const menu = (name) => `<nav class="menu" aria-label="Site">${MENU.map(([href, text, from = href]) => `<a href="${href}" class="plain"${from === name ? ' aria-current="page"' : ''}>${text}</a>`).join('')}</nav>`;
 const CSP = "default-src 'self'; connect-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'self'";
 
 function swap(text, from, to) {
@@ -27,26 +30,21 @@ function swap(text, from, to) {
 
 function page(name, html) {
   let out = html.replace(/(href|src)="\/(js|css|img)\//g, '$1="$2/').replaceAll('href="/"', 'href="./"')
-    .replaceAll('href="/praticar"', 'href="./"').replaceAll('href="/guia"', 'href="guia.html"');
+    .replaceAll('href="/praticar"', 'href="./"').replaceAll('href="/guia"', 'href="guia.html"').replaceAll('href="/casos"', 'href="casos.html"');
   out = swap(out, '<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">`);
-  const back = '<a href="/painel" class="plain">Voltar ao painel</a>';
+  if (name !== 'sessao.html') {
+    if (!/<nav class="menu"/.test(out)) throw new Error(`Sem menu em ${name}`);
+    out = out.replace(/<nav class="menu"[\s\S]*?<\/nav>/, menu(name));
+  }
   if (name === 'praticar.html') {
-    out = swap(out, back, '<a href="frases.html" class="plain">Frases e soluções</a>');
-    out = swap(out, '<section>\n    <h2>Tutorial</h2>', `<section>
-    <h2>Curso de introdução</h2>
-    <p class="lead">Dez módulos sobre constelações familiares, com um quiz em cada um e um teste final de 50 perguntas. Há mais dois módulos opcionais: a história de Portugal nas famílias, e organizações.</p>
-    <p><a href="curso.html" class="primary">Abrir o curso</a></p>
-  </section>
-  <section>
-    <h2>Tutorial</h2>`);
-    out = swap(out, '<div id="cases"></div>', `<div id="cases"></div>
-  <section>
+    const end = '  <p class="help">Todos os casos';
+    out = swap(out, end, `  <section>
     <h2>Trabalhar com clientes</h2>
     <p class="lead">Este site é só para aprender e praticar. As sessões com clientes, com áudio e vídeo, fazem-se noutro site.</p>
     <p><a href="${SESSIONS}">Abrir o site das sessões</a></p>
-  </section>`);
+  </section>
+${end}`);
   }
-  if (name === 'frases.html') out = swap(out, back, '<a href="./" class="plain">Voltar à prática</a>');
   if (/(href|src)="\//.test(out)) throw new Error(`Endereço absoluto em ${name}`);
   return out;
 }

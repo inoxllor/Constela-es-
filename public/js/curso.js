@@ -382,6 +382,10 @@ function practiceReview() {
 
 function route() {
   const [id, part] = location.hash.slice(1).split('/');
+  for (const a of document.querySelectorAll('.subnav a')) {
+    if (a.hash.slice(1) === (ALL.some((x) => x.id === id) ? '' : id)) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
+  }
   const m = ALL.find((x) => x.id === id);
   if (id === 'pratica') return practiceReview();
   if (id === 'teste') return exam();

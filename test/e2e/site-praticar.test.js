@@ -8,6 +8,10 @@ test('praticar no GitHub Pages, no telemóvel', { timeout: 100000 }, async (t) =
 
   // Abre sem código de entrada e o tutorial reconhece os passos
   await page.goto(site);
+  // O campo da entrada anda sozinho e pode parar-se
+  await page.waitForSelector('.hero-say >> text=Aparece a avó', { timeout: 12000 });
+  await page.tap('text=Parar o movimento');
+  await page.waitForSelector('text=Ver o movimento');
   await shot('tutorial-inicio');
   await page.tap('text=Conhecer o campo');
   await page.waitForSelector('#caseBox >> text=Passo 1 de 7');
@@ -33,7 +37,7 @@ test('praticar no GitHub Pages, no telemóvel', { timeout: 100000 }, async (t) =
   await page.goto(site);
   await page.tap('text=Ler o guia');
   await page.waitForSelector('text=Receber o cliente');
-  await page.tap('text=Voltar à prática');
+  await page.tap('.menu >> text=Casos');
   await page.tap('text=Costas com costas');
   await page.tap('.option >> text=O casal não se vê');
   await page.waitForSelector('text=É essa a leitura proposta.');
@@ -41,7 +45,19 @@ test('praticar no GitHub Pages, no telemóvel', { timeout: 100000 }, async (t) =
   await shot('github-caso');
   await page.tap('text=Concluir a prática');
   await page.waitForSelector('text=/Praticado a/');
-  assert.equal(page.url(), site);
+  assert.equal(page.url(), `${site}casos.html`);
+  assert.match(await page.innerText('#count'), /18 casos\. Já praticou 1\./);
+  await page.selectOption('#theme', { label: 'Casal' });
+  assert.equal(await page.locator('#cases .case').count(), 3);
+  await page.check('#todo');
+  assert.equal(await page.locator('#cases .case').count(), 2);
+  await page.selectOption('#level', { label: 'Avançado' });
+  await page.reload();
+  await page.waitForSelector('text=Não há casos com esta combinação');
+  await page.tap('text=Mostrar todos os casos');
+  assert.equal(await page.locator('#cases .case').count(), 18);
+  await page.tap('.menu >> text=Início');
+  await page.waitForSelector('#start >> text=Próximo caso: A filha que faz de ponte');
 
   await page.tap('#free');
   await page.waitForSelector('#caseBox >> text=O campo ainda está vazio');
@@ -55,9 +71,11 @@ test('praticar no GitHub Pages, no telemóvel', { timeout: 100000 }, async (t) =
   await page.waitForSelector('#studies >> text=1 representante');
   await shot('github-inicio');
 
-  await page.tap('text=Frases e soluções');
+  await page.waitForSelector('#start >> text=Estudo: sem nome');
+  await page.tap('.menu >> text=Frases');
   await page.waitForSelector('#base >> text=Filho entre os pais');
-  await page.tap('text=Voltar à prática');
+  assert.equal(await page.innerText('.menu [aria-current]'), 'Frases');
+  await page.tap('.menu >> text=Início');
   await page.waitForSelector('#studies li');
 
   // Um endereço de sessão real não tem para onde ir aqui

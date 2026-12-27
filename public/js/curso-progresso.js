@@ -1,5 +1,9 @@
 // O progresso do aluno, só neste navegador.
 const KEY = 'curso';
+/** Parte de respostas certas para passar num quiz ou no teste. */
+export const PASS = 0.7;
+export const isPass = (right, total) => right >= Math.ceil(total * PASS);
+
 const EMPTY = { place: null, quiz: {}, seenQuiz: {}, seenExam: {}, exam: null, results: [], open: {}, notes: {}, audio: {} };
 let memory = null;
 

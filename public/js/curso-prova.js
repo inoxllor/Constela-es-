@@ -1,9 +1,9 @@
 // Sorteio e correção dos quizzes e do teste final. Sem DOM.
+import { isPass, PASS } from './curso-progresso.js';
 import { ALL, MODULES } from './curso-modulos.js';
 
 export const QUIZ_SIZE = 10;
 export const EXAM_SIZE = 50;
-export const PASS = 0.7;
 
 // Pergunta: { id, module, text, options, why }. options[0] é a certa; `order` diz como aparecem.
 export const BANK = ALL.flatMap((m) => m.questions.map(([text, ...rest], i) => (
@@ -40,7 +40,6 @@ export const drawQuiz = (moduleId, seen = {}) => paper(pick(BANK.filter((q) => q
 export const drawExam = (seen = {}) =>
   paper(MODULES.flatMap((m) => pick(BANK.filter((q) => q.module === m.id), EXAM_SIZE / MODULES.length, seen)));
 
-export const isPass = (right, total) => right >= Math.ceil(total * PASS);
 
 /** `answers` guarda, por posição na prova, o índice original da opção escolhida (0 é a certa). */
 export function grade(items, answers) {
@@ -59,3 +58,5 @@ export function grade(items, answers) {
 /** Uma prova guardada só serve se todas as perguntas ainda existirem. */
 export const validPaper = (items) => Array.isArray(items) && items.length > 0
   && items.every((x) => byId.has(x?.id) && Array.isArray(x.order) && [...x.order].sort().join() === '0,1,2,3');
+
+export { isPass, PASS };

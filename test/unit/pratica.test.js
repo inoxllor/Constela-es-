@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CASES, startObjects } from '../../public/js/casos.js';
+import { CASES, THEMES, startObjects } from '../../public/js/casos.js';
 import { situation } from '../../public/js/base.js';
 import { readField } from '../../public/js/leitura.js';
 import { cleanObject } from '../../public/js/objects.js';
@@ -102,4 +102,8 @@ test('a sessão local segue as regras do servidor, sem rede', async () => {
   assert.deepEqual(got.at(-1).objects, state.objects);
   net.stop();
   assert.equal(net.send({ t: 'clear' }), false);
+});
+
+test('cada caso tem um tema da lista e nenhum tema fica vazio', () => {
+  assert.deepEqual([...new Set(CASES.map((c) => c.theme))].sort(), Object.keys(THEMES).sort());
 });
