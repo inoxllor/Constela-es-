@@ -71,6 +71,8 @@ export default {
       title: 'A zanga que não era só de Bruno',
       after: 'Sair do emaranhamento',
       story: 'Bruno, 36 anos, explode com a companheira por ninharias. Diz: “Depois nem percebo porquê.” O pai de Bruno calou a vida toda a zanga contra o sócio que o arruinou.',
+      clients: ['Bruno'],
+      think: 'De quem poderia ser esta zanga? Repare em quem não olha para ninguém.',
       frames: [
         ['O que Bruno coloca', [['Bruno', 'homem', 0.6, 0.4, 'Carla'], ['Carla', 'mulher', 2.4, 0.8, 90], ['Pai', 'homem', -1.8, -1, 180]], 'Bruno aponta para Carla. O pai está de costas e com os ombros tensos.'],
         ['Quem devia estar zangado', [['Bruno', 'homem', 0.2, 1, 'Pai'], ['Carla', 'mulher', 2, 1.2, 'Bruno'], ['Pai', 'homem', -1.8, -0.8, 'Sócio'], ['Sócio', 'homem', -3.2, 0.6, 'Pai']], 'Colocado o sócio, o pai vira-se para ele e endireita-se. Bruno diz: “As mãos deixaram de me doer.”'],
@@ -82,6 +84,8 @@ export default {
       title: '“Antes eu do que tu”',
       after: 'O que é um emaranhamento',
       story: 'Joana, 27 anos, adoece sempre que a mãe tem uma crise de tristeza. Está acompanhada pelo médico de família.',
+      clients: ['Joana'],
+      think: 'Joana olha para a mãe. O que teria de mudar para ela poder olhar para a sua vida?',
       frames: [
         ['Olhar para a dor da mãe', [['Joana', 'mulher', 0.4, 0.4, 'Mãe'], ['Mãe', 'mulher', -1, -0.4, 225, 'baixo']], 'Joana inclina-se para a mãe. A mãe olha para o chão e não a vê.'],
         ['A mãe com apoio', [['Joana', 'mulher', 1.6, 1.2, 'Mãe'], ['Mãe', 'mulher', -0.8, -0.4, 'Joana'], ['Avó', 'mulher', -1.8, -1.6, 'Mãe']], 'A avó entra atrás da mãe. A mãe consegue olhar para a filha: “Isto é meu. Eu tenho quem me ajude.”'],

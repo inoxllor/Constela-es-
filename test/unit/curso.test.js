@@ -9,6 +9,7 @@ import TERMS from '../../public/js/curso-glossario.js';
 import { describe, readFrame } from '../../public/js/curso-imagem.js';
 import { minutes } from '../../public/js/curso-licao.js';
 import { between, turn } from '../../public/js/curso-movimento.js';
+import { split } from '../../public/js/curso-termos.js';
 import { FIELD_RADIUS } from '../../public/js/shared.js';
 
 const ids = (items) => items.map((x) => x.id);
@@ -64,6 +65,7 @@ test('exemplos: cada olhar tem destino e as figuras não se sobrepõem', () => {
     assert.ok(m.examples.length >= 2, m.id);
     assert.ok(m.sheet.keep.length && m.sheet.ask.length && m.sheet.care && m.sheet.task, m.id);
     for (const x of m.examples) for (const [title, people, text] of x.frames) {
+      assert.ok(x.clients.length && x.clients.every((c) => people.some(([label]) => label === c)), `${title}: falta o cliente`);
       assert.ok(title && text, x.title);
       const list = readFrame(people);
       for (const [i, a] of list.entries()) {
@@ -72,8 +74,8 @@ test('exemplos: cada olhar tem destino e as figuras não se sobrepõem', () => {
       }
     }
   }
-  assert.equal(describe([['Mãe', 'mulher', 0, 0, 'Rui'], ['Rui', 'homem', 1, 0, 90], ['Avô', 'homem', 2, 0, 0, 'deitado']]),
-    'Campo visto de cima. Mãe olha para Rui; Rui olha para a direita; Avô, no chão.');
+  assert.equal(describe([['Mãe', 'mulher', 0, 0, 'Rui'], ['Rui', 'homem', 1, 0, 90], ['Avô', 'homem', 2, 0, 0, 'deitado']], ['Rui']),
+    'Campo visto de cima. Mãe olha para Rui; Rui (cliente) olha para a direita; Avô, no chão.');
   assert.throws(() => readFrame([['Mãe', 'mulher', 0, 0, 'Ninguém']]));
 });
 
@@ -104,6 +106,15 @@ test('movimento: roda pelo lado mais curto, e quem entra aparece no seu lugar', 
       assert.ok(Math.hypot(p.x - end.x, p.z - end.z) < 1e-9 && Math.abs(Math.cos(((p.deg - end.deg) * Math.PI) / 180) - 1) < 1e-9, `${x.title}: ${p.label}`);
     }
   }
+});
+
+test('termos nas lições: cada um explica-se uma vez e o texto fica igual', () => {
+  const seen = new Set();
+  const parts = split('Um emaranhamento e outro emaranhamento, com âncoras.', seen);
+  assert.equal(parts.map((p) => p.word ?? p).join(''), 'Um emaranhamento e outro emaranhamento, com âncoras.');
+  assert.deepEqual([...seen], ['Emaranhamento', 'Âncora']);
+  assert.deepEqual(split('desemaranhamento', new Set()), ['desemaranhamento']);
+  for (const m of MODULES) for (const x of m.examples) assert.ok(x.think.includes('?'), x.title);
 });
 
 test('glossário e fichas: sem repetidos e com módulos que existem', () => {

@@ -94,6 +94,8 @@ export default {
       title: 'Uma constelação inteira, do princípio ao fim',
       after: '6. Fechar',
       story: 'Num grupo, Pedro, 31 anos, diz: “Não consigo acabar nada. Deixei dois cursos a meio.” Factos: os pais separaram-se quando tinha sete anos. O pai emigrou e voltou doente. O avô paterno perdeu a oficina.',
+      clients: ['Pedro'],
+      think: 'Pedro avança, para e olha para trás. Qual seria o seu próximo passo: esperar, perguntar ou colocar alguém?',
       frames: [
         ['1. Começar com dois', [['Pedro', 'homem', -0.8, 0.6, 240], ['Curso', 'caixa', 1.6, 0.6, 'Pedro']], 'O terapeuta escolhe só Pedro e o curso. O representante de Pedro avança, para a meio e olha por cima do ombro.'],
         ['2. Seguir o olhar', [['Pedro', 'homem', 0, 0.6, 'Pai'], ['Curso', 'caixa', 1.6, 0.6, 'Pedro'], ['Pai', 'homem', -2, -0.8, 'Avô'], ['Avô', 'homem', -3.4, 0.4, 'Pai']], 'Entra o pai, no lugar para onde Pedro olhava. O pai procura outra pessoa, e entra o avô. “Tenho vergonha”, diz o pai.'],
@@ -106,6 +108,8 @@ export default {
       title: 'Uma constelação que se interrompe',
       after: '2. Os factos e quem entra',
       story: 'Olga, 55 anos, quer “resolver a família toda”. Coloca oito pessoas. Ao fim de vinte minutos, ninguém encontra lugar.',
+      clients: ['Olga'],
+      think: 'Oito pessoas, e Olga está tonta. O que faria agora?',
       frames: [
         ['Gente a mais', [['Olga', 'mulher', 0, 1.6, 180], ['Mãe', 'mulher', -1.4, 0, 90], ['Pai', 'homem', 1.2, -0.2, 180], ['Ex-marido', 'homem', 2.8, 1, 0], ['Filho', 'homem', -2.8, 1.4, 270], ['Filha', 'mulher', 1.4, 1.9, 90], ['Irmão', 'homem', -0.3, -1.7, 270], ['Tia', 'mulher', 3, -1.6, 0]], 'Cada um olha para seu lado. Olga diz: “Estou tonta.”'],
         ['Fechar com pouco', [['Olga', 'mulher', -0.8, 0.4, 'Filha'], ['Filha', 'mulher', 0.8, 0.4, 'Olga']], 'O terapeuta para: “São muitas histórias para hoje. Com qual quer ficar?” Olga escolhe a filha. As outras figuras saem com um agradecimento.'],

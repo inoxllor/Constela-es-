@@ -1,5 +1,5 @@
 // Um campo em que as figuras passam de uma imagem à seguinte, para se ver o movimento.
-import { body, describe, ground, make, nameShift, nameTag, placed, readFrame } from './curso-imagem.js';
+import { body, describe, ground, make, nameShift, nameTag, place, readFrame } from './curso-imagem.js';
 
 const TIME = 1400;
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -19,8 +19,8 @@ export function between(from, to, t) {
   });
 }
 
-export function stage(frames, box) {
-  const lists = frames.map(([, people]) => readFrame(people));
+export function stage({ frames, clients }, box) {
+  const lists = frames.map(([, people]) => readFrame(people, clients));
   const layer = make('g', {});
   const names = make('g', {});
   const svg = make('svg', { viewBox: box.join(' '), class: 'field', role: 'img' }, ground(box), layer, names);
@@ -40,7 +40,7 @@ export function stage(frames, box) {
         nodes.set(p.label, n);
       }
       if (n.pose !== p.pose) { n.g.replaceChildren(...body(p).childNodes); n.pose = p.pose; }
-      n.g.setAttribute('transform', placed(p));
+      place(n.g, p);
       n.g.setAttribute('opacity', p.show);
       n.tag.setAttribute('x', p.x);
       n.tag.setAttribute('y', p.z + p.shift);
@@ -53,7 +53,7 @@ export function stage(frames, box) {
     cancelAnimationFrame(tick);
     const [from, to] = [lists[at], lists[i]];
     at = i;
-    svg.setAttribute('aria-label', describe(frames[i][1]));
+    svg.setAttribute('aria-label', describe(frames[i][1], clients));
     if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { draw(between(to, to, 1)); return; }
     let start;
     const step = (now) => {

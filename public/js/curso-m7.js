@@ -4,6 +4,7 @@ export default {
   title: 'Perdas, culpa, segredos e sintomas',
   line: 'Os temas que mais pesam, e onde o cuidado conta mais do que a técnica.',
   cover: [0, 2],
+  before: 'Este módulo fala de morte, suicídio e violência. Se algum tema lhe for próximo, leia devagar ou deixe-o para outro dia. Pode falar com alguém pelo SNS 24, 808 24 24 24. Numa emergência, ligue 112.',
   aims: ['Acompanhar o luto e as perdas na gravidez sem julgar.', 'Distinguir culpa, castigo e reparação.', 'Trabalhar com sintomas sem fazer promessas de saúde.'],
   sections: [
     ['Morte e luto', [
@@ -68,10 +69,12 @@ export default {
       title: 'O irmão sem nome',
       after: 'Morte e luto',
       story: 'Helena, 50 anos, pôs a mesa para cinco durante anos, numa casa de quatro. Sabe que houve um bebé, antes dela, que viveu dois dias.',
+      clients: ['Helena'],
+      think: 'A mãe olha para o chão e o pai para o lado. O que poderá faltar entre os dois?',
       frames: [
         ['A família que se conta', [['Mãe', 'mulher', -0.8, -1, 0, 'baixo'], ['Pai', 'homem', 0.8, -1, 90], ['Helena', 'mulher', -0.6, 1, 'Mãe'], ['Irmã', 'mulher', 0.8, 1, 'Pai']], 'A mãe olha para o chão. O pai olha para o lado. As filhas olham para os pais.'],
-        ['O bebé entra', [['Mãe', 'mulher', -0.9, -1.1, 'Miguel'], ['Pai', 'homem', 0.9, -1.1, 'Miguel'], ['Miguel', 'bebe', 0, 0.1, 'Mãe'], ['Helena', 'mulher', -0.7, 1.5, 'Miguel'], ['Irmã', 'mulher', 0.9, 1.5, 'Miguel']], 'Helena dá-lhe o nome que ouviu uma vez: Miguel. Os pais olham juntos para o mesmo ponto.'],
-        ['Cada um no seu lugar', [['Mãe', 'mulher', -0.7, -1.3, 'Helena'], ['Pai', 'homem', 0.7, -1.3, 'Helena'], ['Miguel', 'bebe', -1.5, 0.9, 180], ['Helena', 'mulher', 0, 0.9, 180], ['Irmã', 'mulher', 1.5, 0.9, 180]], 'Helena diz: “És o primeiro. Eu sou a segunda.” E depois: “Já posso pôr a mesa para quatro, e lembrar-me de ti.”'],
+        ['O bebé entra', [['Mãe', 'mulher', -0.9, -1.1, 'Miguel'], ['Pai', 'homem', 0.9, -1.1, 'Miguel'], ['Miguel', 'menino', 0, 0.1, 'Mãe'], ['Helena', 'mulher', -0.7, 1.5, 'Miguel'], ['Irmã', 'mulher', 0.9, 1.5, 'Miguel']], 'Helena dá-lhe o nome que ouviu uma vez: Miguel. Os pais olham juntos para o mesmo ponto.'],
+        ['Cada um no seu lugar', [['Mãe', 'mulher', -0.7, -1.3, 'Helena'], ['Pai', 'homem', 0.7, -1.3, 'Helena'], ['Miguel', 'menino', -1.5, 0.9, 180], ['Helena', 'mulher', 0, 0.9, 180], ['Irmã', 'mulher', 1.5, 0.9, 180]], 'Helena diz: “És o primeiro. Eu sou a segunda.” E depois: “Já posso pôr a mesa para quatro, e lembrar-me de ti.”'],
       ],
       lesson: 'Não se procurou nenhum culpado e não se disse que os problemas de Helena vinham dali. Deu-se um nome e um lugar. O casal, que olhava cada um para seu lado, pôde olhar em conjunto para a mesma perda.',
     },
@@ -79,6 +82,8 @@ export default {
       title: 'A enxaqueca de Vasco',
       after: 'Sintomas e doença',
       story: 'Vasco, 47 anos, tem enxaquecas diagnosticadas e tratadas por um neurologista. Quer perceber porque se zanga tanto com elas.',
+      clients: ['Vasco'],
+      think: 'Vasco pôs a dor atrás de si. O que lhe perguntaria antes de mover seja o que for?',
       frames: [
         ['De costas para a dor', [['Vasco', 'homem', 0.8, 0.2, 90], ['Enxaqueca', 'pedra', -0.9, 0.2, 'Vasco']], 'Vasco coloca a enxaqueca atrás de si. “Está sempre a apanhar-me.”'],
         ['Olhar para ela', [['Vasco', 'homem', 1.4, 0.4, 'Enxaqueca'], ['Enxaqueca', 'pedra', -1, 0, 'Vasco']], 'De frente e mais longe, Vasco diz: “Quando ela vem, é a única altura em que paro.”'],

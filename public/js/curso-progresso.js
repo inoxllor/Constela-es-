@@ -1,6 +1,6 @@
 // O progresso do aluno, só neste navegador.
 const KEY = 'curso';
-const EMPTY = { place: null, quiz: {}, seenQuiz: {}, seenExam: {}, exam: null, results: [] };
+const EMPTY = { place: null, quiz: {}, seenQuiz: {}, seenExam: {}, exam: null, results: [], open: {}, notes: {} };
 let memory = null;
 
 export function read() {
@@ -22,6 +22,14 @@ export function countSeen(kind, items) {
   for (const { id } of items) seen[id] = (seen[id] ?? 0) + 1;
   save({ [kind]: seen });
 }
+
+/** Um quiz a meio, para continuar depois de fechar a página. Sem quiz, esquece-o. */
+export function keepQuiz(moduleId, quiz) {
+  const { [moduleId]: _, ...open } = read().open;
+  save({ open: quiz ? { ...open, [moduleId]: quiz } : open });
+}
+
+export const saveNote = (moduleId, text) => save({ notes: { ...read().notes, [moduleId]: text } });
 
 export function saveQuiz(moduleId, right, total) {
   const past = read().quiz[moduleId];

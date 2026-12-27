@@ -68,6 +68,8 @@ export default {
       title: 'Meio passo',
       after: 'Aproximar com segurança',
       story: 'Teresa, 42 anos, esteve internada dois meses quando tinha um ano. Hoje afasta-se quando o marido a abraça. Os pais estão vivos e dão-se bem com ela.',
+      clients: ['Teresa'],
+      think: 'Teresa sabe que a mãe está ali. Dava-lhe um empurrão, esperava ou parava? Porquê?',
       frames: [
         ['Longe e de lado', [['Teresa', 'mulher', 2.2, 0.8, 90], ['Mãe', 'mulher', -1.4, -0.4, 'Teresa']], 'A mãe olha. Teresa está virada para fora e diz: “Sei que está ali. Não consigo virar-me.”'],
         ['Virar-se', [['Teresa', 'mulher', 2.2, 0.8, 'Mãe'], ['Mãe', 'mulher', -1.4, -0.4, 'Teresa']], 'Passam três minutos. O terapeuta só pergunta pela respiração. A mãe não avança.'],
@@ -79,6 +81,8 @@ export default {
       title: 'Duas famílias para o Tomás',
       after: 'Adoção',
       story: 'Os pais adotivos de Tomás, 9 anos, vêm sem ele. O rapaz perguntou pela mãe biológica e a casa ficou em silêncio.',
+      clients: ['Mãe', 'Pai'],
+      think: 'Tomás olha para fora. Quem poderia estar nessa direção?',
       frames: [
         ['O silêncio', [['Tomás', 'menino', 0, 0.8, 90], ['Mãe', 'mulher', -1.2, -0.6, 'Tomás'], ['Pai', 'homem', -0.2, -1.2, 'Tomás']], 'O representante de Tomás olha para fora. Os pais olham para ele, preocupados.'],
         ['A outra família tem lugar', [['Tomás', 'menino', -0.3, 0.5, 'Mãe biológica'], ['Mãe', 'mulher', -1.2, 0, 'Mãe biológica'], ['Pai', 'homem', -0.8, -1.1, 'Mãe biológica'], ['Mãe biológica', 'mulher', 2.6, -1.2, 'Tomás']], 'Os pais dizem à mãe biológica: “A vida veio por ti. Nós cuidamos dele.” Tomás encosta-se à mãe adotiva.'],

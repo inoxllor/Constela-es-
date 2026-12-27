@@ -71,6 +71,11 @@ export async function build(out) {
     for (const [, dep] of js.matchAll(/from '\.\/([^']+)'/g)) scripts.add(dep);
     await write(`js/${f}`, js.replaceAll("'/vendor/", "'../vendor/"));
   }
+  // O curso reparte o texto por muitos módulos: pedi-los todos à cabeça poupa várias voltas à rede.
+  const needed = new Set(['curso.js']);
+  for (const f of needed) for (const [, dep] of (await readFile(join(out, 'js', f), 'utf8')).matchAll(/from '\.\/([^']+)'/g)) needed.add(dep);
+  const course = await readFile(join(out, 'curso.html'), 'utf8');
+  await write('curso.html', swap(course, '<script type="module"', `${[...needed].map((f) => `<link rel="modulepreload" href="js/${f}">`).join('\n')}\n<script type="module"`));
   for (const f of styles) {
     const css = await readFile(join(PUBLIC, 'css', f), 'utf8');
     for (const [, family, font] of css.matchAll(/url\('\/vendor\/([^/]+)\/([^']+)'\)/g)) {

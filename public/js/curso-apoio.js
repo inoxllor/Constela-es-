@@ -2,6 +2,7 @@
 import { bullets, button, el, link, rich } from './curso-dom.js';
 import FICHAS from './curso-fichas.js';
 import TERMS from './curso-glossario.js';
+import { read } from './curso-progresso.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const simple = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -32,6 +33,7 @@ function draw(name) {
   const shapes = name === 'campos'
     ? [['Início', 'M50 4A46 46 0 1 1 49.9 4Z'], ['Fim', 'M50 4A46 46 0 1 1 49.9 4Z']]
     : [['Homem', 'M25 25H75V75H25Z'], ['Mulher', 'M50 22A28 28 0 1 1 49.9 22Z'], ['Sexo por indicar', 'M50 18L82 50L50 82L18 50Z'],
+      ['Pessoa em foco', 'M25 25H75V75H25ZM16 16H84V84H16Z'],
       ['Morreu', 'M25 25H75V75H25ZM25 25L75 75M75 25L25 75'], ['Casal', 'M5 30H35V60H5ZM35 45H65M80 30A15 15 0 1 1 79.9 30Z'],
       ['Separação', 'M5 30H35V60H5ZM35 45H65M80 30A15 15 0 1 1 79.9 30ZM45 57L51 33M52 57L58 33'],
       ['Filhos', 'M10 20H90M30 20V50M70 20V50M18 50H42V74H18ZM70 50A12 12 0 1 1 69.9 50Z']];
@@ -51,6 +53,7 @@ const lines = (label, n) => el('div', { className: 'lines' }, ...(label ? [el('p
 function block(b) {
   if (typeof b === 'string') return el('p', {}, ...rich(b));
   if (b.list) return bullets(b.list);
+  if (b.note) return el('p', { className: 'own-note', textContent: b.note });
   if (b.check) return el('ul', { className: 'checks' }, ...b.check.map((t) => el('li', { textContent: t })));
   if (b.lines) return lines(...b.lines);
   if (b.draw) return draw(b.draw);
@@ -60,7 +63,7 @@ function block(b) {
 }
 const moduleSheet = (m, i) => ({ id: m.id, title: m.title, line: `Resumo do módulo ${i + 1}`, back: [`#${m.id}`, 'Voltar ao módulo'], parts: [
   ['A reter', [{ list: m.sheet.keep }]], ['Perguntas que ajudam', [{ list: m.sheet.ask }]], ['Cuidado', [m.sheet.care]],
-  ['Exercício', [{ lines: [m.sheet.task, 6] }]], ['As minhas notas', [{ lines: ['', 5] }]],
+  ['Exercício', [{ lines: [m.sheet.task, 6] }]], ['As minhas notas', [...(read().notes[m.id]?.trim() ? [{ note: read().notes[m.id].trim() }] : []), { lines: ['', 5] }]],
 ] });
 
 function sheet(s, show) {

@@ -63,6 +63,8 @@ export default {
       title: 'A primeira imagem de Marta',
       after: 'O que é uma constelação familiar',
       story: 'Marta, 38 anos, nunca viu uma constelação. Diz: “Sinto-me sempre de fora em minha casa.” O terapeuta pede-lhe que coloque os pais, o irmão e ela própria, sem pensar muito.',
+      clients: ['Marta'],
+      think: 'O que lhe chama a atenção no lugar de Marta? Diga-o só com o que vê, sem explicar.',
       frames: [
         ['O que Marta colocou', [['Mãe', 'mulher', -0.9, -0.8, 'Irmão'], ['Pai', 'homem', 0.9, -0.8, 'Irmão'], ['Irmão', 'homem', 0, 0.7, 'Mãe'], ['Marta', 'mulher', 3, 1.4, 90]], 'Os pais olham para o irmão. Marta está longe e virada para fora. Nada disto prova que os pais a esqueceram. É a imagem que ela traz.'],
         ['Depois de um só movimento', [['Mãe', 'mulher', -0.9, -0.8, 'Marta'], ['Pai', 'homem', 0.9, -0.8, 'Marta'], ['Irmão', 'homem', -0.6, 1, 'Marta'], ['Marta', 'mulher', 2.2, 1, 'Mãe']], 'O terapeuta só pediu que Marta se virasse e que os outros a olhassem. Marta disse: “Não sabia que também eu estava de costas.”'],
@@ -72,7 +74,9 @@ export default {
     {
       title: 'A mesma família, dois estilos',
       after: 'As três gerações do método',
-      story: 'Num grupo de formação, dois terapeutas trabalham o mesmo tema fictício: um pai que perdeu o irmão em criança e um filho muito protetor.',
+      story: 'Num grupo de formação, dois terapeutas trabalham o mesmo tema fictício: um pai que perdeu o irmão em criança e um filho muito protetor, que é o cliente.',
+      clients: ['Filho'],
+      think: 'O filho olha para o pai. Para quem olha o pai? O que experimentaria mover primeiro?',
       frames: [
         ['A imagem de partida', [['Pai', 'homem', -1, 0, 270], ['Filho', 'menino', 0.4, 0, 'Pai'], ['Tio', 'menino', -3, 0, 'Pai', 'deitado']], 'O pai olha para o irmão que morreu. O filho segue o pai com os olhos.'],
         ['Onde chegaram os dois', [['Pai', 'homem', -1.4, 0, 'Filho'], ['Filho', 'menino', 1.4, 0.4, 60], ['Tio', 'menino', -3, 0, 'Pai', 'deitado']], 'O filho volta-se para a frente. O pai, com o irmão junto dele, consegue olhar para o filho.'],
