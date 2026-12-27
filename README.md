@@ -20,6 +20,8 @@ A página inicial é para clientes. Em */agenda*, o terapeuta escreve a apresent
 3. O terapeuta marca a sessão como paga à mão. O site não recebe dinheiro nem guarda dados de pagamento.
 4. O cliente pode ver e cancelar a marcação pela ligação que recebeu.
 
+O cliente recebe ainda um email de preparação na véspera e um de acompanhamento dois dias depois da sessão. Os textos mudam-se em */agenda*; um texto vazio desliga o email. Como o plano gratuito do Render adormece, `.github/workflows/acordar.yml` visita o site duas vezes por dia para que os emails saiam.
+
 As marcações precisam das mesmas três variáveis das contas (`DATABASE_URL`, `BREVO_API_KEY`, `MAIL_FROM`). Sem elas, o site funciona só com o código do terapeuta e não aceita marcações.
 
 ## Painel do terapeuta
@@ -43,21 +45,23 @@ As frases que o terapeuta acrescenta ficam no navegador dele, com exportação e
 Em `/praticar`, o terapeuta treina sozinho, sem chamada e sem convite:
 
 - **Campo livre**: coloca quem quiser e estuda as dinâmicas que o campo mostra. Cada estudo fica guardado com nome e notas.
-- **Casos fictícios**: lê a história, diz que dinâmica vê, experimenta movimentos e escreve uma reflexão.
+- **Casos fictícios**: lê a história, diz que dinâmica vê, experimenta movimentos e escreve uma reflexão. Há casos com várias leituras possíveis (`readings`), casos em que o melhor é parar (`decision`) e casos de empresas.
+- **Modo silencioso**: as vozes esperam dez segundos e as sugestões só aparecem a pedido.
+- **Estudo para comentar**: um estudo exporta-se num ficheiro, com a imagem inicial. Quem acompanha o aluno abre-o em `/praticar`, comenta e devolve-o.
 
 Os representantes dizem o que sentem em cada lugar. São vozes simuladas por regras simples (`public/js/pratica.js`), não uma previsão. Os casos estão em `public/js/casos.js`. Depois de a página abrir, tudo corre no navegador; estudos e notas ficam só nele.
 
-## Curso de formação
+## Curso de introdução
 
-Só na versão do GitHub Pages, em `curso.html`: dez módulos com exemplos comentados, um quiz por módulo, um teste final, glossário e fichas para imprimir.
+Só na versão do GitHub Pages, em `curso.html`: dez módulos com exemplos comentados, um quiz por módulo, um teste final, glossário e fichas para imprimir. Há mais dois módulos opcionais e uma página sobre a avaliação da prática (`#pratica`).
 
-- **Conteúdo**: um ficheiro por módulo, `public/js/curso-m1.js` a `curso-m10.js`, com a lição, os exemplos, o resumo, os exercícios, as fontes e 24 perguntas. Numa secção, um bloco é texto ou um destes: `{ list }`, `{ steps }` (passos numerados), `{ avoid }` (a evitar), `{ say }` (frases a dizer) e `{ care }` (aviso). `cover` escolhe a imagem do cartão na entrada: `[exemplo, imagem]`. Em cada pergunta, a primeira resposta é a certa; a ordem é sorteada ao mostrar. Os textos são próprios.
+- **Conteúdo**: um ficheiro por módulo, `public/js/curso-m1.js` a `curso-m10.js`, com a lição, os exemplos, o resumo, os exercícios, as fontes e 20 perguntas ou mais. Os opcionais são `curso-e1.js` e `curso-e2.js`: têm quiz e áudio, mas não contam para o teste final. Numa secção, um bloco é texto ou um destes: `{ list }`, `{ steps }` (passos numerados), `{ avoid }` (a evitar), `{ say }` (frases a dizer) e `{ care }` (aviso). `cover` escolhe a imagem do cartão na entrada: `[exemplo, imagem]`. Em cada pergunta, a primeira resposta é a certa; a ordem é sorteada ao mostrar. Os textos são próprios.
 - **Exemplos**: em `examples`, cada imagem é uma lista de `[nome, figura, x, z, olhar, postura]`. O olhar é o nome de outra figura ou um ângulo. `public/js/curso-imagem.js` desenha-as e descreve-as em palavras: homem em quadrado, mulher em círculo e quem está em `clients` a amarelo, com contorno duplo, como a pessoa em foco nos genogramas. `think` é a pergunta antes de abrir o resto do exemplo. `after` é o título da secção onde o exemplo aparece. `public/js/curso-movimento.js` leva as figuras de uma imagem à seguinte, sem animação para quem a desligou no sistema.
 - **Palavras explicadas na lição**: `public/js/curso-termos.js` diz que termos do glossário se abrem com um toque.
 - **Áudio**: cada módulo tem um guião, como `audio/m1.txt`, com uma fala por linha (`A:` pergunta, `B:` explica, `...` é uma pausa maior). `scripts/gerar-audio.py` (por exemplo, `python scripts/gerar-audio.py m1 --vozes …`) cria `public/audio/m1.mp3` e o texto que se lê no site; `audio` no módulo mostra o leitor (`public/js/curso-audio.js`). Mudou o guião, gera-se de novo. São precisos Python, ffmpeg e as vozes sintéticas de [tiny-voca-pt-pt](https://github.com/joseruimemory/tiny-voca-pt-pt) (Apache-2.0): num ambiente à parte, `pip install` dessa pasta e da sua `pronuncia-pt-0.4`, e o ficheiro `tiny-voca-pt-pt-2.1.1.pt` do Hugging Face. Em `SAY` estão os nomes que a voz diria mal.
 - **Glossário e fichas**: `public/js/curso-glossario.js` e `public/js/curso-fichas.js`. Cada ficha tem de caber numa folha A4 (o teste e2e confirma).
 - **Quiz**: 10 perguntas do módulo, com explicação a seguir a cada resposta. Passa com 7.
-- **Teste final**: 50 perguntas sorteadas das 240, cinco por módulo. Passa com 35. Ao repetir, saem primeiro as que o aluno ainda não viu.
+- **Teste final**: 50 perguntas sorteadas da base dos dez módulos, cinco por módulo. Passa com 35. Ao repetir, saem primeiro as que o aluno ainda não viu.
 - **Limites**: não há inscrições nem contas. O progresso fica no navegador do aluno, e quem souber abrir os ficheiros do site consegue ver as respostas. Para inscrições e resultados fiáveis, a correção tem de passar para um servidor.
 
 ### Versão no GitHub Pages
@@ -76,6 +80,10 @@ Em https://inoxllor.github.io/Constela-es-/ fica uma versão só de prática: ca
 - **Ver a partir daqui**: ver o campo pelos olhos de um representante.
 - **Chat**: mensagens escritas entre os dois, para quando o som ou o vídeo falham. Ficam só na memória do servidor, até a sessão terminar.
 - **Fazer a chamada noutra app**: no menu *Mais*, o terapeuta cola a ligação de uma chamada (Google Meet, WhatsApp, Zoom ou outra) e o cliente recebe um botão para a abrir. O campo e o chat continuam no site.
+- **Preciso de parar**: o cliente, ou qualquer pessoa do grupo, avisa o terapeuta com um toque. O campo fica tapado até o terapeuta o voltar a mostrar.
+- **Esconder o campo**: o terapeuta tapa o campo aos outros, para conversar ou para acalmar.
+- **Imagem inicial e atual**: guarda a primeira imagem, compara-a com a de agora e descarrega as duas.
+- **Grupo**: até dez pessoas entram por uma ligação própria, a representar ou a observar. Quem representa move só a sua figura. O vídeo vai diretamente entre todos, por isso um grupo grande pede boas ligações.
 - **O cliente pode mover**: o terapeuta liga e desliga no menu *Mais*.
 
 No computador: setas para mover, `Q` e `E` para rodar, `Delete` para retirar, `Ctrl+Z` para anular.

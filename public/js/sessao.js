@@ -938,13 +938,14 @@ function renderPractice() {
   if (stopped) {
     field.select(null);
     showHints(true);
+    exercise.showQuestion();
     toast('Pare. Aconteceu alguma coisa com quem está à sua frente.');
   } else if (exercise.revealed && !practiceCase?.decision && total && done === total && !allDone) toast('Os movimentos propostos estão feitos. Veja o que dizem os representantes.');
   allDone = done === total;
 }
 
 // Quem vem de uma lição do curso volta à mesma lição.
-const course = PRACTICE_ONLY && practising ? /^m\d+\/\d+$/.exec(new URLSearchParams(location.search).get('curso') ?? '')?.[0] : null;
+const course = PRACTICE_ONLY && practising ? /^(?:[me]\d+\/\d+|pratica)$/.exec(new URLSearchParams(location.search).get('curso') ?? '')?.[0] : null;
 if (course) {
   $('leavePractice').textContent = 'Voltar ao curso';
   $('courseBack').hidden = false;

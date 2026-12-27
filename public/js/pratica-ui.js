@@ -260,6 +260,8 @@ export function mountPractice(root, c, { note = '', onReveal, onFinish }) {
   return {
     get revealed() { return revealed; },
     get open() { return midway && !decided; },
+    /** Põe à vista a pergunta que interrompeu o caso. O painel tem de estar aberto. */
+    showQuestion() { later.scrollIntoView({ block: 'start' }); },
     /** Atualiza as vozes e os movimentos, sem tocar no que o terapeuta escreve. */
     update(objects, { quiet = false } = {}) {
       show(objects, quiet);
@@ -274,7 +276,7 @@ export function mountPractice(root, c, { note = '', onReveal, onFinish }) {
       let stopped = false;
       if (midway && !interrupted && done >= c.decision.after) {
         interrupted = stopped = true;
-        askDecision(later).scrollIntoView({ block: 'start' });
+        askDecision(later);
       }
       return { done, total: steps.length, stopped };
     },

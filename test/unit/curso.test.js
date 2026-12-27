@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CASES } from '../../public/js/casos.js';
-import { MODULES } from '../../public/js/curso-modulos.js';
+import { ALL, EXTRAS, MODULES } from '../../public/js/curso-modulos.js';
 import { BANK, drawExam, drawQuiz, EXAM_SIZE, grade, question, QUIZ_SIZE, validPaper } from '../../public/js/curso-prova.js';
 import { lessonById } from '../../public/js/licoes.js';
 import FICHAS from '../../public/js/curso-fichas.js';
@@ -16,7 +16,7 @@ const ids = (items) => items.map((x) => x.id);
 
 test('base de perguntas: quatro respostas diferentes e uma explicação', () => {
   assert.equal(new Set(BANK.map((q) => q.text)).size, BANK.length, 'perguntas repetidas');
-  for (const m of MODULES) {
+  for (const m of ALL) {
     assert.ok(m.questions.length >= 2 * QUIZ_SIZE, m.id);
     for (const q of m.questions) assert.ok(q.length === 6 && q.every((t) => typeof t === 'string' && t) && new Set(q.slice(1, 5)).size === 4, q[0]);
     for (const id of m.practice) assert.ok(lessonById(id) ?? CASES.find((c) => c.id === id), `${m.id}: ${id}`);
@@ -35,6 +35,7 @@ test('teste final: 50 perguntas diferentes, cinco por módulo, com sorteio próp
     assert.ok(validPaper(exam));
     for (const m of MODULES) assert.equal(exam.filter((x) => question(x.id).module === m.id).length, EXAM_SIZE / MODULES.length);
   }
+  assert.ok(![...a, ...b].some((x) => EXTRAS.some((m) => m.id === question(x.id).module)), 'os opcionais não saem no teste');
   assert.notDeepEqual(ids(a), ids(b));
   assert.ok(ids(a).filter((id) => ids(b).includes(id)).length < 30, 'dois testes quase iguais');
 });
@@ -61,7 +62,7 @@ test('uma prova guardada estragada é recusada', () => {
 });
 
 test('exemplos: cada olhar tem destino e as figuras não se sobrepõem', () => {
-  for (const m of MODULES) {
+  for (const m of ALL) {
     assert.ok(m.examples.length >= 2, m.id);
     assert.ok(m.sheet.keep.length && m.sheet.ask.length && m.sheet.care && m.sheet.task, m.id);
     for (const x of m.examples) for (const [title, people, text] of x.frames) {
@@ -81,7 +82,7 @@ test('exemplos: cada olhar tem destino e as figuras não se sobrepõem', () => {
 
 test('cada exemplo aparece numa secção e cada módulo tem capa e tempo de leitura', () => {
   const kinds = ['list', 'steps', 'avoid', 'say', 'care'];
-  for (const m of MODULES) {
+  for (const m of ALL) {
     const titles = m.sections.map(([title]) => title);
     assert.equal(new Set(titles).size, titles.length, m.id);
     for (const x of m.examples) assert.ok(titles.includes(x.after), `${x.title}: ${x.after}`);
@@ -99,7 +100,7 @@ test('movimento: roda pelo lado mais curto, e quem entra aparece no seu lugar', 
   const [a, b] = [readFrame([['Rui', 'homem', 0, 0, 0]]), readFrame([['Rui', 'homem', 2, 0, 0], ['Avô', 'homem', -2, 0, 'Rui']])];
   const [rui, avo] = between(a, b, 0.5);
   assert.ok(rui.x === 1 && rui.show === 1 && avo.x === -2 && avo.show === 0.5);
-  for (const m of MODULES) for (const x of m.examples) for (let i = 1; i < x.frames.length; i++) {
+  for (const m of ALL) for (const x of m.examples) for (let i = 1; i < x.frames.length; i++) {
     const [from, to] = [readFrame(x.frames[i - 1][1]), readFrame(x.frames[i][1])];
     for (const p of between(from, to, 1).filter((q) => q.show)) {
       const end = to.find((q) => q.label === p.label);
@@ -114,18 +115,18 @@ test('termos nas lições: cada um explica-se uma vez e o texto fica igual', () 
   assert.equal(parts.map((p) => p.word ?? p).join(''), 'Um emaranhamento e outro emaranhamento, com âncoras.');
   assert.deepEqual([...seen], ['Emaranhamento', 'Âncora']);
   assert.deepEqual(split('desemaranhamento', new Set()), ['desemaranhamento']);
-  for (const m of MODULES) for (const x of m.examples) assert.ok(x.think.includes('?'), x.title);
+  for (const m of ALL) for (const x of m.examples) assert.ok(x.think.includes('?'), x.title);
 });
 
 test('glossário e fichas: sem repetidos e com módulos que existem', () => {
   assert.equal(new Set(TERMS.map(([t]) => t)).size, TERMS.length);
-  for (const [term, text, id] of TERMS) assert.ok(text && MODULES.some((m) => m.id === id), term);
-  assert.equal(new Set([...FICHAS, ...MODULES].map((f) => f.id)).size, FICHAS.length + MODULES.length);
+  for (const [term, text, id] of TERMS) assert.ok(text && ALL.some((m) => m.id === id), term);
+  assert.equal(new Set([...FICHAS, ...ALL].map((f) => f.id)).size, FICHAS.length + ALL.length);
 });
 
 test('o texto publicado do áudio é o do guião', async () => {
   const { readFile } = await import('node:fs/promises');
-  for (const m of MODULES.filter((m) => m.audio)) {
+  for (const m of ALL.filter((m) => m.audio)) {
     const script = await readFile(new URL(`../../audio/${m.id}.txt`, import.meta.url), 'utf8');
     const spoken = script.split('\n').filter((l) => /^[AB]: /.test(l)).map((l) => l.slice(3));
     assert.equal((await readFile(new URL(`../../public/${m.audio.script}`, import.meta.url), 'utf8')).trim(), spoken.join('\n'));

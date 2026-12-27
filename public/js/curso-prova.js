@@ -1,13 +1,15 @@
 // Sorteio e correção dos quizzes e do teste final. Sem DOM.
-import { MODULES } from './curso-modulos.js';
+import { ALL, MODULES } from './curso-modulos.js';
 
 export const QUIZ_SIZE = 10;
 export const EXAM_SIZE = 50;
 export const PASS = 0.7;
 
 // Pergunta: { id, module, text, options, why }. options[0] é a certa; `order` diz como aparecem.
-export const BANK = MODULES.flatMap((m) => m.questions.map(([text, ...rest], i) => (
+export const BANK = ALL.flatMap((m) => m.questions.map(([text, ...rest], i) => (
   { id: `${m.id}-${i}`, module: m.id, text, options: rest.slice(0, 4), why: rest[4] })));
+/** Só estas podem sair no teste final. */
+export const EXAM_BANK = BANK.filter((q) => MODULES.some((m) => m.id === q.module));
 const byId = new Map(BANK.map((q) => [q.id, q]));
 export const question = (id) => byId.get(id);
 
@@ -42,7 +44,7 @@ export const isPass = (right, total) => right >= Math.ceil(total * PASS);
 
 /** `answers` guarda, por posição na prova, o índice original da opção escolhida (0 é a certa). */
 export function grade(items, answers) {
-  const byModule = Object.fromEntries(MODULES.map((m) => [m.id, { right: 0, total: 0 }]));
+  const byModule = Object.fromEntries(ALL.map((m) => [m.id, { right: 0, total: 0 }]));
   const wrong = [];
   items.forEach(({ id }, i) => {
     const m = byModule[question(id).module];

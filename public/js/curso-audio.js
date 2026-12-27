@@ -26,10 +26,10 @@ function transcript(src) {
   return box;
 }
 
-export function listen(m, number, signal) {
+export function listen(m, signal) {
   const { src, minutes, script } = m.audio;
   const audio = el('audio', { controls: true, preload: 'none', src });
-  audio.setAttribute('aria-label', `Áudio do módulo ${number}`);
+  audio.setAttribute('aria-label', `Áudio: ${m.title}`);
   const kept = read().audio?.[m.id] ?? 0;
   audio.addEventListener('loadedmetadata', () => { if (kept > 5 && kept < audio.duration - 5) audio.currentTime = kept; }, { once: true });
   let noted = 0;
@@ -40,7 +40,7 @@ export function listen(m, number, signal) {
   // Nome e botões no ecrã bloqueado e no rádio do carro.
   audio.addEventListener('play', () => {
     if (!('mediaSession' in navigator)) return;
-    navigator.mediaSession.metadata = new MediaMetadata({ title: `${number}. ${m.title}`, artist: 'Curso de constelações familiares' });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: m.title, artist: 'Curso de introdução às constelações familiares' });
     for (const [action, step] of [['seekbackward', -15], ['seekforward', 30]]) {
       navigator.mediaSession.setActionHandler(action, () => { audio.currentTime = Math.max(0, Math.min(audio.duration || 0, audio.currentTime + step)); });
     }
@@ -53,6 +53,6 @@ export function listen(m, number, signal) {
   const speed = button(speedText(1), 'plain', () => { at = (at + 1) % SPEEDS.length; audio.playbackRate = SPEEDS[at]; speed.textContent = speedText(SPEEDS[at]); });
   return el('section', { className: 'panel listen noprint' }, el('h2', { textContent: 'Ouvir este módulo' }),
     el('p', { textContent: `Uma conversa de ${minutes} minutos, feita para ouvir sem olhar para o ecrã. As vozes são geradas por computador.` }), audio, status,
-    el('div', { className: 'actions' }, speed, Object.assign(link(src, 'Descarregar para ouvir sem rede', 'plain'), { download: `Constelacoes modulo ${number}.mp3` })),
+    el('div', { className: 'actions' }, speed, Object.assign(link(src, 'Descarregar para ouvir sem rede', 'plain'), { download: `Constelacoes ${m.id}.mp3` })),
     transcript(script));
 }

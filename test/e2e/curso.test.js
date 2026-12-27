@@ -13,9 +13,9 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
 
     await page.goto(site);
     await page.click('text=Abrir o curso');
-    await heading('Curso de constelações familiares');
-    assert.equal(await page.locator('.modules li').count(), 10);
-    assert.equal(await page.title(), 'Curso de constelações familiares');
+    await heading('Curso de introdução às constelações familiares');
+    assert.equal(await page.locator('ol.modules li').count(), 10);
+    assert.equal(await page.title(), 'Curso de introdução às constelações familiares');
     await fits();
     await shot(`curso-inicio-${device}`);
     await page.click('.hero >> text=Ver o movimento');
@@ -85,7 +85,7 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await page.goto(`${site}curso.html#fichas`);
     await heading('Fichas para imprimir');
     const list = await page.locator('.sheets a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
-    assert.equal(list.length, 16);
+    assert.equal(list.length, 19);
     for (const href of list) {
       await page.goto(`${site}curso.html${href}`);
       await page.waitForSelector('main.sheet >> text=Imprimir');

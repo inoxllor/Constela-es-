@@ -9,5 +9,12 @@ import m7 from './curso-m7.js';
 import m8 from './curso-m8.js';
 import m9 from './curso-m9.js';
 import m10 from './curso-m10.js';
+import e1 from './curso-e1.js';
+import e2 from './curso-e2.js';
 
 export const MODULES = [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10];
+/** Módulos opcionais: têm lição e quiz próprios, mas não contam para o teste final. */
+export const EXTRAS = [e1, e2];
+export const ALL = [...MODULES, ...EXTRAS];
+/** "Módulo 3" ou "Módulo opcional 1". */
+export const label = (m) => (EXTRAS.includes(m) ? `Módulo opcional ${EXTRAS.indexOf(m) + 1}` : `Módulo ${MODULES.indexOf(m) + 1}`);

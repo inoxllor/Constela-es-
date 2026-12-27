@@ -4,9 +4,9 @@ export default {
   title: 'Perdas, culpa, segredos e sintomas',
   line: 'Os temas que mais pesam, e onde o cuidado conta mais do que a técnica.',
   cover: [0, 2],
-  audio: { src: 'audio/m7.mp3', minutes: 4, script: 'audio/m7.txt' },
+  audio: { src: 'audio/m7.mp3', minutes: 5, script: 'audio/m7.txt' },
   before: 'Este módulo fala de morte, suicídio e violência. Se algum tema lhe for próximo, leia devagar ou deixe-o para outro dia. Pode falar com alguém pelo 1411, a linha de prevenção do suicídio e apoio psicológico, gratuita e a qualquer hora, ou pelo SNS 24, 808 24 24 24. Numa emergência, ligue 112.',
-  aims: ['Acompanhar o luto e as perdas na gravidez sem julgar.', 'Distinguir culpa, castigo e reparação.', 'Trabalhar com sintomas sem fazer promessas de saúde.'],
+  aims: ['Acompanhar o luto e as perdas na gravidez sem julgar.', 'Distinguir culpa, castigo e reparação.', 'Trabalhar com sintomas sem fazer promessas de saúde.', 'Reconhecer quem se desligou por trauma e ajudar a pessoa a voltar.'],
   sections: [
     ['Morte e luto', [
       'Quem morre continua a fazer parte. O luto pede tempo para olhar, para sentir a falta e para voltar pouco a pouco à vida. Não tem calendário certo.',
@@ -33,6 +33,33 @@ export default {
     ]],
     ['Quando parar', [
       { care: 'Se a pessoa falar em morrer, em magoar-se ou em estar em perigo, pare a constelação e fique com ela. Em Portugal: 112 numa emergência, 1411 para a prevenção do suicídio, SNS 24 pelo 808 24 24 24, APAV pelo 116 006.' },
+    ]],
+    ['Trauma: quando alguém se desliga', [
+      'Um trauma é uma marca de algo que ultrapassou a capacidade de lidar com o que aconteceu. Perto dessa memória, o corpo pode acelerar, como se o perigo estivesse ali, ou desligar-se, como se já não estivesse ninguém em casa. A isto chama-se dissociação.',
+      'Quem se desliga nem sempre chora. Por isso é fácil confundir com calma ou com profundidade. Repare nestes sinais:',
+      { list: [
+        'o olhar fica parado ou vazio, e a pessoa deixa de acompanhar o que se diz;',
+        'responde tarde, com uma palavra, ou não responde;',
+        'a voz fica lisa, e conta coisas graves como se fossem de outra pessoa;',
+        'fica imóvel, pálida, com frio, ou diz que não sente as mãos;',
+        'diz que está longe, que vê tudo de fora ou que não sabe bem onde está.',
+      ] },
+      'Um sinal sozinho pode não querer dizer nada. Pergunte: “Está aqui comigo?” Se a resposta não vier inteira, pare o trabalho.',
+      { care: 'Continuar com alguém desligado pode agravar o trauma. Não proponha frases, não aproxime figuras e não peça que conte o que viu. Reconhecer estes sinais não é tratar um trauma: isso pede formação própria.' },
+    ]],
+    ['Trazer a pessoa de volta', [
+      'O objetivo é um só: que a pessoa volte ao aqui e agora, e saiba que está em segurança. Fale devagar, com frases curtas e voz normal.',
+      { steps: [
+        'Pare e esconda o campo, ou vire a pessoa para outro lado. Diga-lhe o que está a fazer.',
+        'Diga o nome dela, quem é e onde estão. Diga o dia e a hora.',
+        'Peça gestos pequenos: pés no chão, mãos na cadeira, olhar à volta.',
+        'Peça que nomeie cinco coisas que vê e três sons que ouve. Um copo de água fresca ajuda.',
+        'Pergunte: “De zero a dez, quanto está aqui?” Espere até a pessoa olhar, responder e mexer-se como antes.',
+        'Não volte ao tema nesse dia. Combine o que faz a seguir, quem fica com ela e a quem pode ligar.',
+      ] },
+      { say: ['“Filipa, estou aqui consigo. Está na sua sala e está em segurança.”', '“Isso foi noutro tempo. Hoje é domingo, e está aqui.”', '“Não precisa de contar nada.”'] },
+      'Não toque na pessoa sem lhe perguntar. Fechar os olhos e respirar fundo ajuda alguns e assusta outros: se piorar, peça-lhe que abra os olhos e olhe à volta.',
+      { care: 'Se a pessoa não voltar, se não souber onde está ou se estiver em perigo, ligue 112 e não a deixe sozinha. À distância, tenha sempre, antes de começar, a morada e o contacto de alguém próximo.' },
     ]],
     ['De pé ou deitado', [
       'Numa constelação, quem morreu pode ser representado de pé ou deitado. De pé, quando há ainda algo a dizer ou um lugar por reconhecer, por exemplo um irmão que ninguém nomeia. Deitado, quando o que falta é aceitar que a morte aconteceu e deixar a pessoa em paz.',
@@ -93,17 +120,18 @@ export default {
     },
   ],
   sheet: {
-    keep: ['Quem morreu continua a fazer parte.', 'Reconhecer e reparar ajuda. Castigar-se não ajuda ninguém.', 'Um segredo não se anuncia a partir de uma sensação.', 'Sentido não é causa.'],
+    keep: ['Quem morreu continua a fazer parte.', 'Olhar parado e ausência de resposta: pare e traga a pessoa de volta.', 'Reconhecer e reparar ajuda. Castigar-se não ajuda ninguém.', 'Um segredo não se anuncia a partir de uma sensação.', 'Sentido não é causa.'],
     ask: ['Está a ser acompanhado por um médico?', 'O que falta dizer a quem partiu?', 'Isto é dos pais ou também pertence aos filhos?'],
     care: 'Se a pessoa falar em morrer ou estiver em perigo, pare e fique com ela. 112, prevenção do suicídio 1411, SNS 24 808 24 24 24, APAV 116 006.',
     task: 'Faça a sua lista de encaminhamento: um médico, dois psicólogos, a urgência mais próxima e as linhas de apoio.',
   },
-  practice: ['seguir', 'excluido', 'sintoma'],
+  practice: ['seguir', 'sintoma', 'trauma', 'crise', 'violencia'],
   reflect: 'Que tema deste módulo lhe seria mais difícil acompanhar? O que precisaria para o fazer bem, ou para saber encaminhar?',
   sources: [
     ['Bert Hellinger, Ordens do Amor, Cultrix'],
     ['Stephan Hausner, Constelações Familiares e o Caminho da Cura, Cultrix'],
     ['Conselho Federal de Psicologia, Nota Técnica 1/2023', 'https://site.cfp.org.br/em-nota-tecnica-sistema-conselhos-destaca-incompatibilidades-no-uso-da-constelacao-familiar-como-pratica-da-psicologia/'],
+    ['SAMHSA, TIP 57: técnicas para voltar ao presente (em inglês)', 'https://www.ncbi.nlm.nih.gov/books/NBK207188/box/part1_ch4.box5/'],
   ],
   questions: [
     ['Que lugar tem na família quem morreu?', 'Continua a fazer parte', 'Deixa de contar ao fim de um ano', 'Conta só se deixou filhos', 'Conta só se morreu de velhice', 'A pertença não acaba com a morte.'],
@@ -129,6 +157,11 @@ export default {
     ['Porque tendem algumas mortes a ficar mais em silêncio?', 'Porque foram precoces, súbitas ou vividas com vergonha', 'Porque aconteceram há mais de cem anos', 'Porque a família tinha muitos filhos', 'Porque não ficaram registadas no notário nem na conservatória da época', 'O silêncio protege da dor, mas pode deixar alguém sem lugar.'],
     ['Que frase ajuda quem ficou, perante quem partiu?', '“Tens um lugar em mim. Eu fico, e faço algo bom com o meu tempo.”', '“Vou ter contigo assim que puder.”', '“Nunca mais vou ser feliz sem ti.”', '“Agora vivo a tua vida em vez da minha.”', 'Reconhece a ligação e volta-se para a vida.'],
     ['O cliente pergunta se a sua doença vem de um trauma da avó. Qual é a resposta honesta?', '“Não sei, e uma constelação não o pode provar.”', '“Sim, está escrito no campo.”', '“Sim, passa sempre à segunda neta.”', '“Só se a avó ainda for viva.”', 'Reconhecer o limite protege a pessoa de uma culpa ou esperança falsas.'],
+    ['O cliente ficou com o olhar parado e não responde. O que pode ser?', 'Desligou-se para se proteger', 'Está em paz com o tema', 'Está a receber uma mensagem dos antepassados', 'Está aborrecido e quer que acelere', 'Pode ser dissociação, uma reação ligada ao trauma. Pare e ajude a pessoa a voltar.'],
+    ['Alguém se desligou a meio da constelação. O que faz primeiro?', 'Para e traz a pessoa ao presente', 'Propõe uma frase de solução ao representante', 'Espera em silêncio o tempo que for preciso', 'Pede-lhe que descreva o que está a ver', 'Continuar, ou pedir que conte, pode agravar o trauma.'],
+    ['Que pedido ajuda uma pessoa a voltar ao aqui e agora?', '“Diga-me cinco coisas que vê na sala.”', '“Conte-me tudo desde o princípio.”', '“Feche os olhos e volte àquele dia.”', '“Olhe outra vez para o agressor.”', 'Os sentidos trazem a atenção para o presente.'],
+    ['Um cliente conta um acidente grave em voz lisa e diz que não lhe custa nada. O que conclui?', 'Nada ainda: vai com cuidado e repara nos sinais', 'Que o trauma está resolvido', 'Que o acidente foi inventado', 'Que pode avançar depressa, porque a pessoa está preparada', 'Contar sem sentir pode ser uma forma de se proteger.'],
+    ['Depois de a pessoa voltar ao presente, o que faz com o tema?', 'Não volta a ele nesse dia', 'Retoma-o logo onde ficou', 'Pede-lhe que o escreva durante a noite', 'Trata-o com outra constelação mais forte', 'Combine descanso, companhia e apoio especializado.'],
     ['Antes de colocar um sintoma, que pergunta não deve faltar?', '“Está a ser acompanhado por um médico?”', '“Quem na família merece esta doença mais do que as outras pessoas?”', '“Que mal fez para isto aparecer?”', '“Quanto pagaria para ficar curado?”', 'Sem esse cuidado, a sessão pode atrasar um diagnóstico.'],
   ],
 };
