@@ -1,0 +1,20 @@
+# Acorda o site das sessões duas vezes por dia, para os emails da véspera e de acompanhamento seguirem.
+# O alojamento gratuito adormece após 15 minutos sem visitas; ao acordar, o servidor envia o que estiver na altura.
+name: Acordar o site das sessões
+
+on:
+  schedule:
+    - cron: '17 8 * * *'
+    - cron: '17 17 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  acordar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # O arranque demora cerca de um minuto, e a seguir o envio precisa de alguns segundos.
+      - run: |
+          curl --fail --silent --show-error --max-time 120 --retry 2 --retry-all-errors https://constelacoes.onrender.com/saude

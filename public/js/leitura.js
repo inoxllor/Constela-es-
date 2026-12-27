@@ -17,6 +17,8 @@ const ROLES = [
   ['segredo', /^segredo$/],
   ['trabalho', /^(trabalho|emprego|empresa)$/],
   ['dinheiro', /^(dinheiro|divida|heranca)s?$/],
+  ['objetivo', /^objetivos?$/],
+  ['opcao', /^opca?o(es)?$/],
 ];
 
 export const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -130,6 +132,11 @@ export function readField(objects) {
     const b = all.find((o) => o.role === role);
     if (b) add(weight, role, { b }, speaker);
   }
+
+  const goal = all.find((o) => o.role === 'objetivo');
+  if (goal) add(41, 'objetivo', { b: goal }, speaker);
+  const options = all.filter((o) => o.role === 'opcao');
+  if (options.length === 2) add(46, 'escolha', { b: options[0], c: options[1] }, speaker);
 
   if (client && people.length >= 3 && !sameSexParents(people)) {
     const missing = [['mae', 'a mãe'], ['pai', 'o pai']].filter(([r]) => !all.some((o) => o.role === r));

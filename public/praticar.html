@@ -29,7 +29,9 @@
   <section>
     <h2>Campo livre</h2>
     <p class="lead">Coloque quem quiser e estude as dinâmicas à medida que muda lugares e direções. Cada estudo fica guardado com as suas notas.</p>
-    <p><button type="button" id="free" class="primary">Abrir um campo livre</button></p>
+    <p><button type="button" id="free" class="primary">Abrir um campo livre</button> <button type="button" id="importStudy" class="plain">Abrir um estudo recebido</button></p>
+    <input type="file" id="studyFile" accept=".json,application/json" hidden>
+    <p id="studyNote" class="note" role="alert"></p>
     <ul id="studies" class="cases"></ul>
   </section>
   <div id="cases"></div>

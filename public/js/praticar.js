@@ -2,7 +2,7 @@ import { CASES, LEVELS, startObjects } from './casos.js';
 import { LESSONS } from './licoes.js';
 import { map } from './mapa.js';
 import { PATHS, PRACTICE_ONLY } from './site.js';
-import { practice, studies, token } from './store.js';
+import { importStudy, practice, studies, token } from './store.js';
 
 if (!PRACTICE_ONLY && !token.get()) location.replace('/entrar');
 
@@ -31,11 +31,19 @@ function studyCard(s) {
     remove.textContent = 'Apagar mesmo?';
   });
   return el('li', { className: 'case' }, el('a', { href: `${PATHS.session}#pratica.p.${s.id}` }, map(s.objects),
-    el('div', {}, el('h3', { textContent: s.name || 'Estudo sem nome' }), el('p', { className: 'help', textContent: `${day} · ${count}` }))),
+    el('div', {}, el('h3', { textContent: s.name || 'Estudo sem nome' }), el('p', { className: 'help', textContent: `${day} · ${count}${s.comment ? ' · com comentário' : ''}` }))),
   ...(s.note ? [el('details', {}, el('summary', { textContent: 'A sua nota' }), el('p', { textContent: s.note }))] : []), remove);
 }
 
 document.getElementById('free').addEventListener('click', () => { location.href = `${PATHS.session}#pratica.p.e${Date.now().toString(36)}`; });
+
+document.getElementById('importStudy').addEventListener('click', () => document.getElementById('studyFile').click());
+document.getElementById('studyFile').addEventListener('change', async (e) => {
+  const [file] = e.target.files;
+  e.target.value = '';
+  if (!file) return;
+  try { location.href = `${PATHS.session}#pratica.p.${(await importStudy(file)).id}`; } catch (err) { document.getElementById('studyNote').textContent = err.message; }
+});
 
 function render() {
   document.getElementById('studies').replaceChildren(...studies.all().map(studyCard));

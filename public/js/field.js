@@ -1,6 +1,6 @@
 import * as THREE from '/vendor/three/three.module.js';
-import { FIELD_RADIUS, KINDS, MAX_OBJECTS } from './shared.js';
-import { CARDINALS } from './leitura.js';
+import { CLIENT_COLOR, FIELD_RADIUS, KINDS, MAX_OBJECTS } from './shared.js';
+import { CARDINALS, roleOf } from './leitura.js';
 import { applyPose, buildFigure, disposeTree } from './figures.js';
 
 const GROUND = '#d5ded6';
@@ -100,6 +100,21 @@ function labelTexture(text) {
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   return { map, ratio: canvas.width / canvas.height };
+}
+
+/** Contorno duplo do cliente no chão, na forma do seu sexo: quadrado, círculo ou losango, como no curso. */
+function clientMark(kind) {
+  const sides = KINDS[kind].person && (kind === 'mulher' || kind === 'menina') ? 48 : 4;
+  const k = sides === 4 ? 1.25 : 1;
+  const mark = new THREE.Group();
+  const material = new THREE.MeshBasicMaterial({ color: CLIENT_COLOR });
+  for (const r of [0.36, 0.45]) {
+    const line = new THREE.Mesh(new THREE.RingGeometry(r * k, (r + 0.04) * k, sides).rotateX(-Math.PI / 2), material);
+    if (kind === 'homem' || kind === 'menino') line.rotation.y = Math.PI / 4;
+    mark.add(line);
+  }
+  mark.position.y = 0.012;
+  return mark;
 }
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -224,7 +239,7 @@ export function createField(canvas, {
       gaze.position.y = 0.01;
       root.add(figure, hit, gaze);
       scene.add(root);
-      it = { obj: {}, root, figure, hit, gaze, label: null, top: 1, strength: 0 };
+      it = { obj: {}, root, figure, hit, gaze, label: null, mark: null, top: 1, strength: 0 };
       items.set(obj.id, it);
       snap = true;
     }
@@ -243,6 +258,9 @@ export function createField(canvas, {
       it.hit.position.y = (it.top + 0.2) / 2;
     }
     if (prev.label !== obj.label) {
+      const client = KINDS[obj.kind].person && roleOf(obj) === 'cliente';
+      if (it.mark && !client) { it.root.remove(it.mark); disposeTree(it.mark); it.mark = null; }
+      if (client && !it.mark) it.root.add(it.mark = clientMark(obj.kind));
       if (it.label) { scene.remove(it.label); disposeTree(it.label); it.label = null; }
       if (obj.label) {
         const { map, ratio } = labelTexture(obj.label);
@@ -438,7 +456,7 @@ export function createField(canvas, {
       drag = { mode: 'place', id: '_novo' };
       return;
     }
-    if (handle.visible && canMove() && ray.intersectObject(grip).length) {
+    if (handle.visible && canMove(selected) && ray.intersectObject(grip).length) {
       drag = { mode: 'turn', id: selected };
       return;
     }
@@ -446,7 +464,7 @@ export function createField(canvas, {
     if (hit) {
       const id = hit.object.userData.id;
       const o = items.get(id).obj;
-      drag = canMove() && p ? { mode: 'move', id, dx: o.x - p.x, dz: o.z - p.z, moved: false, sx: e.clientX, sy: e.clientY } : { mode: 'none' };
+      drag = canMove(id) && p ? { mode: 'move', id, dx: o.x - p.x, dz: o.z - p.z, moved: false, sx: e.clientX, sy: e.clientY } : { mode: 'none' };
       select(id);
       return;
     }
@@ -570,7 +588,7 @@ export function createField(canvas, {
 
     const sel = items.get(selected);
     selfRing.visible = !!sel && !looking;
-    handle.visible = !!sel && !looking && canMove();
+    handle.visible = !!sel && !looking && canMove(selected);
     if (sel) {
       selfRing.position.x = handle.position.x = sel.root.position.x;
       selfRing.position.z = handle.position.z = sel.root.position.z;

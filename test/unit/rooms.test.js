@@ -12,10 +12,10 @@ function setup() {
     return m;
   };
   /** O cliente entra já autorizado, exceto com { wait: true }. */
-  const join = (role, sid, { wait = false, ...more } = {}) => {
-    const m = Object.assign(person(sid), role === 'guest' ? { pid: `p-${sid}` } : {}, more);
+  const join = (role, sid, { wait = false, part, ...more } = {}) => {
+    const m = Object.assign(person(sid), role !== 'host' ? { pid: `p-${sid}` } : {}, more);
     const room = rooms.join('s', role, m);
-    if (role === 'guest' && !wait) rooms.act('s', 'admit', m.pid);
+    if (role !== 'host' && !wait) rooms.act('s', 'admit', m.pid, part);
     return { ...m, m, room, do: (msg) => rooms.handle(room, role, m, msg), leave: () => rooms.leave(room, role, m), last: (k) => m.got.filter((x) => x.t === k).at(-1) };
   };
   return { rooms, join, wait: (ms) => { t += ms; } };
@@ -216,4 +216,76 @@ test('ligações de chamada', () => {
   for (const bad of ['', 'olá', 'http://meet.google.com/a', 'https://localhost/', 'https://a:b@exemplo.pt/', 'data:text/html,x', null]) assert.equal(cleanCallUrl(bad), null, String(bad));
   assert.equal(appName('https://us05web.zoom.us/j/1'), 'Zoom');
   assert.equal(appName('https://meet.google.com.exemplo.pt/'), 'meet.google.com.exemplo.pt');
+});
+
+test('o cliente para e o campo fica tapado até o terapeuta o voltar a mostrar', () => {
+  const { join } = setup();
+  const h = join('host', 'h');
+  const g = join('guest', 'g');
+  h.do({ t: 'add', obj: mae });
+  g.do({ t: 'stop' });
+  assert.deepEqual(h.last('veil').veil, { by: 'guest', name: 'g' });
+  g.do({ t: 'upd', id: mae.id, p: { x: 3 } });
+  g.do({ t: 'veil', on: false });
+  assert.equal(h.room.list()[0].x, 1, 'parado, o cliente não move');
+  assert.ok(h.room.veil, 'só o terapeuta volta a mostrar');
+  g.leave();
+  assert.ok(join('guest', 'g', { hasTicket: true }).last('welcome').veil, 'quem volta encontra o campo tapado');
+  h.do({ t: 'veil', on: false });
+  assert.equal(h.last('veil').veil, null);
+});
+
+test('grupo: o representante só move a sua figura e o observador não move nada', () => {
+  const { join, rooms } = setup();
+  const h = join('host', 'h');
+  const g = join('guest', 'g');
+  const pai = { ...mae, id: 'bbbbbb', kind: 'homem', label: 'Pai', x: -1 };
+  h.do({ t: 'add', obj: mae });
+  h.do({ t: 'add', obj: pai });
+  const waiting = join('group', 'r', { wait: true });
+  assert.deepEqual(h.last('people').waiting, [{ pid: 'p-r', name: 'r', group: true }]);
+  assert.equal(waiting.last('welcome'), undefined, 'espera por autorização');
+  rooms.act('s', 'admit', 'p-r', 'rep');
+  const o = join('group', 'o', { part: 'obs' });
+  h.do({ t: 'part', pid: 'p-r', stands: mae.id });
+  assert.deepEqual(g.last('group').list.map((p) => [p.name, p.part, p.stands]), [['g', 'guest', null], ['r', 'rep', mae.id], ['o', 'obs', null]]);
+  const at = (id) => h.room.list().find((x) => x.id === id);
+  waiting.do({ t: 'upd', id: mae.id, p: { x: 0, label: 'Outra' } });
+  waiting.do({ t: 'upd', id: pai.id, p: { x: 0 } });
+  o.do({ t: 'upd', id: pai.id, p: { x: 0 } });
+  for (const m of [{ t: 'add', obj: { ...mae, id: 'cccccc' } }, { t: 'del', id: mae.id }, { t: 'undo' }, { t: 'clear' }, { t: 'part', pid: 'p-r', part: 'obs' }]) { waiting.do(m); o.do(m); }
+  assert.deepEqual([at(mae.id).x, at(mae.id).label, at(pai.id).x, h.room.list().length], [0, 'Mãe', -1, 2]);
+  h.do({ t: 'part', pid: 'p-r', part: 'obs' });
+  assert.equal(h.last('group').list[1].stands, null);
+  h.do({ t: 'expel', pid: 'p-o' });
+  assert.equal(o.m.closed, 'expelled');
+  assert.equal(h.last('group').list.length, 2);
+});
+
+test('grupo: sinais da chamada seguem para uma só pessoa e a conversa anterior não se mostra', () => {
+  const { join, wait } = setup();
+  const h = join('host', 'h');
+  const g = join('guest', 'g');
+  g.do({ t: 'chat', text: 'só para o terapeuta' });
+  wait(10);
+  const r = join('group', 'r', { part: 'rep' });
+  assert.deepEqual(r.last('welcome').chat, []);
+  g.do({ t: 'sig', to: 'r', d: 1 });
+  assert.deepEqual(r.last('sig'), { t: 'sig', from: 'g', d: 1 });
+  assert.equal(h.last('sig'), undefined);
+  r.do({ t: 'chat', text: 'olá' });
+  assert.equal(h.last('chat').msg.pid, 'p-r');
+  h.leave();
+  assert.equal(r.last('peer').peer, null);
+});
+
+test('depois de um reinício o grupo volta com os mesmos lugares e o campo continua tapado', () => {
+  const { join } = setup();
+  const r = join('group', 'r', { wait: true, hasTicket: true });
+  const novo = join('group', 'n', { wait: true });
+  const h = join('host', 'h');
+  h.do({ t: 'restore', objects: [mae], parts: [['p-r', 'rep', mae.id], ['x', 'chefe', null]], veil: { by: 'guest', name: 'g' } });
+  assert.equal(r.last('welcome').group[0].stands, mae.id);
+  assert.equal(r.last('welcome').veil.by, 'guest');
+  assert.equal(novo.last('welcome'), undefined);
 });

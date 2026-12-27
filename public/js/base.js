@@ -276,6 +276,27 @@ export const SITUATIONS = [
     ],
   },
   {
+    id: 'objetivo', theme: WORK, law: 'Recurso', name: 'Um objetivo e o que o tapa', title: 'O que há entre {a} e {b}?',
+    who: { a: 'Cliente', b: 'Objetivo' },
+    sees: 'Um objetivo no campo mostra a que distância está, para onde se olha e o que fica pelo meio.',
+    path: 'Pergunte primeiro se {b} é mesmo de {a}. Depois experimente olhar para o obstáculo antes de o contornar, e pôr um recurso atrás de {a}.',
+    phrases: [
+      ['{a}', '{b}', 'Vejo-te. Ainda não sei o caminho todo, mas sei o primeiro passo.'],
+      ['{a}', 'Obstáculo', 'Estás aí por alguma razão. O que é que proteges?'],
+    ],
+  },
+  {
+    id: 'escolha', theme: WORK, law: 'Recurso', name: 'Escolher entre duas opções', title: '{a} entre {b} e {c}',
+    who: { a: 'Cliente', b: 'Opção A', c: 'Opção B' },
+    sees: 'Duas opções no campo ajudam a sentir a diferença entre elas. Não dizem qual está certa.',
+    path: 'Leve {a} para junto de {b} e depois de {c}, com tempo em cada lugar. Pergunte também pelo que se perde em cada uma, e se existe uma terceira.',
+    care: 'O campo não decide por ninguém. Numa escolha de saúde, dinheiro ou justiça, a pessoa precisa também de informação de quem sabe do assunto.',
+    phrases: [
+      ['{a}', '{b}', 'Se te escolher, deixo a outra. E isso também custa.'],
+      ['{a}', '', 'Posso escolher hoje com o que sei hoje.'],
+    ],
+  },
+  {
     id: 'afirmacoes', theme: AFFIRM, law: 'Recurso', name: 'Frases de afirmação',
     who: {},
     sees: 'Para abrir, para uma pausa ou para fechar.',

@@ -30,6 +30,7 @@ export const allSessions = () =>
     .sort((a, b) => (b.savedAt ?? b.created) - (a.savedAt ?? a.created));
 
 export const hostPath = (s) => `/sessao#${s.id}.t.${s.hostKey}`;
+export const groupLink = (s) => `${location.origin}/sessao#${s.id}.g.${s.groupKey}`;
 export const guestLink = (s) => `${location.origin}/sessao#${s.id}.c.${s.guestKey}`;
 export const isExpired = (s) => parseInt(s.id.split('-')[1], 36) * 1000 < Date.now();
 
@@ -79,6 +80,13 @@ export const practice = {
   save(id, note) { localStorage.setItem(PRACTICE, JSON.stringify({ ...this.all(), [id]: { doneAt: Date.now(), note } })); },
 };
 
+const QUIET = 'silencio';
+/** Modo silencioso: as vozes esperam e as sugestões só aparecem a pedido. */
+export const quietMode = {
+  get: () => localStorage.getItem(QUIET) === '1',
+  set: (on) => { if (on) localStorage.setItem(QUIET, '1'); else localStorage.removeItem(QUIET); },
+};
+
 const STUDY = 'estudo:';
 /** Campos livres do modo Praticar: nome, nota e representantes. */
 export const studies = {
@@ -108,9 +116,9 @@ export async function ask(path, body = {}) {
   return data;
 }
 
-export async function createSession({ name = '', objects = [], guestCanMove = true } = {}) {
+export async function createSession({ name = '', objects = [], guestCanMove = true, first = null } = {}) {
   const s = await ask('/api/sessoes');
-  return saveSession(s.id, { ...s, name, objects, guestCanMove });
+  return saveSession(s.id, { ...s, name, objects, guestCanMove, first });
 }
 
 export function download(blob, name) {
@@ -121,12 +129,39 @@ export function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
-export function exportSession({ name, objects, guestCanMove }) {
-  const day = new Date().toISOString().slice(0, 10);
-  const slug = (name || 'sessao').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sessao';
-  const data = { formato: FORMAT, versao: 1, nome: name, guardadoEm: new Date().toISOString(), clientePodeMover: guestCanMove !== false, representantes: objects };
-  download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `constelacao-${slug}-${day}.json`);
+const fileName = (name, fallback) => {
+  const slug = (name || fallback).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || fallback;
+  return `${slug}-${new Date().toISOString().slice(0, 10)}`;
+};
+const saveJson = (data, name) => download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `${name}.json`);
+
+export function exportSession({ name, objects, guestCanMove, first }) {
+  const data = { formato: FORMAT, versao: 1, nome: name, guardadoEm: new Date().toISOString(), clientePodeMover: guestCanMove !== false, representantes: objects, ...(first ? { inicial: first } : {}) };
+  saveJson(data, `constelacao-${fileName(name, 'sessao')}`);
+}
+
+const STUDY_FORMAT = 'constelacoes-estudo';
+/** Um estudo num ficheiro, para quem acompanha o aluno o abrir, comentar e devolver. */
+export function exportStudy({ id, name, note, comment, objects, first }) {
+  saveJson({ formato: STUDY_FORMAT, versao: 1, id, nome: name, nota: note, comentario: comment ?? '', representantes: objects, ...(first ? { inicial: first } : {}) }, `estudo-${fileName(name, 'estudo')}`);
+}
+/** Abre o estudo ao lado dos que já existem. O mesmo estudo, devolvido com comentário, só recebe o comentário. */
+export async function importStudy(file) {
+  let data;
+  try { data = file.size < 1e6 ? JSON.parse(await file.text()) : null; } catch { /* tratado a seguir */ }
+  if (data?.formato !== STUDY_FORMAT) throw new Error('Este ficheiro não é um estudo. Escolha o ficheiro .json exportado de um campo livre.');
+  const text = (v, max) => String(v ?? '').slice(0, max);
+  const id = /^e[a-z0-9]{4,20}$/.test(data.id) ? data.id : `e${Date.now().toString(36)}`;
+  const comment = text(data.comentario, 2000);
+  if (studies.get(id)) studies.save(id, comment ? { comment } : {});
+  else {
+    studies.save(id, {
+      name: text(data.nome, 60), note: text(data.nota, 2000), comment,
+      objects: cleanList(data.representantes), first: data.inicial ? cleanList(data.inicial) : null,
+    });
+  }
+  return studies.get(id);
 }
 
 /** Lê um ficheiro exportado. Os links e autorizações nunca vão no ficheiro. */
@@ -138,5 +173,6 @@ export async function importSession(file) {
     name: String(data.nome ?? '').slice(0, 60),
     objects: cleanList(data.representantes),
     guestCanMove: data.clientePodeMover !== false,
+    first: Array.isArray(data.inicial) ? cleanList(data.inicial) : null,
   };
 }

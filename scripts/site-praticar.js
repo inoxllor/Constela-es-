@@ -15,8 +15,8 @@ const REPLACED = {
 export const PATHS = { panel: './', session: 'sessao.html', practice: './' };
 `,
   'net.js': 'export const connect = () => { throw new Error(\'Sem servidor nesta versão\'); };\n',
-  'call.js': 'const none = () => {};\nexport const createCall = () => ({ setTrack: none, setIce: none, setPeer: none, receive: none, stop: none });\n',
-  'media.js': 'export const createMedia = () => ({ preview: null, has: () => false, turnOn: async () => false, turnOff() {}, stop() {} });\n',
+  'call.js': 'const none = () => {};\nexport const createCall = () => ({ setTrack: none, setIce: none, setPeer: none, receive: none, setGroup: none, stop: none });\n',
+  'media.js': 'export const createMedia = () => ({ preview: null, track: () => null, has: () => false, turnOn: async () => false, turnOff() {}, stop() {} });\n',
 };
 const CSP = "default-src 'self'; connect-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'self'";
 

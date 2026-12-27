@@ -54,8 +54,8 @@ function describe(s, state) {
   return ['Por iniciar ou em pausa', false];
 }
 
-const act = (s, action, pid) => run(async () => {
-  const { session } = await ask('/api/acao', { id: s.id, key: s.hostKey, action, pid });
+const act = (s, action, pid, part) => run(async () => {
+  const { session } = await ask('/api/acao', { id: s.id, key: s.hostKey, action, pid, part });
   states[s.id] = session;
   if (session.expelled) saveSession(s.id, { expelled: session.expelled });
   render();
@@ -64,6 +64,13 @@ const act = (s, action, pid) => run(async () => {
 function people(s, state) {
   const box = el('div', { className: 'people' });
   for (const p of state?.waiting ?? []) {
+    if (p.group) {
+      box.append(el('div', { className: 'person asks' },
+        el('span', {}, el('strong', { textContent: p.name }), ' quer entrar no grupo'),
+        el('span', {}, button('Recusar', 'plain', () => act(s, 'refuse', p.pid)), button('Só observa', 'plain', () => act(s, 'admit', p.pid, 'obs')),
+          button('Representa', 'primary', () => act(s, 'admit', p.pid, 'rep')))));
+      continue;
+    }
     const admit = button('Autorizar', 'primary', () => act(s, 'admit', p.pid));
     admit.disabled = !!state.guest;
     if (state.guest) admit.title = 'Só pode estar um cliente de cada vez na sessão.';
@@ -75,6 +82,11 @@ function people(s, state) {
     box.append(el('div', { className: 'person' },
       el('span', {}, el('strong', { textContent: state.guest.name }), ' está na sessão'),
       button('Expulsar', 'plain danger', () => act(s, 'expel', state.guest.pid))));
+  }
+  for (const p of state?.group ?? []) {
+    box.append(el('div', { className: 'person' },
+      el('span', {}, el('strong', { textContent: p.name }), p.part === 'rep' ? ' está no grupo e representa' : ' está no grupo e observa'),
+      button('Retirar', 'plain danger', () => act(s, 'expel', p.pid))));
   }
   return box;
 }

@@ -114,6 +114,20 @@ const SYMBOLS = {
     mesh(new THREE.BoxGeometry(0.65, 0.08, 0.49), std(WOOD), 0, 0.36, 0),
     mesh(new THREE.BoxGeometry(0.1, 0.12, 0.03), std('#4a3527'), 0, 0.28, 0.235),
   ],
+  bandeira: (cloth) => [
+    mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.08, 28), std(WOOD), 0, 0.04, 0),
+    mesh(new THREE.CylinderGeometry(0.03, 0.035, 1.22, 12), std(WOOD), 0, 0.65, 0),
+    mesh(new THREE.BoxGeometry(0.5, 0.32, 0.03), cloth, 0.26, 1.06, 0),
+  ],
+  muro: (cloth) => [0, 1, 2].flatMap((row) => (row % 2 ? [-0.22, 0.22] : [-0.4, 0, 0.4]).map((x) => (
+    mesh(new THREE.BoxGeometry(row % 2 ? 0.42 : 0.38, 0.18, 0.24), cloth, x, 0.1 + row * 0.2, 0)))),
+  porta: (cloth) => [
+    mesh(new THREE.BoxGeometry(0.09, 1.1, 0.12), std(WOOD), -0.34, 0.55, 0),
+    mesh(new THREE.BoxGeometry(0.09, 1.1, 0.12), std(WOOD), 0.34, 0.55, 0),
+    mesh(new THREE.BoxGeometry(0.77, 0.09, 0.12), std(WOOD), 0, 1.12, 0),
+    mesh(new THREE.BoxGeometry(0.58, 1.04, 0.05), cloth, 0, 0.53, 0),
+    mesh(new THREE.SphereGeometry(0.04, 12, 10), std(WOOD), 0.2, 0.55, 0.05),
+  ],
 };
 
 /** Figura virada para +z, com a base no chão. */

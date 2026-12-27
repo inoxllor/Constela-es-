@@ -1,6 +1,6 @@
 import { cleanList, cleanObject, cleanPatch, keepInside } from './objects.js';
 import { cleanCallUrl } from './chamada-externa.js';
-import { MAX_CHAT, MAX_OBJECTS } from './shared.js';
+import { MAX_CHAT, MAX_GROUP, MAX_OBJECTS } from './shared.js';
 
 const UNDO_LIMIT = 50;
 const GESTURE_MS = 1200;
@@ -9,8 +9,11 @@ const MAX_WAITING = 10;
 const CHAT_KEPT = 200;
 
 const other = (role) => (role === 'host' ? 'guest' : 'host');
+const PARTS = ['rep', 'obs'];
+// O que um representante pode mudar na figura cujo lugar ocupa.
+const REP_KEYS = ['x', 'z', 'a', 'pose'];
 
-/** Uma sessão: o campo, as permissões e as duas pessoas ligadas. */
+/** Uma sessão: o campo, as permissões e quem está ligado. */
 class Room {
   objects = new Map();
   guestCanMove = true;
@@ -28,6 +31,13 @@ class Room {
   /** Ligação de uma chamada noutra app, ou null. */
   outside = null;
 
+  /** Representantes e observadores ligados: pid -> ligação. */
+  group = new Map();
+  /** O papel de cada um, também enquanto está sem ligação: pid -> { part, stands, since }. */
+  parts = new Map();
+  /** Campo escondido a todos menos ao terapeuta: { by: 'host' | 'guest', name } ou null. */
+  veil = null;
+
   constructor(id, now) {
     this.id = id;
     this.emptySince = now;
@@ -36,21 +46,48 @@ class Room {
   people() {
     const guest = this.members.guest;
     return {
-      waiting: [...this.waiting.values()].map((m) => ({ pid: m.pid, name: m.info.name })),
+      waiting: [...this.waiting.values()].map((m) => ({ pid: m.pid, name: m.info.name, ...(m.group ? { group: true } : {}) })),
       guest: guest ? { pid: guest.pid, name: guest.info.name } : null,
+      group: this.groupList().filter((p) => p.part !== 'guest'),
+      parts: [...this.parts].map(([pid, { part, stands }]) => [pid, part, stands]),
       expelled: [...this.expelled],
     };
   }
 
+  /** Todos os que não são o terapeuta, para cada pessoa saber quem está presente. */
+  groupList() {
+    const guest = this.members.guest;
+    return [
+      ...(guest ? [{ pid: guest.pid, sid: guest.sid, ...guest.info, part: 'guest', stands: null }] : []),
+      ...[...this.group.values()].map((m) => {
+        const { part, stands } = this.parts.get(m.pid);
+        return { pid: m.pid, sid: m.sid, ...m.info, part, stands: this.objects.has(stands) ? stands : null };
+      }),
+    ];
+  }
+
+  tellGroup() { this.all({ t: 'group', list: this.groupList() }); }
+
   tellPeople() { this.send('host', { t: 'people', ...this.people() }); }
 
-  isEmpty() { return !this.members.host && !this.members.guest && !this.waiting.size; }
+  isEmpty() { return !this.members.host && !this.members.guest && !this.waiting.size && !this.group.size; }
 
   list() { return [...this.objects.values()]; }
 
   send(role, msg) { this.members[role]?.send(msg); }
 
-  all(msg) { this.send('host', msg); this.send('guest', msg); }
+  all(msg) {
+    this.send('host', msg);
+    this.others(msg);
+  }
+
+  /** Todos menos o terapeuta. */
+  others(msg) {
+    this.send('guest', msg);
+    for (const m of this.group.values()) m.send(msg);
+  }
+
+  bySid(sid) { return [this.members.host, this.members.guest, ...this.group.values()].find((m) => m && m.sid === sid); }
 
   sync() { this.all({ t: 'state', objects: this.list(), guestCanMove: this.guestCanMove, canUndo: this.undo.length > 0 }); }
 
@@ -65,7 +102,13 @@ class Room {
     if (this.undo.length > UNDO_LIMIT) this.undo.shift();
   }
 
-  mayEdit(role) { return role === 'host' || (this.hostSeen && this.guestCanMove); }
+  mayEdit(role) { return role === 'host' || (role === 'guest' && this.hostSeen && this.guestCanMove && !this.veil); }
+
+  /** Um representante só mexe na figura cujo lugar ocupa. */
+  mayStand(member, m) {
+    const mine = this.parts.get(member.pid);
+    return m.t === 'upd' && !this.veil && mine?.part === 'rep' && mine.stands === m.id;
+  }
 }
 
 export function createRooms({ now = Date.now } = {}) {
@@ -84,6 +127,7 @@ export function createRooms({ now = Date.now } = {}) {
       const obj = room.objects.get(m.id);
       const patch = cleanPatch(m.p);
       delete patch.kind;
+      if (role === 'group') for (const k of Object.keys(patch)) if (!REP_KEYS.includes(k)) delete patch[k];
       const keys = Object.keys(patch);
       if (!obj || !keys.length) return;
       room.remember(`${sid}:${m.id}:${keys}`, now());
@@ -127,7 +171,29 @@ export function createRooms({ now = Date.now } = {}) {
       room.objects = new Map(cleanList(m.objects).map((o) => [o.id, o]));
       room.sync();
     },
-    admit(room, m) { admit(room, room.waiting.get(m.pid)); },
+    admit(room, m) { admit(room, room.waiting.get(m.pid), m.part); },
+    /** Muda entre representante e observador, ou o lugar que alguém ocupa. */
+    part(room, m) {
+      const who = room.parts.get(m.pid);
+      if (!who) return;
+      if (PARTS.includes(m.part)) who.part = m.part;
+      if (who.part === 'obs') {
+        who.stands = null;
+        Object.assign(room.group.get(m.pid)?.info ?? {}, { mic: false, cam: false });
+      }
+      else if ('stands' in m) {
+        const id = room.objects.has(m.stands) ? m.stands : null;
+        for (const p of room.parts.values()) if (id && p.stands === id) p.stands = null;
+        who.stands = id;
+      }
+      room.tellGroup();
+      room.tellPeople();
+    },
+    /** O terapeuta esconde ou volta a mostrar o campo. */
+    veil(room, m) {
+      room.veil = m.on === true ? { by: 'host', name: room.members.host?.info.name ?? '' } : null;
+      room.all({ t: 'veil', veil: room.veil });
+    },
     refuse(room, m) {
       const who = room.waiting.get(m.pid);
       if (!who) return;
@@ -142,11 +208,21 @@ export function createRooms({ now = Date.now } = {}) {
     },
     expel(room, m) {
       const who = room.members.guest;
+      const extra = room.group.get(m.pid);
+      if (extra) {
+        room.expelled.add(extra.pid);
+        room.group.delete(extra.pid);
+        room.parts.delete(extra.pid);
+        extra.close(4003, 'expelled');
+        room.tellGroup();
+        return room.tellPeople();
+      }
       if (!who || who.pid !== m.pid) return;
       room.expelled.add(who.pid);
       room.members.guest = null;
       who.close(4003, 'expelled');
       room.send('host', { t: 'peer', peer: null });
+      room.tellGroup();
       room.tellPeople();
     },
     /**
@@ -160,10 +236,16 @@ export function createRooms({ now = Date.now } = {}) {
       room.objects = new Map(objs.map((o) => [o.id, o]));
       room.guestCanMove = m.guestCanMove !== false;
       for (const pid of Array.isArray(m.expelled) ? m.expelled.slice(0, 200) : []) room.expelled.add(String(pid));
+      for (const [pid, part, stands] of Array.isArray(m.parts) ? m.parts.slice(0, MAX_GROUP).filter(Array.isArray) : []) {
+        if (PARTS.includes(part)) room.parts.set(String(pid), { part, stands: typeof stands === 'string' ? stands : null, since: now() });
+      }
+      if (m.veil) room.veil = { by: m.veil.by === 'guest' ? 'guest' : 'host', name: String(m.veil.name ?? '').slice(0, 40) };
       room.sync();
+      if (room.veil) room.all({ t: 'veil', veil: room.veil });
       if (m.outside) hostOnly.outside(room, { url: m.outside });
       // Quem já estava autorizado antes do reinício volta sem pedir outra vez.
-      for (const who of room.waiting.values()) if (who.hasTicket && !room.expelled.has(who.pid)) admit(room, who);
+      for (const who of room.waiting.values()) if (who.hasTicket && !room.expelled.has(who.pid) && (!who.group || room.parts.has(who.pid))) admit(room, who);
+      room.tellPeople();
     },
     end(room) {
       ended.add(room.id);
@@ -172,27 +254,45 @@ export function createRooms({ now = Date.now } = {}) {
       for (const who of room.waiting.values()) who.close(4000, 'ended');
       room.members.host?.close(4000, 'ended');
       room.members.guest?.close(4000, 'ended');
+      for (const who of room.group.values()) who.close(4000, 'ended');
     },
   };
 
   const relay = {
-    chat(room, m, role) {
+    /** O cliente pede para parar: o campo tapa-se já, sem esperar pelo terapeuta. */
+    stop(room, m, role, member) {
+      if (role === 'host' || room.veil?.by === 'guest') return;
+      room.veil = { by: 'guest', name: member.info.name };
+      room.all({ t: 'veil', veil: room.veil });
+    },
+    chat(room, m, role, member) {
       const text = typeof m.text === 'string' ? m.text.trim().slice(0, MAX_CHAT) : '';
       if (!text) return;
-      const msg = { id: `${now().toString(36)}-${++room.chatCount}`, from: role, name: room.members[role].info.name, text, at: now() };
+      const msg = { id: `${now().toString(36)}-${++room.chatCount}`, from: role, pid: member.pid, name: member.info.name, text, at: now() };
       room.chat.push(msg);
       if (room.chat.length > CHAT_KEPT) room.chat.shift();
       room.all({ t: 'chat', msg });
     },
-    sel(room, m, role) {
-      room.members[role].sel = typeof m.id === 'string' ? m.id.slice(0, 24) : null;
-      room.send(other(role), { t: 'sel', id: room.members[role].sel });
+    sel(room, m, role, member) {
+      if (role === 'group') return;
+      member.sel = typeof m.id === 'string' ? m.id.slice(0, 24) : null;
+      if (role === 'host') room.others({ t: 'sel', id: member.sel });
+      else room.send('host', { t: 'sel', id: member.sel });
     },
-    media(room, m, role) {
-      Object.assign(room.members[role].info, { mic: m.mic === true, cam: m.cam === true });
-      room.send(other(role), { t: 'media', mic: m.mic === true, cam: m.cam === true });
+    media(room, m, role, member) {
+      // Quem só observa não emite som nem imagem.
+      if (role === 'group' && room.parts.get(member.pid).part !== 'rep') return;
+      const on = { mic: m.mic === true, cam: m.cam === true };
+      Object.assign(member.info, on);
+      if (role === 'host') return room.others({ t: 'media', ...on });
+      if (role === 'guest') room.send('host', { t: 'media', ...on });
+      if (room.group.size) room.tellGroup();
     },
-    sig(room, m, role) { room.send(other(role), { t: 'sig', d: m.d }); },
+    /** Sinais da chamada, de uma pessoa para outra. */
+    sig(room, m, role, member) {
+      const to = typeof m.to === 'string' ? room.bySid(m.to) : role === 'group' ? null : room.members[other(role)];
+      if (to && to !== member) to.send({ t: 'sig', from: member.sid, d: m.d });
+    },
   };
 
   const getRoom = (id) => {
@@ -201,18 +301,24 @@ export function createRooms({ now = Date.now } = {}) {
   };
 
   function welcome(room, role, member) {
-    const peer = room.members[other(role)];
+    const peer = role === 'group' ? room.members.host : room.members[other(role)];
+    // Quem entra no grupo só lê o que se escreveu depois de lá estar.
+    const since = role === 'group' ? room.parts.get(member.pid).since : 0;
     member.send({
-      t: 'welcome', role, fresh: role === 'host' && room.restorable === true,
+      t: 'welcome', role, me: member.pid ?? null, fresh: role === 'host' && room.restorable === true,
       objects: room.list(), guestCanMove: room.guestCanMove, canUndo: room.undo.length > 0,
-      chat: room.chat, outside: room.outside,
+      chat: room.chat.filter((c) => c.at >= since), outside: room.outside, veil: room.veil, group: room.groupList(),
       peer: peer ? { sid: peer.sid, ...peer.info, sel: peer.sel ?? null } : null,
     });
-    peer?.send({ t: 'peer', peer: { sid: member.sid, ...member.info, sel: null } });
+    const me = { t: 'peer', peer: { sid: member.sid, ...member.info, sel: null } };
+    if (role === 'host') room.others(me);
+    else if (role === 'guest') peer?.send(me);
+    if (role !== 'host') room.tellGroup();
   }
 
   /** Cada sessão tem um cliente de cada vez. */
-  function admit(room, who) {
+  function admit(room, who, part) {
+    if (who?.group) return admitGroup(room, who, part);
     if (!who || room.members.guest) return;
     room.waiting.delete(who.pid);
     room.expelled.delete(who.pid);
@@ -221,6 +327,35 @@ export function createRooms({ now = Date.now } = {}) {
     if (room.chatPid && room.chatPid !== who.pid) room.chat = [];
     room.chatPid = who.pid;
     welcome(room, 'guest', who);
+    room.tellPeople();
+  }
+
+  /** Representantes e observadores entram por outro convite e também esperam por autorização. */
+  function admitGroup(room, who, part) {
+    if (room.group.size >= MAX_GROUP) return;
+    room.waiting.delete(who.pid);
+    room.expelled.delete(who.pid);
+    const known = room.parts.get(who.pid);
+    if (!known) room.parts.set(who.pid, { part: PARTS.includes(part) ? part : 'obs', stands: null, since: now() });
+    else if (PARTS.includes(part)) known.part = part;
+    room.group.set(who.pid, who);
+    welcome(room, 'group', who);
+    room.tellPeople();
+  }
+
+  function joinGroup(room, member) {
+    const same = room.group.get(member.pid);
+    if (same) {
+      room.group.delete(member.pid);
+      same.close(4001, 'replaced');
+    }
+    room.waiting.get(member.pid)?.close(4001, 'replaced');
+    room.waiting.delete(member.pid);
+    const known = member.hasTicket && room.hostSeen && !room.restorable && room.parts.has(member.pid) && !room.expelled.has(member.pid);
+    if (known && room.group.size < MAX_GROUP) return admitGroup(room, member);
+    if (room.waiting.size >= MAX_WAITING) return member.close(4004, 'full');
+    room.waiting.set(member.pid, member);
+    member.send({ t: 'waiting' });
     room.tellPeople();
   }
 
@@ -251,6 +386,11 @@ export function createRooms({ now = Date.now } = {}) {
         joinGuest(room, member);
         return room;
       }
+      if (role === 'group') {
+        member.group = true;
+        joinGroup(room, member);
+        return room;
+      }
       room.members.host?.close(4001, 'replaced');
       room.members.host = member;
       if (!room.hostSeen) {
@@ -263,12 +403,19 @@ export function createRooms({ now = Date.now } = {}) {
     },
 
     leave(room, role, member) {
-      if (room.members[role] === member) {
+      if (role === 'group' && room.group.get(member.pid) === member) {
+        room.group.delete(member.pid);
+        room.tellGroup();
+      } else if (role !== 'group' && room.members[role] === member) {
         room.members[role] = null;
-        room.send(other(role), { t: 'peer', peer: null });
+        if (role === 'host') room.others({ t: 'peer', peer: null });
+        else {
+          room.send('host', { t: 'peer', peer: null });
+          room.tellGroup();
+        }
       } else if (room.waiting.get(member.pid) === member) room.waiting.delete(member.pid);
       else return;
-      if (role === 'guest') room.tellPeople();
+      if (role !== 'host') room.tellPeople();
       if (room.isEmpty()) room.emptySince = now();
     },
 
@@ -276,20 +423,21 @@ export function createRooms({ now = Date.now } = {}) {
     status(id) {
       if (ended.has(id)) return { ended: true };
       const room = rooms.get(id);
-      return room ? { host: !!room.members.host, ...room.people() } : { host: false, guest: null, waiting: [] };
+      return room ? { host: !!room.members.host, ...room.people() } : { host: false, guest: null, waiting: [], group: [] };
     },
 
     /** Ações do painel, sem o terapeuta estar dentro da sessão. */
-    act(id, action, pid) {
+    act(id, action, pid, part) {
       if (ended.has(id) || !['admit', 'refuse', 'expel', 'end'].includes(action)) return;
-      hostOnly[action](getRoom(id), { pid });
+      hostOnly[action](getRoom(id), { pid, part });
     },
 
     handle(room, role, member, m) {
-      if (room.members[role] !== member || !m || typeof m.t !== 'string') return;
-      if (Object.hasOwn(relay, m.t)) relay[m.t](room, m, role);
+      const inside = role === 'group' ? room.group.get(member.pid) : room.members[role];
+      if (inside !== member || !m || typeof m.t !== 'string') return;
+      if (Object.hasOwn(relay, m.t)) relay[m.t](room, m, role, member);
       else if (Object.hasOwn(hostOnly, m.t) && role === 'host') hostOnly[m.t](room, m);
-      else if (Object.hasOwn(edits, m.t) && room.mayEdit(role)) edits[m.t](room, m, role, member.sid);
+      else if (Object.hasOwn(edits, m.t) && (role === 'group' ? room.mayStand(member, m) : room.mayEdit(role))) edits[m.t](room, m, role, member.sid);
     },
 
     sweep() {
