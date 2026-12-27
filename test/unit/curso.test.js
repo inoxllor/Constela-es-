@@ -122,3 +122,12 @@ test('glossário e fichas: sem repetidos e com módulos que existem', () => {
   for (const [term, text, id] of TERMS) assert.ok(text && MODULES.some((m) => m.id === id), term);
   assert.equal(new Set([...FICHAS, ...MODULES].map((f) => f.id)).size, FICHAS.length + MODULES.length);
 });
+
+test('o texto publicado do áudio é o do guião', async () => {
+  const { readFile } = await import('node:fs/promises');
+  for (const m of MODULES.filter((m) => m.audio)) {
+    const script = await readFile(new URL(`../../audio/${m.id}.txt`, import.meta.url), 'utf8');
+    const spoken = script.split('\n').filter((l) => /^[AB]: /.test(l)).map((l) => l.slice(3));
+    assert.equal((await readFile(new URL(`../../public/${m.audio.script}`, import.meta.url), 'utf8')).trim(), spoken.join('\n'));
+  }
+});

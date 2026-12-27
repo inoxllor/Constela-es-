@@ -1,6 +1,6 @@
 // O progresso do aluno, só neste navegador.
 const KEY = 'curso';
-const EMPTY = { place: null, quiz: {}, seenQuiz: {}, seenExam: {}, exam: null, results: [], open: {}, notes: {} };
+const EMPTY = { place: null, quiz: {}, seenQuiz: {}, seenExam: {}, exam: null, results: [], open: {}, notes: {}, audio: {} };
 let memory = null;
 
 export function read() {
@@ -29,6 +29,7 @@ export function keepQuiz(moduleId, quiz) {
   save({ open: quiz ? { ...open, [moduleId]: quiz } : open });
 }
 
+export const saveListening = (moduleId, seconds) => save({ audio: { ...read().audio, [moduleId]: seconds } });
 export const saveNote = (moduleId, text) => save({ notes: { ...read().notes, [moduleId]: text } });
 
 export function saveQuiz(moduleId, right, total) {

@@ -3,6 +3,7 @@ import { CASES } from './casos.js';
 import { lessonById } from './licoes.js';
 import { MODULES } from './curso-modulos.js';
 import { glossary, sheets } from './curso-apoio.js';
+import { listen } from './curso-audio.js';
 import { bullets, button, el, link } from './curso-dom.js';
 import { frameBox, thumb } from './curso-imagem.js';
 import { explainer } from './curso-termos.js';
@@ -75,7 +76,7 @@ function home() {
   const rows = MODULES.map((m, i) => {
     const q = quiz[m.id];
     const [x, f] = m.cover;
-    const body = el('div', {}, el('p', { className: 'help', textContent: `Módulo ${i + 1} · ${minutes(m)} min` }), el('h2', { textContent: m.title }), el('p', { textContent: m.line }));
+    const body = el('div', {}, el('p', { className: 'help', textContent: `Módulo ${i + 1} · ${minutes(m)} min${m.audio ? ' · com áudio' : ''}` }), el('h2', { textContent: m.title }), el('p', { textContent: m.line }));
     if (q) body.append(el('p', { className: passedQuiz(m) ? 'done' : 'help', textContent: `Melhor quiz: ${q.best} em ${q.total}` }));
     return el('li', {}, el('a', { href: `#${m.id}`, className: 'module' }, thumb(m.examples[x].frames[f][1], m.examples[x].clients), body));
   });
@@ -143,9 +144,11 @@ function lesson(m, part) {
   note.addEventListener('input', () => saveNote(m.id, note.value));
   const bar = el('div', { className: 'reading-bar' });
   bar.setAttribute('aria-hidden', 'true');
+  const sound = m.audio ? el('div', { className: 'sound' }) : null;
   const h1 = show(m.title,
     el('p', { className: 'help', textContent: `Módulo ${at + 1} de ${MODULES.length} · ${minutes(m)} min de leitura` }),
     el('p', { className: 'lead', textContent: m.line }),
+    ...(sound ? [sound] : []),
     el('section', { className: 'panel' }, el('h2', { textContent: 'No fim deste módulo, saberá' }), bullets(m.aims)),
     ...(m.before ? [block({ care: m.before })] : []), contents, ...sections,
     el('section', {}, practice, exercises(m.practice, `${m.id}/${m.sections.length + 1}`)),
@@ -159,6 +162,8 @@ function lesson(m, part) {
       el('ul', {}, ...m.sources.map(([name, url]) => el('li', {}, url ? Object.assign(link(url, name), { rel: 'noopener' }) : name)))),
     el('p', { className: 'noprint' }, next ? link(`#${next.id}`, `Módulo seguinte: ${next.title}`, 'next') : link('#teste', 'Ir para o teste final', 'next')), bar);
   root.className = 'lesson-page';
+  // Só depois de show(), que troca o sinal de saída da página.
+  sound?.append(listen(m, at + 1, leave.signal));
   wide.addEventListener('change', () => { index.open = wide.matches; }, { signal: leave.signal });
   follow(bar, stops.map(([, node]) => node), links);
   const target = stops.find(([key]) => key === part)?.[1];

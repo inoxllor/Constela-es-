@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { build } from '../../scripts/site-praticar.js';
 
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2' };
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', mp3: 'audio/mpeg', txt: 'text/plain; charset=utf-8' };
 const PREFIX = '/Constela-es-/';
 
 export const PHONE = devices['Pixel 7'];
@@ -24,7 +24,12 @@ export async function openPages(t, options = PHONE) {
       assert.ok(pathname.startsWith(PREFIX));
       const file = pathname.slice(PREFIX.length) || 'index.html';
       const body = await readFile(join(dir, file));
-      res.writeHead(200, { 'Content-Type': TYPES[file.split('.').pop()] }).end(body);
+      const type = { 'Content-Type': TYPES[file.split('.').pop()] };
+      // Como o GitHub Pages: sem pedidos parciais, o áudio não deixa avançar nem retomar.
+      const part = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
+      if (!part) return res.writeHead(200, { ...type, 'Accept-Ranges': 'bytes' }).end(body);
+      const [from, to] = [Number(part[1]), part[2] ? Number(part[2]) : body.length - 1];
+      res.writeHead(206, { ...type, 'Content-Range': `bytes ${from}-${to}/${body.length}` }).end(body.subarray(from, to + 1));
     } catch {
       missing.push(pathname);
       res.writeHead(404).end();
