@@ -4,6 +4,7 @@ export default {
   title: 'Pais e filhos',
   line: 'Receber a vida, o movimento interrompido, a adoção e os pais separados.',
   cover: [1, 1],
+  audio: { src: 'audio/m5.mp3', minutes: 4, script: 'audio/m5.txt' },
   aims: ['Explicar o que significa tomar a vida dos pais.', 'Reconhecer um movimento interrompido e trabalhar com cuidado.', 'Dar lugar às duas famílias na adoção e aos dois pais na separação.'],
   sections: [
     ['Tomar a vida', [

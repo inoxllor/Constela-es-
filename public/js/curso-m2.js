@@ -4,6 +4,7 @@ export default {
   title: 'O olhar sistémico',
   line: 'Ver a família como um todo, partir de factos e observar antes de interpretar.',
   cover: [0, 1],
+  audio: { src: 'audio/m2.mp3', minutes: 5, script: 'audio/m2.txt' },
   aims: ['Explicar o que é um sistema e quem faz parte de um sistema familiar.', 'Separar factos, observações e interpretações.', 'Desenhar um genograma simples.'],
   sections: [
     ['A família como sistema', [
