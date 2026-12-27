@@ -64,6 +64,7 @@ test('exemplos: cada olhar tem destino e as figuras não se sobrepõem', () => {
     assert.ok(m.examples.length >= 2, m.id);
     assert.ok(m.sheet.keep.length && m.sheet.ask.length && m.sheet.care && m.sheet.task, m.id);
     for (const x of m.examples) for (const [title, people, text] of x.frames) {
+      assert.ok(x.clients.length && x.clients.every((c) => people.some(([label]) => label === c)), `${title}: falta o cliente`);
       assert.ok(title && text, x.title);
       const list = readFrame(people);
       for (const [i, a] of list.entries()) {
@@ -72,8 +73,8 @@ test('exemplos: cada olhar tem destino e as figuras não se sobrepõem', () => {
       }
     }
   }
-  assert.equal(describe([['Mãe', 'mulher', 0, 0, 'Rui'], ['Rui', 'homem', 1, 0, 90], ['Avô', 'homem', 2, 0, 0, 'deitado']]),
-    'Campo visto de cima. Mãe olha para Rui; Rui olha para a direita; Avô, no chão.');
+  assert.equal(describe([['Mãe', 'mulher', 0, 0, 'Rui'], ['Rui', 'homem', 1, 0, 90], ['Avô', 'homem', 2, 0, 0, 'deitado']], ['Rui']),
+    'Campo visto de cima. Mãe olha para Rui; Rui (cliente) olha para a direita; Avô, no chão.');
   assert.throws(() => readFrame([['Mãe', 'mulher', 0, 0, 'Ninguém']]));
 });
 

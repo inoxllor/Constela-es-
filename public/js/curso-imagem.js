@@ -11,10 +11,11 @@ export const make = (tag, attrs, ...children) => {
 
 /**
  * Pessoas de uma imagem: [nome, figura, x, z, olhar, postura].
+ * clients são os nomes de quem traz a questão.
  * O olhar é o nome de outra figura ou um ângulo (0 baixo, 90 direita, 180 cima, 270 esquerda).
  */
-export function readFrame(people) {
-  const list = people.map(([label, kind, x, z, look, pose = 'pe']) => ({ label, kind, x, z, look, pose, person: Boolean(KINDS[kind].person) }));
+export function readFrame(people, clients = []) {
+  const list = people.map(([label, kind, x, z, look, pose = 'pe']) => ({ label, kind, x, z, look, pose, person: Boolean(KINDS[kind].person), client: clients.includes(label) }));
   for (const p of list) {
     if (typeof p.look === 'number') { p.deg = p.look; continue; }
     const to = list.find((o) => o.label === p.look);
@@ -26,11 +27,12 @@ export function readFrame(people) {
 
 const SIDES = ['para baixo', 'para a direita', 'para cima', 'para a esquerda'];
 /** A mesma imagem em palavras, para quem não a vê. */
-export function describe(people) {
-  return `Campo visto de cima. ${readFrame(people).map((p) => {
+export function describe(people, clients) {
+  return `Campo visto de cima. ${readFrame(people, clients).map((p) => {
     if (!p.person) return `${p.label} está no campo`;
+    const name = p.client ? `${p.label} (cliente)` : p.label;
     const look = p.pose === 'baixo' ? 'olha para o chão' : typeof p.look === 'string' ? `olha para ${p.look}` : `olha ${SIDES[Math.round(p.deg / 90) % 4]}`;
-    return p.pose === 'deitado' ? `${p.label}, no chão` : `${p.label} ${look}`;
+    return p.pose === 'deitado' ? `${name}, no chão` : `${name} ${look}`;
   }).join('; ')}.`;
 }
 
@@ -55,22 +57,53 @@ function frameBoxOf(people, padX, padZ) {
   return [x - padX / 2, z - padZ / 2, Math.max(...xs) - x + padX, Math.max(...zs) - z + padZ];
 }
 
-/** O desenho de uma figura, centrado em 0,0 e virado para baixo. */
+const male = (kind) => kind === 'homem' || kind === 'menino';
+const female = (kind) => kind === 'mulher' || kind === 'menina';
+/** Contorno como nos genogramas: homem em quadrado, mulher em círculo, sexo por indicar em losango. */
+function outline(kind, r, attrs) {
+  if (male(kind)) return make('rect', { x: -r, y: -r, width: 2 * r, height: 2 * r, ...attrs });
+  if (female(kind)) return make('circle', { r, ...attrs });
+  return make('path', { d: `M0 ${-1.25 * r}L${1.25 * r} 0L0 ${1.25 * r}L${-1.25 * r} 0Z`, ...attrs });
+}
+const size = (kind) => (kind === 'bebe' ? 0.2 : kind.startsWith('menin') ? 0.25 : 0.31);
+
+/** O desenho de uma figura, centrado em 0,0. Só roda o que está em .turns; o cliente tem contorno duplo e é amarelo. */
 export function body(p) {
-  const g = make('g', {});
+  const turns = make('g', { class: 'turns' });
+  const g = make('g', {}, turns);
   const fill = KINDS[p.kind].color;
-  if (!p.person) g.append(make('rect', { x: -0.3, y: -0.3, width: 0.6, height: 0.6, rx: 0.1, fill, class: 'body' }));
-  else if (p.pose === 'deitado') g.append(make('rect', { x: -0.22, y: -0.55, width: 0.44, height: 1.1, rx: 0.22, fill, class: 'body lying' }));
+  const tone = p.client ? 'body client' : 'body';
+  if (!p.person) g.append(make('path', { d: 'M-.18-.32H.18L.37 0L.18 .32H-.18L-.37 0Z', class: 'body thing' }));
+  else if (p.pose === 'deitado') turns.append(make('rect', { x: -0.22, y: -0.55, width: 0.44, height: 1.1, rx: male(p.kind) ? 0.02 : 0.22, fill, class: `${tone} lying` }));
   else {
-    const reach = p.pose === 'baixo' ? 0.62 : 1.05;
-    g.append(make('path', { d: `M-.2 .1L-.36 ${reach}L.36 ${reach}L.2 .1Z`, class: 'gaze' }),
-      make('path', { d: 'M-.2 .22L0 .56L.2 .22Z', fill, class: 'body' }),
-      make('circle', { r: p.kind === 'bebe' ? 0.22 : p.kind.startsWith('menin') ? 0.26 : 0.32, fill, class: 'body' }));
+    const reach = p.pose === 'baixo' ? 0.75 : 1.1;
+    const tip = p.client ? 0.74 : 0.62;
+    turns.append(make('path', { d: `M-.2 .1L-.36 ${reach}L.36 ${reach}L.2 .1Z`, class: 'gaze' }),
+      make('path', { d: `M-.24 .2L0 ${tip}L.24 .2Z`, fill, class: tone }));
+    if (p.client) g.append(outline(p.kind, size(p.kind) + 0.13, { class: 'focus' }));
+    g.append(outline(p.kind, size(p.kind), { fill, class: tone }));
   }
   return g;
 }
-/** Os objetos não têm frente: ficam sempre direitos. */
-export const placed = ({ x, z, deg, person }) => `translate(${x} ${z}) rotate(${person ? -deg : 0})`;
+/** Põe a figura no seu lugar e vira-lhe o olhar. As formas ficam direitas, para um quadrado não parecer um losango. */
+export function place(g, { x, z, deg }) {
+  g.setAttribute('transform', `translate(${x} ${z})`);
+  g.querySelector('.turns').setAttribute('transform', `rotate(${-deg})`);
+}
+
+/** Legenda: só as formas que aparecem nestes exemplos. */
+export function legend(examples) {
+  const all = examples.flatMap((x) => x.frames.flatMap(([, people]) => readFrame(people, x.clients)));
+  const others = all.filter((p) => p.person && !p.client);
+  const own = all.filter((p) => p.client);
+  const kinds = [['Cliente', own.some((p) => female(p.kind)) && 'mulher', own.some((p) => male(p.kind)) && 'homem'], ['Mulher', others.some((p) => female(p.kind)) && 'mulher'], ['Homem', others.some((p) => male(p.kind)) && 'homem'],
+    ['Outra pessoa', others.some((p) => !male(p.kind) && !female(p.kind)) && 'pessoa'], ['Tema, lugar ou objeto', all.some((p) => !p.person) && 'caixa']];
+  return kinds.map(([name, ...shapes]) => [name, shapes.filter(Boolean).map((kind) => {
+    const g = body({ kind, client: name === 'Cliente', person: KINDS[kind].person, pose: 'pe' });
+    g.querySelector('.turns').remove();
+    return make('svg', { viewBox: '-.6 -.6 1.2 1.2', class: 'field key', 'aria-hidden': 'true' }, make('rect', { x: -0.6, y: -0.6, width: 1.2, height: 1.2, rx: 0.2, class: 'ground' }), g);
+  })]).filter(([, icons]) => icons.length);
+}
 /** Altura do nome: por baixo da figura, ou por cima quando em baixo há outra. */
 export const nameShift = (p, list) => (list.some((o) => o !== p && Math.abs(o.x - p.x) < 0.95 && o.z - p.z > 0.2 && o.z - p.z < 1.25) ? -0.5 : 0.82);
 export const nameTag = (label) => {
@@ -81,29 +114,31 @@ export const nameTag = (label) => {
 export const ground = ([x, y, width, height]) => make('rect', { x, y, width, height, rx: 0.3, class: 'ground' });
 
 /** Miniatura sem nomes, só para enfeitar: o título do módulo já diz o que é. */
-export function thumb(people) {
+export function thumb(people, clients) {
   const box = thumbBox(people);
   const svg = make('svg', { viewBox: box.join(' '), class: 'field thumb', 'aria-hidden': 'true' });
-  for (const p of readFrame(people)) {
+  for (const p of readFrame(people, clients)) {
     const g = body(p);
-    g.setAttribute('transform', placed(p));
+    place(g, p);
     svg.append(g);
   }
   return svg;
 }
 
-export function picture(people, box, before = []) {
-  const list = readFrame(people);
-  const svg = make('svg', { viewBox: box.join(' '), class: 'field', role: 'img', 'aria-label': describe(people) }, ground(box));
+export function picture(people, box, clients, before = []) {
+  const list = readFrame(people, clients);
+  const svg = make('svg', { viewBox: box.join(' '), class: 'field', role: 'img', 'aria-label': describe(people, clients) }, ground(box));
   for (const p of list) {
     const old = before.find((o) => o[0] === p.label);
     if (old && Math.hypot(old[2] - p.x, old[3] - p.z) > 0.35) {
-      svg.append(make('circle', { cx: old[2], cy: old[3], r: 0.3, class: 'trail' }), make('line', { x1: old[2], y1: old[3], x2: p.x, y2: p.z, class: 'trail' }));
+      const mark = p.person ? outline(p.kind, size(p.kind), { class: 'trail' }) : make('circle', { r: 0.3, class: 'trail' });
+      mark.setAttribute('transform', `translate(${old[2]} ${old[3]})`);
+      svg.append(mark, make('line', { x1: old[2], y1: old[3], x2: p.x, y2: p.z, class: 'trail' }));
     }
   }
   for (const p of list) {
     const g = body(p);
-    g.setAttribute('transform', placed(p));
+    place(g, p);
     svg.append(g);
   }
   // Os nomes ficam por cima de tudo.

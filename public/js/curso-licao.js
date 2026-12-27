@@ -1,6 +1,6 @@
 // As peças de uma lição: texto, frases a dizer, avisos, passos e exemplos com imagens.
 import { bullets, button, el, rich } from './curso-dom.js';
-import { frameBox, picture } from './curso-imagem.js';
+import { frameBox, legend, picture } from './curso-imagem.js';
 import { stage } from './curso-movimento.js';
 
 const WORDS_PER_MINUTE = 200;
@@ -23,13 +23,14 @@ export function block(b) {
   return bullets(b.list);
 }
 
-/** As imagens lado a lado e, a pedido, num só campo em que as figuras se movem. */
-export function example(x, title, legend) {
+/** As imagens lado a lado e, a pedido, num só campo em que as figuras se movem. A legenda explica as formas de explained. */
+export function example(x, title, explained) {
   const box = frameBox(x.frames);
   const still = el('div', { className: 'frames' }, ...x.frames.map(([name, people, text], i) => el('figure', {},
-    picture(people, box, x.frames[i - 1]?.[1]), el('figcaption', {}, el('strong', { textContent: name }), el('p', { textContent: text })))));
+    picture(people, box, x.clients, x.frames[i - 1]?.[1]), el('figcaption', {}, el('strong', { textContent: name }), el('p', { textContent: text })))));
   const card = el('article', { className: 'example' }, title, el('p', { textContent: x.story }));
-  if (legend) card.append(el('p', { className: 'help', textContent: 'História inventada para estudo. O campo é visto de cima, e o bico de cada figura mostra para onde olha. O tracejado mostra de onde a figura veio.' }));
+  if (explained) card.append(el('p', { className: 'help', textContent: 'História inventada para estudo. O campo é visto de cima, e o bico de cada figura mostra para onde olha. O tracejado mostra de onde a figura veio.' }),
+    el('ul', { className: 'legend' }, ...legend(explained).map(([name, icons]) => el('li', {}, ...icons, name))));
   card.append(still);
   if (x.frames.length > 1) card.append(player(x, box, still));
   card.append(el('p', { className: 'lesson' }, el('strong', { textContent: 'O que se aprende. ' }), x.lesson));
@@ -54,7 +55,7 @@ function player(x, box, still) {
   };
   const play = button('Ver o movimento', 'primary', () => {
     if (!field) {
-      field = stage(x.frames, box);
+      field = stage(x, box);
       view.append(field.svg, caption);
     }
     if (view.hidden) {

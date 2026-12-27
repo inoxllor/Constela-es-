@@ -95,6 +95,12 @@
 .field .ground { fill: var(--felt); }
 .field .gaze { fill: #ffffff40; }
 .field .body { stroke: #f7f8f4; stroke-width: 0.05; }
+.field .client { fill: var(--candle); }
+.field .focus { fill: var(--felt); stroke: #f7f8f4; stroke-width: 0.05; }
+.field .thing { fill: #c3cec8; }
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.legend li { display: flex; align-items: center; gap: 0.5rem; }
+.legend .key { width: 2rem; height: 2rem; flex: none; }
 .field .lying { opacity: 0.8; stroke-dasharray: 0.12 0.08; }
 .field .trail { fill: none; stroke: #ffffffa0; stroke-width: 0.04; stroke-dasharray: 0.1 0.1; }
 .field .name { font: 700 0.36px 'Alegreya Sans', sans-serif; fill: #fff; text-anchor: middle; paint-order: stroke; stroke: var(--felt-deep); stroke-width: 0.1; stroke-linejoin: round; }

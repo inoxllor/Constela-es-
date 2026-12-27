@@ -48,9 +48,9 @@ function hero() {
   const started = Boolean(place) || Object.keys(quiz).length > 0;
   const start = !m ? link('#teste', 'Ir para o teste final', 'primary light')
     : link(`#${m.id}`, started ? `Continuar no módulo ${MODULES.indexOf(m) + 1}` : 'Começar o curso', 'primary light');
-  const { frames } = MODULES[0].examples[0];
-  const field = stage(frames, frameBox(frames));
-  const lines = ['Marta colocou a família assim. Está longe e virada para fora.', 'Marta vira-se e os outros olham para ela. A imagem é outra.'];
+  const [first] = MODULES[0].examples;
+  const field = stage(first, frameBox(first.frames));
+  const lines = ['Marta, a amarelo, colocou a família assim. Está longe e virada para fora.', 'Marta vira-se e os outros olham para ela. A imagem é outra.'];
   const caption = el('p', { textContent: lines[0] });
   caption.setAttribute('role', 'status');
   let at = 0;
@@ -76,7 +76,7 @@ function home() {
     const [x, f] = m.cover;
     const body = el('div', {}, el('p', { className: 'help', textContent: `Módulo ${i + 1} · ${minutes(m)} min` }), el('h2', { textContent: m.title }), el('p', { textContent: m.line }));
     if (q) body.append(el('p', { className: passedQuiz(m) ? 'done' : 'help', textContent: `Melhor quiz: ${q.best} em ${q.total}` }));
-    return el('li', {}, el('a', { href: `#${m.id}`, className: 'module' }, thumb(m.examples[x].frames[f][1]), body));
+    return el('li', {}, el('a', { href: `#${m.id}`, className: 'module' }, thumb(m.examples[x].frames[f][1], m.examples[x].clients), body));
   });
   const [h1, top] = hero();
   paint(COURSE, 'home', top,
@@ -129,7 +129,7 @@ function lesson(m, part) {
   const sections = m.sections.map(([title, blocks], i) => el('section', {}, stop(String(i + 1), heading('h2', title)), ...blocks.map(block),
     ...m.examples.filter((x) => x.after === title).map((x) => {
       pictures += 1;
-      return example(x, stop(`e${pictures}`, heading('h3', x.title)), pictures === 1);
+      return example(x, stop(`e${pictures}`, heading('h3', x.title)), pictures === 1 && m.examples);
     })));
   const practice = stop(String(m.sections.length + 1), heading('h2', 'Praticar no campo'));
   const links = stops.map(([key, node]) => link(`#${m.id}/${key}`, node.tagName === 'H3' ? `Exemplo: ${node.textContent}` : node.textContent, node.tagName === 'H3' ? 'sub' : ''));

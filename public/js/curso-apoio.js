@@ -32,6 +32,7 @@ function draw(name) {
   const shapes = name === 'campos'
     ? [['Início', 'M50 4A46 46 0 1 1 49.9 4Z'], ['Fim', 'M50 4A46 46 0 1 1 49.9 4Z']]
     : [['Homem', 'M25 25H75V75H25Z'], ['Mulher', 'M50 22A28 28 0 1 1 49.9 22Z'], ['Sexo por indicar', 'M50 18L82 50L50 82L18 50Z'],
+      ['Pessoa em foco', 'M25 25H75V75H25ZM16 16H84V84H16Z'],
       ['Morreu', 'M25 25H75V75H25ZM25 25L75 75M75 25L25 75'], ['Casal', 'M5 30H35V60H5ZM35 45H65M80 30A15 15 0 1 1 79.9 30Z'],
       ['Separação', 'M5 30H35V60H5ZM35 45H65M80 30A15 15 0 1 1 79.9 30ZM45 57L51 33M52 57L58 33'],
       ['Filhos', 'M10 20H90M30 20V50M70 20V50M18 50H42V74H18ZM70 50A12 12 0 1 1 69.9 50Z']];

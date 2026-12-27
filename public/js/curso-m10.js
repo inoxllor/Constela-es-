@@ -88,6 +88,7 @@ export default {
       title: 'O comentário a mais',
       after: 'O poder de quem conduz',
       story: 'Depois de uma constelação que correu bem, um terapeuta diz a Dulce, 60 anos: “Acho que há aqui um segredo grave.” Duas semanas depois ela telefona. Não dorme e tirou da parede as fotografias dos pais.',
+      clients: ['Dulce'],
       frames: [
         ['A imagem com que Dulce terminou', [['Dulce', 'mulher', 0, 0.9, 0], ['Mãe', 'mulher', -0.8, -0.8, 'Dulce'], ['Pai', 'homem', 0.8, -0.8, 'Dulce']], 'Os pais atrás, a olhar para ela. Dulce sentia-se em paz.'],
         ['A imagem depois do comentário', [['Dulce', 'mulher', 2.6, 1.2, 60], ['Mãe', 'mulher', -0.8, -0.8, 0], ['Pai', 'homem', 0.8, -0.8, 0], ['?', 'caixa', 0, 0.6, 0]], 'Uma suspeita sem fundamento entrou no meio e afastou-a.'],
@@ -98,6 +99,7 @@ export default {
       title: 'Saber não começar',
       after: 'Quando não constelar',
       story: 'Ivo, 25 anos, inscreve-se num grupo. Na conversa prévia conta que dorme duas horas por noite há uma semana, que tem ideias a correr e que ouve o avô falar com ele.',
+      clients: ['Ivo'],
       frames: [
         ['O que se faz', [['Ivo', 'homem', 0, 0.4, 0], ['Terapeuta', 'pessoa', -1.4, 0.4, 'Ivo'], ['Médico', 'pessoa', 1.6, 0.4, 'Ivo'], ['Irmã', 'mulher', 0.4, -1.2, 'Ivo']], 'O terapeuta não coloca nada. Explica que o grupo não é o lugar certo agora, pergunta em quem Ivo confia e, com ele, liga à irmã.'],
       ],

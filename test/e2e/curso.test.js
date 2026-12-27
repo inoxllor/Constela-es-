@@ -42,6 +42,8 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     assert.equal(await page.locator('.example svg[role=img]').count(), 5);
     await shot(`curso-exemplos-${device}`);
     const card = page.locator('.example', { hasText: 'A tia Lurdes' });
+    assert.equal(await card.locator('.frames .focus').count(), 3, 'a cliente tem contorno duplo em cada imagem');
+    assert.deepEqual(await page.locator('.legend li').allInnerTexts(), ['Cliente', 'Mulher', 'Homem']);
     const spot = () => card.locator('.stage .name', { hasText: 'Lurdes' }).getAttribute('x');
     await card.locator('text=Ver o movimento').click();
     await card.locator('.stage >> text=A tia entra, longe').waitFor();

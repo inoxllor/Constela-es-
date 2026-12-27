@@ -60,6 +60,7 @@ export default {
       title: 'A tia Lurdes',
       after: 'Dar lugar, passo a passo',
       story: 'Inês, 33 anos, cuida de todos e não tem vida própria. Conta, quase sem querer, que a tia Lurdes ficou solteira para tratar dos avós e que na família se ria dela.',
+      clients: ['Inês'],
       frames: [
         ['Sem a tia', [['Mãe', 'mulher', -1.2, -0.6, 'Inês'], ['Pai', 'homem', 1, -0.8, 'Inês'], ['Inês', 'mulher', 0, 1, 'Mãe']], 'Todos olham para Inês. Ela diz: “Pesa-me nos ombros.”'],
         ['A tia entra, longe', [['Mãe', 'mulher', -1.2, -0.6, 'Inês'], ['Pai', 'homem', 1, -0.8, 'Inês'], ['Inês', 'mulher', 0, 1, 'Lurdes'], ['Lurdes', 'mulher', -3.2, 1, 'Inês']], 'Inês vira-se logo para a tia. A mãe continua a olhar para a filha.'],
@@ -71,6 +72,7 @@ export default {
       title: 'Os irmãos trocados',
       after: 'Ordem: quem veio antes e quem veio depois',
       story: 'Rui, 40 anos, é o segundo de três. O mais velho, Paulo, esteve preso, e Rui passou a ser tratado como o mais velho.',
+      clients: ['Rui'],
       frames: [
         ['Rui em primeiro', [['Rui', 'homem', -1, 0.6, 180], ['Ana', 'mulher', 0.4, 0.6, 180], ['Paulo', 'homem', 3, 1.6, 90], ['Mãe', 'mulher', -0.6, -1.6, 'Rui'], ['Pai', 'homem', 0.8, -1.6, 'Rui']], 'Os pais olham para Rui. Paulo está longe, virado para fora.'],
         ['Por ordem de idade', [['Paulo', 'homem', -1.4, 0.8, 180], ['Rui', 'homem', 0, 0.8, 180], ['Ana', 'mulher', 1.4, 0.8, 180], ['Mãe', 'mulher', -0.6, -1.4, 'Paulo'], ['Pai', 'homem', 0.8, -1.4, 'Paulo']], 'Rui diz a Paulo: “Tu és o primeiro. Eu sou o segundo.” Paulo levanta a cabeça. Rui diz: “Estou mais leve, e um pouco triste.”'],

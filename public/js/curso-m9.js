@@ -97,6 +97,7 @@ export default {
       title: 'A decisão de Nuno, com cinco figuras',
       after: 'Usar bem o campo virtual',
       story: 'Nuno, 34 anos, recebeu uma proposta de trabalho em Bruxelas. Os pais têm um café em Viseu e contam com ele. Sessão individual, no campo virtual.',
+      clients: ['Nuno'],
       frames: [
         ['Nuno entre dois lados', [['Nuno', 'homem', 0, 0.4, 0], ['Mãe', 'mulher', -2, -0.6, 'Nuno'], ['Pai', 'homem', -1.6, 0.8, 'Nuno'], ['Bruxelas', 'casa', 2.4, 0.2, 'Nuno']], 'Nuno coloca-se virado para nenhum dos lados. “Se escolher um, perco o outro.”'],
         ['Ver a partir dos pais', [['Nuno', 'homem', 0, 0.4, 'Mãe'], ['Mãe', 'mulher', -2, -0.6, 'Nuno'], ['Pai', 'homem', -1.6, 0.8, 'Café'], ['Bruxelas', 'casa', 2.4, 0.2, 'Nuno'], ['Café', 'casa', -3.2, 0.8, 'Pai']], 'Na vista do pai, Nuno repara que o pai olha para o café. “Ele tem lá a vida dele. Não está à minha espera.”'],
@@ -108,6 +109,7 @@ export default {
       title: 'A ligação que caiu',
       after: 'Segurança à distância',
       story: 'Sessão à distância com Rita, 41 anos. A meio de uma frase para a avó, a imagem congela e a chamada cai.',
+      clients: ['Rita'],
       frames: [
         ['No momento da falha', [['Rita', 'mulher', 0.8, 0.6, 'Avó'], ['Avó', 'mulher', -1, -0.4, 'Rita']], 'Rita estava a chorar. O terapeuta telefona de imediato, como tinham combinado no início.'],
         ['Fechar pelo telefone', [['Rita', 'mulher', 1.6, 0.8, 45], ['Avó', 'mulher', -0.2, -0.4, 'Rita']], 'Pelo telefone, pergunta-lhe onde está, pede-lhe que se sente e descreve o último gesto: “A avó fica atrás de si.”'],
