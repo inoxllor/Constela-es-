@@ -4,6 +4,7 @@ export default {
   title: 'Consciência, lealdade e emaranhamentos',
   line: 'Porque repetimos histórias que não são nossas, e como distinguir o que sentimos.',
   cover: [1, 0],
+  audio: { src: 'audio/m4.mp3', minutes: 4, script: 'audio/m4.txt' },
   aims: ['Explicar a boa e a má consciência em relação ao grupo.', 'Reconhecer cinco formas de emaranhamento.', 'Distinguir sentimentos primários, secundários e adotados.'],
   sections: [
     ['A consciência que nos liga ao grupo', [

@@ -4,6 +4,7 @@ export default {
   title: 'As ordens do amor',
   line: 'Pertença, ordem e equilíbrio: os três princípios que orientam a leitura.',
   cover: [1, 1],
+  audio: { src: 'audio/m3.mp3', minutes: 4, script: 'audio/m3.txt' },
   aims: ['Explicar os três princípios com exemplos do dia a dia.', 'Reconhecer no campo sinais de cada um.', 'Usar os princípios como perguntas e não como leis.'],
   sections: [
     ['Três princípios', [

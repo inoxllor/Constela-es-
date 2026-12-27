@@ -4,6 +4,7 @@ export default {
   title: 'Perdas, culpa, segredos e sintomas',
   line: 'Os temas que mais pesam, e onde o cuidado conta mais do que a técnica.',
   cover: [0, 2],
+  audio: { src: 'audio/m7.mp3', minutes: 4, script: 'audio/m7.txt' },
   before: 'Este módulo fala de morte, suicídio e violência. Se algum tema lhe for próximo, leia devagar ou deixe-o para outro dia. Pode falar com alguém pelo SNS 24, 808 24 24 24. Numa emergência, ligue 112.',
   aims: ['Acompanhar o luto e as perdas na gravidez sem julgar.', 'Distinguir culpa, castigo e reparação.', 'Trabalhar com sintomas sem fazer promessas de saúde.'],
   sections: [

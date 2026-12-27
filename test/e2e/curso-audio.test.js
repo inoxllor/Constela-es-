@@ -34,6 +34,13 @@ test('ouvir um módulo', { timeout: 60000 }, async (t) => {
   await page.evaluate(() => { location.hash = '#m2'; });
   await page.waitForSelector('text=Módulo 2 de 10');
   assert.equal(await old.evaluate((a) => a.paused), true, 'continuou a tocar depois de sair do módulo');
-  assert.equal(await page.locator('.listen').count(), 0);
+  // Cada módulo tem o seu áudio, e abre-se de facto
+  for (let i = 1; i <= 10; i++) {
+    await page.goto(`${site}curso.html#m${i}`);
+    await page.waitForSelector(`text=Módulo ${i} de 10`);
+    const length = await sound((a) => new Promise((ok, no) => { a.onloadedmetadata = () => ok(a.duration); a.onerror = no; a.preload = 'metadata'; a.load(); }));
+    const said = Number(/(\d+) minutos/.exec(await page.innerText('.listen'))[1]);
+    assert.ok(Math.abs(length / 60 - said) <= 0.55, `módulo ${i}: ${length} s`);
+  }
   clean();
 });

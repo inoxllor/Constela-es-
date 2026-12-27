@@ -4,6 +4,7 @@ export default {
   title: 'Trabalho individual e à distância',
   line: 'Bonecos, objetos, âncoras no chão e o campo virtual.',
   cover: [0, 1],
+  audio: { src: 'audio/m9.mp3', minutes: 4, script: 'audio/m9.txt' },
   aims: ['Conduzir uma sessão individual com figuras.', 'Adaptar o trabalho ao ecrã.', 'Preparar a segurança de uma sessão à distância.'],
   sections: [
     ['Sem grupo', [

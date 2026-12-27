@@ -4,6 +4,7 @@ export default {
   title: 'Casal, relações anteriores e separação',
   line: 'Dois adultos ao mesmo nível, com uma história que começou antes.',
   cover: [0, 2],
+  audio: { src: 'audio/m6.mp3', minutes: 4, script: 'audio/m6.txt' },
   aims: ['Descrever o casal como relação entre iguais.', 'Dar lugar às relações anteriores.', 'Acompanhar uma separação sem procurar culpados.'],
   sections: [
     ['Entre iguais', [

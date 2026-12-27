@@ -4,6 +4,7 @@ export default {
   title: 'Conduzir uma constelação em grupo',
   line: 'Do primeiro pedido ao último passo atrás dos representantes.',
   cover: [0, 1],
+  audio: { src: 'audio/m8.mp3', minutes: 5, script: 'audio/m8.txt' },
   aims: ['Conduzir as etapas de uma constelação.', 'Orientar os representantes com clareza e segurança.', 'Escolher movimentos e frases, e saber fechar.'],
   sections: [
     ['Antes: preparar o grupo', [

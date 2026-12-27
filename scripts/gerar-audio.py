@@ -22,12 +22,14 @@ LEVEL = 0.07  # volume médio de cada fala, para as duas vozes soarem iguais
 SAY = {
     'Bert': 'Bérte', 'Hellinger': 'Hélinguer', 'Gunthard': 'Gúntard', 'Weber': 'Véber', 'Virginia': 'Virgínia',
     'Potsdam': 'Pótesdame', 'site': 'saite', 'quiz': 'kuíz',
+    'Rupert': 'Rúperte', 'Sheldrake': 'Xéldreique', 'SNS': 'ésse éne ésse',
+    'avança, para': 'avança, pára', 'terapeuta para,': 'terapeuta pára,',
 }
 
 
 def spoken(text):
     for word, sound in SAY.items():
-        text = re.sub(rf'\b{word}\b', sound, text)
+        text = re.sub(rf'\b{re.escape(word)}(?!\w)', sound, text)
     return text
 
 

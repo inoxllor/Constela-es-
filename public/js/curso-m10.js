@@ -4,6 +4,7 @@ export default {
   title: 'Ética, limites e evidência',
   line: 'O que pode prometer, o que não pode, e como continuar a aprender.',
   cover: [1, 0],
+  audio: { src: 'audio/m10.mp3', minutes: 4, script: 'audio/m10.txt' },
   aims: ['Obter um consentimento informado verdadeiro.', 'Reconhecer quando não constelar e quando encaminhar.', 'Falar com honestidade sobre o que a investigação mostra.'],
   sections: [
     ['Consentimento informado', [
