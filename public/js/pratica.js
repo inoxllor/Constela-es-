@@ -1,5 +1,5 @@
 // Regras do modo Praticar: o que cada representante diz e que movimentos já aconteceram.
-import { backTo, between, dist, facing, isCouple, plain, roleOf, sees } from './leitura.js';
+import { backTo, between, couples, dist, facing, plain, sees } from './leitura.js';
 import { FIELD_RADIUS, KINDS } from './shared.js';
 
 const isPerson = (o) => !!KINDS[o.kind].person;
@@ -46,13 +46,8 @@ export function voice(o, objects) {
     if (support) return `Os olhos ainda pesam, mas sinto ${nameOf(support)} atrás de mim.`;
     return lying ? `Não consigo tirar os olhos de ${nameOf(lying)}.` : 'Vejo alguém ali em baixo, e mais ninguém olha para lá.';
   }
-  for (const a of others) {
-    for (const b of others) {
-      if (a.id < b.id && isCouple({ role: roleOf(a) }, { role: roleOf(b) }) && between(o, a, b)) {
-        return `Tenho ${nameOf(a)} de um lado e ${nameOf(b)} do outro. Quase não me consigo mexer.`;
-      }
-    }
-  }
+  const pair = couples(objects.filter(isPerson)).find(([a, b]) => a.id !== o.id && b.id !== o.id && between(o, a, b));
+  if (pair) return `Tenho ${nameOf(pair[0])} de um lado e ${nameOf(pair[1])} do outro. Quase não me consigo mexer.`;
   if (lying) return `Algo em mim quer ficar junto de ${nameOf(lying)}. O resto parece longe.`;
   const met = others.find((p) => sees(o, p) && sees(p, o));
   const support = others.find((p) => sees(p, o) && backTo(o, p) && dist(o, p) < 2.6);

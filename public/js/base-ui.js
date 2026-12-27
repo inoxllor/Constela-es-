@@ -20,10 +20,11 @@ function quote({ from, to, text }, actions = []) {
 /** Conteúdo de uma situação: leitura, caminho, frases da base e do terapeuta. */
 export function situationBody(s, own = [], actionsFor = () => []) {
   const out = [node('p', { className: 'law', textContent: s.law }), node('p', { textContent: s.sees })];
+  // O aviso vem antes do que se propõe fazer ou dizer.
+  if (s.care) out.push(node('p', { className: 'care', textContent: s.care }));
   if (s.path) out.push(node('p', { textContent: s.path }));
   out.push(...s.phrases.map((p) => quote(p)));
   out.push(...own.map((p) => quote(p, actionsFor(p).length ? actionsFor(p) : [node('span')])));
-  if (s.care) out.push(node('p', { className: 'care', textContent: s.care }));
   return out;
 }
 

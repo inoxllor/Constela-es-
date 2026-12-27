@@ -145,16 +145,16 @@ export const CASES = [
     people: [['Cliente', 'pessoa', 0, 0.6, 0], ['Sintoma', 'pedra', 0, -0.2, 0], ['Avô', 'homem', -2.4, -2.2, 225]],
     dynamic: 'sintoma',
     options: [
-      ['trabalho', 'Tem medo de ter mais êxito do que os pais', 'A história fala de trabalho, mas também de uma idade. O que aconteceu aos cinquenta, e a quem?'],
-      ['sintoma', 'A dor aponta para o avô, de quem não se fala'],
-      ['casal', 'A dor vem de um conflito no casal', 'Não há casal na história. Veja quem está ao longe, de costas.'],
+      ['trabalho', 'Tem medo de ter mais êxito do que os pais', 'A história fala de trabalho, mas não de êxito. Fique com o que Paulo trouxe: a dor.'],
+      ['repeticao', 'A dor vem do que aconteceu ao avô', 'É uma história que merece ser ouvida, mas o campo não diz de onde vem uma dor. Repare primeiro em como Paulo está com ela.'],
+      ['sintoma', 'Paulo tem a dor atrás das costas e ainda não olhou para ela'],
     ],
     goals: [
-      ['Cliente olha para o avô', (q) => q.sees('Cliente', 'Avô')],
-      ['O avô olha para Cliente', (q) => q.sees('Avô', 'Cliente')],
+      ['Cliente olha para o sintoma', (q) => q.sees('Cliente', 'Sintoma')],
+      ['O avô deixa de estar de costas para Cliente', (q) => q.sees('Avô', 'Cliente')],
       ['O sintoma deixa de estar encostado a Cliente', (q) => q.has('Sintoma') && q.has('Cliente') && !q.near('Sintoma', 'Cliente', 1.4)],
     ],
-    reflect: 'Como explicaria que isto é uma imagem e não uma causa? O que diria sobre continuar com o médico?',
+    reflect: 'Teve vontade de explicar a dor pelo avô? Como diria a Paulo que esta imagem não mostra a causa, e que continue com o médico?',
   },
   {
     id: 'trabalho', level: LEVELS[2], title: 'A promoção recusada',

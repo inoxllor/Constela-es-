@@ -4,6 +4,11 @@
 
 export const THEMES = ['Pais e filhos', 'Casal', 'Excluídos e perdas', 'Irmãos e família alargada', 'Corpo e sintomas', 'Trabalho e dinheiro', 'Afirmações'];
 
+// Avisos que aparecem antes do caminho e das frases.
+const NEAR_PARENT = 'Antes de aproximar, pergunte se houve violência, abuso ou abandono. Se houve, não aproxime nem proponha frases de agradecimento. A pessoa escolhe a distância.';
+const NEAR_COUPLE = 'Antes de os aproximar, pergunte a cada um, em separado, se há medo, controlo ou violência. Se houver, não trabalhe o casal: fale de proteção. APAV, apoio à vítima: 116 006.';
+const NEAR_EXCLUDED = 'Se esta pessoa fez mal a alguém, não a aproxime. Dar lugar é reconhecer que existe, à distância que o cliente escolher.';
+
 const [PARENTS, COUPLE, LOSS, FAMILY, BODY, WORK, AFFIRM] = THEMES;
 
 export const SITUATIONS = [
@@ -36,6 +41,7 @@ export const SITUATIONS = [
       ['{a}', '{c}', 'Eu vim antes e tu vieste depois. Sou eu quem te ampara.'],
       ['{c}', '{a}', 'Diante de ti, eu sou quem recebe.'],
     ],
+    care: NEAR_PARENT,
   },
   {
     id: 'interrompido', theme: PARENTS, law: 'Pertença', name: 'Movimento interrompido para o pai ou a mãe', title: '{c} não consegue ver {a}',
@@ -46,13 +52,15 @@ export const SITUATIONS = [
       ['{c}', '{a}', 'Senti a tua falta. Agora dou um passo na tua direção.'],
       ['{a}', '{c}', 'Estou aqui. Podes vir ao teu ritmo.'],
     ],
+    care: NEAR_PARENT,
   },
   {
-    id: 'falta', theme: PARENTS, law: 'Pertença', name: 'Um dos pais em falta', title: 'E {a}, onde fica?',
+    id: 'falta', theme: PARENTS, law: 'Pertença', name: 'Um dos pais em falta', title: 'Falta {a}?',
     who: { a: 'Mãe ou pai', c: 'Filho' },
-    sees: 'Um dos pais está no campo e o outro ainda não.',
-    path: 'Pergunte ao cliente o que sente se essa pessoa entrar, e onde ficaria.',
+    sees: 'Só um dos pais está no campo. Pode faltar alguém, ou esta família ter outra forma: um só pai ou mãe, duas mães, dois pais, adoção.',
+    path: 'Pergunte ao cliente quem o criou e de quem nasceu. Só coloque mais alguém se fizer sentido para ele.',
     phrases: [['{c}', '{a}', 'Também venho de ti.']],
+    care: NEAR_PARENT,
   },
   {
     id: 'forca', theme: PARENTS, law: 'Recurso', name: 'A força dos pais atrás', title: '{c} tem {a} nas costas',
@@ -63,6 +71,7 @@ export const SITUATIONS = [
       ['{c}', '{a}', 'Recebo a vida que veio através de ti e faço dela algo bom.'],
       ['{a}', '{c}', 'Vai. Eu fico aqui, atrás de ti.'],
     ],
+    care: NEAR_PARENT,
   },
   {
     id: 'encontro', theme: PARENTS, law: 'Recurso', name: 'Encontro entre pais e filhos', title: '{a} e {c} olham um para o outro',
@@ -73,6 +82,7 @@ export const SITUATIONS = [
       ['{c}', '{a}', 'Agradeço a vida que me deste. Tomo-a como veio.'],
       ['{a}', '{c}', 'Vejo-te. Tens um lugar no meu coração.'],
     ],
+    care: NEAR_PARENT,
   },
   {
     id: 'adocao', theme: PARENTS, law: 'Ordem', name: 'Adoção',
@@ -94,6 +104,7 @@ export const SITUATIONS = [
       ['{b}', '{c}', 'Quando gostas da tua mãe, eu fico bem com isso.'],
       ['{c}', '{a} e {b}', 'Em mim, continuam juntos.'],
     ],
+    care: NEAR_PARENT,
   },
   {
     id: 'casal', theme: COUPLE, law: 'Equilíbrio', name: 'Casal de costas', title: '{a} está de costas para {b}',
@@ -104,6 +115,7 @@ export const SITUATIONS = [
       ['{a}', '{b}', 'Agora olho para ti. És tão importante como eu.'],
       ['{b}', '{a}', 'Fico com a minha parte do que aconteceu e deixo a tua contigo.'],
     ],
+    care: NEAR_COUPLE,
   },
   {
     id: 'darreceber', theme: COUPLE, law: 'Equilíbrio', name: 'Um dá muito, o outro recebe pouco',
@@ -114,6 +126,7 @@ export const SITUATIONS = [
       ['{a}', '{b}', 'Dei mais do que me pediste. Agora abro espaço para receber de ti.'],
       ['{b}', '{a}', 'Reconheço o que me deste. À minha maneira, também te dou.'],
     ],
+    care: NEAR_COUPLE,
   },
   {
     id: 'anterior', theme: COUPLE, law: 'Ordem', name: 'Relações anteriores',
@@ -145,6 +158,7 @@ export const SITUATIONS = [
       ['A família', '{a}', 'Também és um de nós. Tens aqui o teu lugar.'],
       ['{a}', 'todos', 'É bom que olhem para mim.'],
     ],
+    care: NEAR_EXCLUDED,
   },
   {
     id: 'seguir', theme: LOSS, law: 'Pertença', name: 'Ligação a quem partiu', title: '{a} olha para {b}',
@@ -155,7 +169,7 @@ export const SITUATIONS = [
       ['{a}', '{b}', 'Vejo-te e tens um lugar em mim. Eu fico, e faço algo bom com o meu tempo.'],
       ['{b}', '{a}', 'Fico em paz quando vives a tua vida.'],
     ],
-    care: 'Se o cliente falar em querer morrer, pare a constelação e fique com a pessoa. Em Portugal: SNS 24, 808 24 24 24, ou 112 numa emergência.',
+    care: 'Se o cliente falar em querer morrer, pare a constelação e fique com a pessoa. Em Portugal: 1411, linha de prevenção do suicídio, gratuita e a qualquer hora, ou 112 numa emergência.',
   },
   {
     id: 'chao', theme: LOSS, law: 'Pertença', name: 'Olhar para o chão', title: '{a} olha para o chão',
@@ -226,12 +240,12 @@ export const SITUATIONS = [
     phrases: [['{a}', '{b}', 'Levo-te comigo. E agora também pertenço aqui.']],
   },
   {
-    id: 'sintoma', theme: BODY, law: 'Pertença', name: 'O que mostra um sintoma', title: 'O que mostra {b}?',
+    id: 'sintoma', theme: BODY, law: 'Pertença', name: 'Olhar para um sintoma', title: 'Que relação há entre {a} e {b}?',
     who: { a: 'Cliente', b: 'Sintoma' },
-    sees: '{b} pode estar a chamar a atenção para alguém. Repare em quem está mais perto e em quem não quer olhar.',
-    path: 'Experimente colocar ao lado a pessoa que pode estar a representar e pergunte ao cliente o que muda.',
-    phrases: [['{a}', '{b}', 'Agora olho para ti e para o que me queres mostrar.']],
-    care: 'A leitura não substitui diagnóstico nem tratamento médico.',
+    sees: 'A imagem mostra a relação de {a} com {b}. Não mostra de onde vem.',
+    path: 'Deixe {a} escolher a distância e pergunte: “O que muda quando olha para aqui?” Se aparecer um familiar, trate-o como tema próprio, não como explicação.',
+    phrases: [['{a}', '{b}', 'Agora olho para ti, sem te exigir uma explicação.']],
+    care: 'Pergunte se a pessoa está a ser acompanhada por um médico. Esta leitura não substitui diagnóstico nem tratamento.',
   },
   {
     id: 'vicio', theme: BODY, law: 'Pertença', name: 'Dependências',

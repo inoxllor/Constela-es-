@@ -34,9 +34,30 @@ test('exclusão, luto, olhar para fora e pai em falta', () => {
   assert.ok(found(put('Mãe', -1, 0, 90), put('Cliente', 0, 0, -90), put('Avó', 0, 3.5, 0)).includes('excluido'));
   const grief = readField([put('Cliente', 0, 1, 180), put('Morte', 0, 0)]);
   assert.equal(grief[0].kind, 'seguir');
-  assert.match(grief[0].care, /808 24 24 24/);
+  assert.match(grief[0].care, /1411/);
   assert.ok(found(put('Tio', 2, 0, 90), put('Cliente', -1, 0, 90)).includes('fora'));
   assert.ok(found(put('Mãe', -1, 0, 90), put('Cliente', 0, 0, -90), put('Avó', -1, 1, 180)).includes('falta'));
+});
+
+test('duas mães ou dois pais são um casal, sem perguntar por outro', () => {
+  const [ana, rita] = [{ ...put('Mãe', -1.5, 0, 90), label: 'Ana (mãe)' }, { ...put('Mãe', 1.5, 0, -90), label: 'Rita (mãe)' }];
+  const middle = found(ana, rita, put('Cliente', 0, 0));
+  assert.equal(middle[0], 'triangulo');
+  assert.ok(!middle.includes('falta'));
+  assert.equal(found(put('Pai', -1.5, 0, 90), put('Pai', 1.5, 0, -90), put('Cliente', 0, 0))[0], 'triangulo');
+  assert.ok(found({ ...ana, a: -Math.PI / 2 }, rita, put('Cliente', 0, 3, 180)).includes('casal'));
+  const adopted = found({ ...ana, label: 'Mãe adotiva' }, { ...rita, label: 'Mãe biológica' }, put('Cliente', 0, 0));
+  assert.ok(!adopted.includes('triangulo'), 'a mãe biológica e a adotiva não são um casal');
+  assert.ok(!found({ ...ana, label: 'Mãe' }, { ...rita, label: 'Mãe do Marco' }, put('Cliente', 0, 0)).includes('triangulo'));
+});
+
+test('antes de aproximar, há um aviso de segurança', () => {
+  for (const s of [
+    ...readField([put('Pai', -1, -1, 45), put('Cliente', 2.5, 2.5, 45)]),
+    ...readField([put('Pai', -1, 0, 90), put('Cliente', 1.5, 0, -90)]),
+  ]) assert.match(s.care, /violência/, s.kind);
+  const pair = readField([put('Cliente', -1, 0, -90), { ...put('Pai', 1, 0, 90), label: 'Companheiro' }]);
+  assert.match(pair.find((s) => s.kind === 'casal').care, /116 006/);
 });
 
 test('um tema no campo abre a sua entrada', () => {

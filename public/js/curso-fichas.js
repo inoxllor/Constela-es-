@@ -28,7 +28,7 @@ export default [
     ['Antes', [{ check: ['Tenho formação para este pedido. Se não tenho, encaminho.', 'Não há relação pessoal ou negócio entre nós.', 'Falámos de limites, de confidencialidade e de como parar.', 'Estou descansado e disponível.'] }]],
     ['Durante', [{ check: ['Peço licença antes de tocar, de propor uma frase ou de incluir alguém.', 'Digo “talvez” e pergunto.', 'Não anuncio factos escondidos nem causas de doença.', 'Não peço a uma vítima que perdoe, agradeça ou se aproxime.', 'Vigio o cliente e não só o campo.'] }]],
     ['Depois', [{ check: ['Todos saíram do papel.', 'O cliente está presente e sabe como me contactar.', 'Pedi aos participantes que guardem segredo e não comentem.', 'Registei o essencial, sem o nome completo.', 'Sei o que quero levar à supervisão.'] }]],
-    ['Contactos em Portugal', [{ list: ['Emergência: **112**', 'SNS 24, com aconselhamento psicológico: **808 24 24 24**', 'APAV, apoio à vítima: **116 006**'] }, { lines: ['Médico e psicólogos para quem encaminho', 3] }]],
+    ['Contactos em Portugal', [{ list: ['Emergência: **112**', 'Prevenção do suicídio e apoio psicológico, a qualquer hora: **1411**', 'SNS 24, com aconselhamento psicológico: **808 24 24 24**', 'APAV, apoio à vítima: **116 006**'] }, { lines: ['Médico e psicólogos para quem encaminho', 3] }]],
   ] },
   { id: 'reflexao', title: 'Reflexão e supervisão', line: 'Para o terapeuta preencher depois da sessão.', parts: [
     ['O que vi', [{ lines: ['Factos e observações, sem explicações', 3] }]],

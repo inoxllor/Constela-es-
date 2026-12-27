@@ -16,7 +16,7 @@ const PATHS = {
   substituicao: { Avô: [0, -2, 'Pai', 'homem'], Pai: [0, -0.5, [0, 4]], Cliente: [0, 2, [0, 4]] },
   amparo: { Avó: [0, -1.8, 'Mãe', 'mulher'], Mãe: [0, -0.4, 'Cliente'], Cliente: [0, 1, [0, 4]] },
   seguir: { Cliente: [0, 0.5, 'Filha'], Filha: [1, 1.8, 'Cliente'] },
-  sintoma: { Cliente: [0, 0.6, 'Avô'], Avô: [-1.6, -1.2, 'Cliente'], Sintoma: [1.8, 0, [0, 0]] },
+  sintoma: { Cliente: [0, 0.6, 'Sintoma'], Avô: [-1.6, -1.2, 'Cliente'], Sintoma: [1.8, 0, [0, 0]] },
   trabalho: { Cliente: [0, 0.3, 'Trabalho'] },
 };
 

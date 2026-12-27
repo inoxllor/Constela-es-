@@ -49,8 +49,19 @@ export function between(c, a, b) {
   return Math.hypot(a.x + t * (b.x - a.x) - c.x, a.z + t * (b.z - a.z) - c.z) < 0.6;
 }
 
-export const isCouple = (a, b) => ['mae,pai', 'cliente,par'].includes([a.role, b.role].sort().join());
 const pairs = (list) => list.flatMap((a, i) => list.slice(i + 1).map((b) => [a, b]));
+/** "Mãe biológica" ou "Mãe do Rui" não fazem casal com outra mãe só pelo nome. */
+const otherParent = (o) => /\b(biologic[oa]|adotiv[oa]|d[aeo]s?)\b/.test(plain(o.label));
+/** Duas mães ou dois pais do cliente, quando são os únicos pais no campo. */
+export function sameSexParents(list) {
+  const parents = list.filter((o) => isParentRole(roleOf(o)));
+  return parents.length === 2 && roleOf(parents[0]) === roleOf(parents[1]) && !parents.some(otherParent) ? parents : null;
+}
+/** Os casais que o campo mostra, pelos papéis. */
+export function couples(list) {
+  const same = sameSexParents(list);
+  return [...pairs(list).filter(([a, b]) => ['mae,pai', 'cliente,par'].includes([roleOf(a), roleOf(b)].sort().join())), ...(same ? [same] : [])];
+}
 
 /** Situações da base que se reconhecem no campo, da mais específica para a mais geral. */
 export function readField(objects) {
@@ -71,7 +82,7 @@ export function readField(objects) {
     return (p.role === 'cliente' || p.role === 'par') && c.role === 'filho';
   };
 
-  for (const [a, b] of pairs(people).filter(([x, y]) => isCouple(x, y))) {
+  for (const [a, b] of couples(people)) {
     const c = people.find((o) => parentOf(a, o) && parentOf(b, o) && between(o, a, b));
     if (c) add(100, 'triangulo', { a, b, c });
     else if (backTo(a, b)) add(60, 'casal', { a, b });
@@ -120,7 +131,7 @@ export function readField(objects) {
     if (b) add(weight, role, { b }, speaker);
   }
 
-  if (client && people.length >= 3) {
+  if (client && people.length >= 3 && !sameSexParents(people)) {
     const missing = [['mae', 'a mãe'], ['pai', 'o pai']].filter(([r]) => !all.some((o) => o.role === r));
     if (missing.length === 1) add(40, 'falta', { c: client }, { a: missing[0][1] });
   }
