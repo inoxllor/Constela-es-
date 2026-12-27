@@ -4,7 +4,7 @@ import { ask, hostPath, saveSession, token } from './store.js';
 const $ = (id) => document.getElementById(id);
 const DAYS = [[1, 'Segunda'], [2, 'Terça'], [3, 'Quarta'], [4, 'Quinta'], [5, 'Sexta'], [6, 'Sábado'], [0, 'Domingo']];
 const STATES = { pedido: 'Por responder', confirmada: 'Confirmada', recusada: 'Recusada', cancelada: 'Cancelada' };
-const TEXTS = ['name', 'headline', 'bio', 'contact', 'payment', 'policy', 'legalName', 'nif', 'address', 'notice', 'gap'];
+const TEXTS = ['name', 'headline', 'bio', 'contact', 'payment', 'policy', 'prepare', 'follow', 'legalName', 'nif', 'address', 'notice', 'gap'];
 let closed = [];
 
 const leave = () => { token.clear(); location.replace('/entrar'); };

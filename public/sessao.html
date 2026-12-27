@@ -49,7 +49,7 @@
     <input id="name" maxlength="40" autocomplete="given-name" aria-describedby="nameHelp">
     <p id="nameHelp" class="help"></p>
     <button class="primary">Entrar na sessão</button>
-    <p class="help">Nada é gravado. O vídeo e o som seguem cifrados entre os dois aparelhos.</p>
+    <p class="help">Nada é gravado. O vídeo e o som seguem cifrados entre os aparelhos.</p>
   </form>
 </main>
 
@@ -63,6 +63,13 @@
 
 <main id="session" class="session" hidden>
   <canvas id="field" aria-label="Campo da constelação" tabindex="0"></canvas>
+
+  <section id="veil" class="veil" aria-live="polite" hidden>
+    <h2 id="veilTitle" tabindex="-1"></h2>
+    <p id="veilText"></p>
+    <p>Olhe à sua volta. Sinta os pés no chão e o apoio da cadeira. Se quiser, diga em voz alta três coisas que vê.</p>
+    <p>Pode continuar a falar com o terapeuta, ou ficar em silêncio. Não tem de explicar nada.</p>
+  </section>
 
   <section id="videos" class="videos live-only" aria-label="Vídeo">
     <div class="tile peer">
@@ -80,6 +87,7 @@
     </div>
   </section>
 
+  <section id="groupTiles" class="group-tiles live-only" aria-label="Participantes" hidden></section>
   <p id="offline" class="banner" role="status" hidden>A restabelecer a ligação…</p>
   <section id="knock" class="knock" aria-label="Pedidos de entrada" aria-live="polite" hidden></section>
   <p id="toast" class="toast" role="status" hidden></p>
@@ -87,6 +95,10 @@
   <div class="lower">
     <p id="empty" class="empty" hidden><span id="emptyText"></span></p>
 
+    <div id="veilBar" class="bar veil-bar" role="status" hidden>
+      <p id="veilBarText"></p><button type="button" id="veilOff" class="primary">Voltar a mostrar</button>
+    </div>
+    <button type="button" id="stop" class="hints-open stop guest-only live-only" hidden>Preciso de parar</button>
     <div id="placeBar" class="bar" hidden>
       <p id="placeText"></p><button type="button" id="placeCancel" class="plain">Cancelar</button>
     </div>
@@ -104,9 +116,15 @@
       <button type="button" id="courseBack" class="plain" hidden>Voltar ao curso</button>
       <div id="caseBox" class="case" hidden></div>
       <div id="now">
+      <div id="hintAsk" class="step" hidden>
+        <p>Modo silencioso. Olhe primeiro: quem vê quem, quem está longe, quem falta. O que diz o cliente?</p>
+        <button type="button" id="hintShow" class="plain">Mostrar as sugestões</button>
+      </div>
+      <div id="hintBody">
       <p class="help">Só o terapeuta as vê. São hipóteses a partir das posições: o que o cliente sente vem primeiro.</p>
       <div id="hintList"></div>
       <p class="help">Para leituras mais certas, ponha o papel no nome: “Mãe”, “Avô”, “Ana (filha)”.</p>
+      </div>
       </div>
       <div id="baseBox" hidden></div>
     </section>
@@ -131,6 +149,7 @@
         <label class="slider" data-edit><span>Campo</span><input id="fieldSize" type="range" min="0" max="100" step="5"></label>
         <div id="colors" class="colors" role="group" aria-label="Cor" data-edit></div>
       </div>
+      <label id="standRow" class="slider host-only" hidden><span>Representado por</span><select id="stand"></select></label>
       <div class="row">
         <button type="button" id="lookFrom" class="plain"><svg><use href="#i-eye"/></svg>Ver a partir daqui</button>
         <button type="button" id="remove" class="plain danger" data-edit><svg><use href="#i-trash"/></svg>Retirar</button>
@@ -149,6 +168,10 @@
     <section id="menu" class="sheet menu" aria-label="Mais opções" hidden>
       <button type="button" id="invite" class="host-only live-only">Convidar o cliente</button>
       <label class="host-only live-only check"><span>O cliente pode mover</span><input type="checkbox" id="guestMoves" role="switch"></label>
+      <button type="button" id="participants" class="host-only live-only">Grupo: representantes e observadores</button>
+      <button type="button" id="hide" class="host-only live-only">Esconder o campo</button>
+      <label class="host-only check"><span>Modo silencioso</span><input type="checkbox" id="quiet" role="switch"></label>
+      <button type="button" id="compare" class="host-only">Imagem inicial e imagem atual</button>
       <button type="button" id="outside" class="host-only live-only">Fazer a chamada noutra app</button>
       <button type="button" id="expel" class="host-only live-only danger">Expulsar o cliente</button>
       <button type="button" id="exportFile" class="host-only live-only">Exportar a sessão</button>
@@ -156,6 +179,7 @@
       <input type="file" id="file" accept=".json,application/json" hidden>
       <button type="button" id="saveImage">Guardar imagem do campo</button>
       <button type="button" id="clear" class="host-only">Limpar o campo</button>
+      <button type="button" id="exportStudy" class="practice-only">Exportar o estudo para comentar</button>
       <button type="button" id="restart" class="practice-only">Recomeçar o caso</button>
       <button type="button" id="leavePractice" class="practice-only">Sair da prática</button>
       <button type="button" id="toPanel" class="host-only live-only">Pausar e voltar ao painel</button>
@@ -188,6 +212,29 @@
     <div class="actions">
       <button type="button" id="copy" class="primary">Copiar ligação</button>
       <button type="button" id="share" class="plain">Partilhar</button>
+      <form method="dialog"><button class="plain">Fechar</button></form>
+    </div>
+  </dialog>
+  <dialog id="groupDialog">
+    <h2>Grupo</h2>
+    <p>Quem abrir esta ligação pede para entrar, e é o terapeuta que decide se representa ou só observa. Diga antes ao cliente quem vai estar presente.</p>
+    <input id="groupLink" readonly aria-label="Ligação do convite para o grupo">
+    <p id="groupNote" class="note" role="status"></p>
+    <ul id="groupList" class="group-list"></ul>
+    <p class="help">Cada representante move só a figura cujo lugar ocupa. Um observador vê e ouve, sem som nem imagem dele. Com mais de seis pessoas, é melhor fazer a chamada noutra app, no menu Mais.</p>
+    <div class="actions">
+      <button type="button" id="groupCopy" class="primary">Copiar ligação</button>
+      <form method="dialog"><button class="plain">Fechar</button></form>
+    </div>
+  </dialog>
+  <dialog id="compareDialog" class="wide-dialog">
+    <h2>Imagem inicial e imagem atual</h2>
+    <p id="compareNone" class="help">Ainda não há imagem inicial. Guarde-a quando o cliente acabar de colocar, antes do primeiro movimento.</p>
+    <div id="compareBox" class="compare" hidden></div>
+    <div id="compareChanges"></div>
+    <div class="actions">
+      <button type="button" id="markFirst" class="primary">Guardar a imagem atual como inicial</button>
+      <button type="button" id="compareSave" class="plain" hidden>Guardar as duas em PNG</button>
       <form method="dialog"><button class="plain">Fechar</button></form>
     </div>
   </dialog>

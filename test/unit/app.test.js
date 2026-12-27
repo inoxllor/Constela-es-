@@ -44,7 +44,7 @@ test('só o terapeuta cria, consulta e gere sessões', async (t) => {
   }
   const s = await (await post('/api/sessoes', { token })).json();
   const status = async () => (await (await post('/api/estado', { token, ids: [s.id] })).json()).sessions[s.id];
-  assert.deepEqual(await status(), { host: false, guest: null, waiting: [] });
+  assert.deepEqual(await status(), { host: false, guest: null, waiting: [], group: [] });
   assert.equal((await post('/api/acao', { token, id: s.id, key: s.guestKey, action: 'end' })).status, 403);
   assert.equal((await post('/api/acao', { token, id: s.id, key: s.hostKey, action: 'end' })).status, 200);
   assert.deepEqual(await status(), { ended: true });

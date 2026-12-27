@@ -81,3 +81,13 @@ test('pontos cardeais: o Norte fica ao fundo e o Este à direita', () => {
   assert.equal(compass(-Math.PI / 2).name, 'Oeste');
   assert.equal(compass((-3 * Math.PI) / 4).name, 'Noroeste');
 });
+
+test('objetivo e duas opções abrem a sua entrada da base', () => {
+  const o = (id, label, kind, x) => ({ id, label, kind, x, z: 0, a: 0, pose: 'pe', field: 0.5 });
+  const kinds = (list) => readField(list).map((s) => s.kind);
+  const client = o('c', 'Cliente', 'mulher', 0);
+  assert.ok(kinds([client, o('g', 'Objetivo', 'bandeira', 2)]).includes('objetivo'));
+  const s = readField([client, o('a', 'Opção A', 'porta', 2), o('b', 'Opção B', 'porta', -2)]).find((x) => x.kind === 'escolha');
+  assert.equal(s.title, 'Cliente entre Opção A e Opção B');
+  assert.ok(!kinds([client, o('a', 'Opção A', 'porta', 2)]).includes('escolha'));
+});

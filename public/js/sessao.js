@@ -9,12 +9,14 @@ import { appName, cleanCallUrl } from './chamada-externa.js';
 import { createChat } from './chat.js';
 import { createCall } from './call.js';
 import { createMedia } from './media.js';
-import { download, exportSession, importSession, phrases, practice, readSession, saveSession, studies, token } from './store.js';
+import { changes, comparePng } from './comparar.js';
+import { map } from './mapa.js';
+import { download, exportSession, exportStudy, importSession, phrases, practice, quietMode, readSession, saveSession, studies, token } from './store.js';
 import { fill } from './base.js';
 import { mountBase, situationBody } from './base-ui.js';
-import { compass, readField } from './leitura.js';
+import { compass, readField, roleOf } from './leitura.js';
 import { PATHS, PRACTICE_ONLY } from './site.js';
-import { COLORS, COLOR_NAMES, KINDS, PRESETS } from './shared.js';
+import { CLIENT_COLOR, COLORS, COLOR_NAMES, KINDS, PRESETS } from './shared.js';
 
 const $ = (id) => document.getElementById(id);
 const [sessionId, roleCode, key] = location.hash.slice(1).split('.');
@@ -22,14 +24,15 @@ const [sessionId, roleCode, key] = location.hash.slice(1).split('.');
 const practising = sessionId === 'pratica' && roleCode === 'p';
 const lesson = practising ? lessonById(key) : null;
 const practiceCase = practising ? lesson ?? caseById(key) : null;
-const role = practising ? 'host' : { t: 'host', c: 'guest' }[roleCode];
+const role = practising ? 'host' : { t: 'host', c: 'guest', g: 'group' }[roleCode];
 const isHost = role === 'host';
+const inGroup = role === 'group';
 const peerWord = isHost ? 'cliente' : 'terapeuta';
 const sid = Math.random().toString(36).slice(2, 12);
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
 
 // Permite ao cliente recarregar a página sem voltar a pedir autorização.
-const passKey = `entrada:${sessionId}`;
+const passKey = `entrada:${inGroup ? 'grupo:' : ''}${sessionId}`;
 function readPass() {
   try {
     const saved = JSON.parse(sessionStorage.getItem(passKey));
@@ -46,17 +49,29 @@ let guestCanMove = true;
 let canUndo = false;
 let peer = null;
 let guestLink = '';
+let groupLink = '';
 let guestPid = null;
 let invited = false;
 let myName = '';
 let wakeLock = null;
 
-const canMove = () => online && (isHost || guestCanMove);
+/** Campo escondido: quem o pediu, ou null. */
+let veil = null;
+let wantsStop = false;
+let me = null;
+/** Todos os que estão na sessão além do terapeuta. */
+let group = [];
+const myPlace = () => group.find((p) => p.pid === me)?.stands ?? null;
+const observing = () => inGroup && group.find((p) => p.pid === me)?.part !== 'rep';
+
+/** Um representante do grupo só mexe na figura cujo lugar ocupa. */
+const canMove = (id) => online && (isHost || (!veil && (inGroup ? !!id && id === myPlace() : guestCanMove)));
 
 // ---------- Entrada ----------
 
 const media = createMedia((kind, track) => {
   call?.setTrack(kind, track);
+  for (const c of extras.values()) c.call.setTrack(kind, track);
   for (const el of [$('lobbyVideo'), $('selfVideo')]) el.srcObject = media.preview;
   showMedia();
   if (online) net.send({ t: 'media', mic: media.has('audio'), cam: media.has('video') });
@@ -105,11 +120,12 @@ if (practising) {
 } else if (!sessionId || !role || !key) {
   showNotice('Esta ligação está incompleta', 'Abra a ligação do convite tal como a recebeu, ou peça outra ao seu terapeuta.');
 } else {
-  $('lobbyTitle').textContent = isHost ? 'A sua sessão está pronta' : 'A sua sessão vai começar';
+  $('lobbyTitle').textContent = isHost ? 'A sua sessão está pronta' : inGroup ? 'Entrar no grupo' : 'A sua sessão vai começar';
   $('lobbyText').textContent = isHost
     ? 'Confirme a câmara e o microfone. Quando o cliente abrir o convite, é avisado e decide se o deixa entrar.'
+    : inGroup ? 'Foi convidado para representar ou para observar. O terapeuta decide ao deixá-lo entrar. O que vir e ouvir aqui é confidencial: não grave e não comente fora.'
     : 'Confirme a câmara e o microfone antes de entrar. Procure um lugar sossegado, sem interrupções.';
-  $('nameHelp').textContent = `É o nome que o ${peerWord} vai ver.`;
+  $('nameHelp').textContent = inGroup ? 'É o nome que todos os presentes vão ver.' : `É o nome que o ${peerWord} vai ver.`;
   document.body.dataset.role = role;
   $('lobby').hidden = false;
   showMedia();
@@ -117,7 +133,7 @@ if (practising) {
 
 $('lobbyForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  myName = $('name').value.trim() || (isHost ? 'Terapeuta' : 'Cliente');
+  myName = $('name').value.trim() || (isHost ? 'Terapeuta' : inGroup ? 'Participante' : 'Cliente');
   enter();
 });
 
@@ -178,6 +194,7 @@ async function enter() {
 function leave() {
   net?.stop();
   call.stop();
+  for (const sid of [...extras.keys()]) dropExtra(sid);
   media.stop();
   field?.stop();
   wakeLock?.release().catch(() => {});
@@ -197,7 +214,7 @@ let callState = 'none';
 let callFailures = 0;
 const call = createCall({
   isHost,
-  send: (d) => net?.send({ t: 'sig', d }),
+  send: (d) => peer && net?.send({ t: 'sig', to: peer.sid, d }),
   onRemote(stream) {
     const v = $('peerVideo');
     if (v.srcObject !== stream) v.srcObject = stream;
@@ -232,10 +249,165 @@ function renderPeer() {
       : !live ? 'A ligar o vídeo…' : 'Câmara desligada';
 }
 
+// ---------- Grupo: representantes e observadores ----------
+
+/** Uma chamada e um mosaico por cada pessoa além das duas principais. */
+const extras = new Map();
+let iceServers = [];
+
+function dropExtra(sid) {
+  const x = extras.get(sid);
+  if (!x) return;
+  extras.delete(sid);
+  x.call.stop();
+  x.tile.remove();
+}
+
+/** Entre duas pessoas, só uma propõe a chamada: o terapeuta, depois o cliente, depois a ordem dos números. */
+const proposes = (p) => isHost || (role === 'guest' ? true : p.part !== 'guest' && sid < p.sid);
+
+function addExtra(p) {
+  const tile = document.createElement('div');
+  const video = document.createElement('video');
+  const text = document.createElement('p');
+  tile.className = 'tile';
+  Object.assign(video, { autoplay: true, playsInline: true });
+  text.className = 'tile-name';
+  tile.append(video, text);
+  $('groupTiles').append(tile);
+  const c = createCall({
+    isHost: proposes(p),
+    send: (d) => net?.send({ t: 'sig', to: p.sid, d }),
+    onRemote(stream) {
+      video.srcObject = stream;
+      if (stream) video.play().catch(() => {});
+    },
+    onState(state) { extras.get(p.sid).live = state === 'connected'; renderTiles(); },
+  });
+  extras.set(p.sid, { call: c, tile, video, text, live: false });
+  c.setIce(iceServers);
+  c.setGroup(true);
+  for (const kind of ['audio', 'video']) c.setTrack(kind, media.track(kind));
+  c.setPeer(p);
+}
+
+const placeName = (id) => { const o = field.get(id); return o ? o.label || KINDS[o.kind].name : ''; };
+
+function renderTiles() {
+  for (const p of group) {
+    const x = extras.get(p.sid);
+    if (!x) continue;
+    const does = p.part === 'guest' ? 'cliente' : p.part === 'obs' ? 'observa' : p.stands ? placeName(p.stands) : 'representa';
+    x.tile.classList.toggle('on', x.live && p.cam);
+    x.text.textContent = `${p.name}${p.name.toLowerCase() === does ? '' : ` (${does})`}${p.part !== 'obs' && !p.mic ? ', sem som' : ''}`;
+  }
+  if ($('groupTiles').hidden === extras.size > 0) {
+    $('groupTiles').hidden = !extras.size;
+    measure();
+  }
+}
+
+function setGroup(list) {
+  const known = new Map(group.map((p) => [p.pid, p]));
+  const mine = known.get(me);
+  group = list;
+  const now = list.find((p) => p.pid === me);
+  // O interlocutor principal já tem o seu mosaico.
+  const rest = list.filter((p) => p.pid !== me && p.sid !== peer?.sid && !(isHost && p.part === 'guest'));
+  for (const s of [...extras.keys()]) if (!rest.some((p) => p.sid === s)) dropExtra(s);
+  for (const p of rest) if (!extras.has(p.sid)) addExtra(p);
+  call.setGroup(rest.length > 0);
+  if (!isHost || known.size) {
+    for (const p of rest) if (p.part !== 'guest' && !known.has(p.pid) && me !== null) toast(`${p.name} entrou no grupo.`);
+  }
+  if (now && inGroup) {
+    document.body.dataset.part = now.part;
+    if (now.part === 'obs') { media.turnOff('audio'); media.turnOff('video'); }
+    if (now.stands !== (mine?.stands ?? null)) {
+      toast(now.stands ? `Está no lugar de ${placeName(now.stands)}. Pode mover e rodar só esta figura.` : `Saiu do lugar. Volta a ser ${now.name}.`);
+      field.select(now.stands);
+    } else if (!mine) toast(now.part === 'rep' ? 'Entrou como representante. O terapeuta vai dizer-lhe que lugar ocupa.' : 'Entrou como observador. Vê e ouve, sem som nem imagem sua.');
+  }
+  renderTiles();
+  renderGroupDialog();
+  renderPanel();
+  renderControls();
+}
+
+function renderGroupDialog() {
+  if (!isHost) return;
+  const people = group.filter((p) => p.part !== 'guest');
+  const make = (tag, props, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children); return n; };
+  $('groupList').replaceChildren(...people.map((p) => {
+    const part = make('select', { onchange: (e) => net.send({ t: 'part', pid: p.pid, part: e.target.value }) }, new Option('Representa', 'rep'), new Option('Observa', 'obs'));
+    part.value = p.part;
+    part.setAttribute('aria-label', `Papel de ${p.name}`);
+    const out = make('button', { type: 'button', className: 'plain danger', textContent: 'Retirar', onclick: () => net.send({ t: 'expel', pid: p.pid }) });
+    out.setAttribute('aria-label', `Retirar ${p.name}`);
+    return make('li', {}, make('span', {}, make('strong', { textContent: p.name }), p.stands ? ` no lugar de ${placeName(p.stands)}` : ''), part, out);
+  }));
+}
+$('participants').addEventListener('click', () => {
+  closeSheets();
+  $('groupLink').value = groupLink;
+  $('groupNote').textContent = '';
+  renderGroupDialog();
+  $('groupDialog').showModal();
+});
+$('groupCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(groupLink); } catch { $('groupLink').select(); document.execCommand('copy'); }
+  $('groupNote').textContent = 'Ligação copiada. Não a envie ao cliente: o convite dele é outro.';
+});
+$('stand').addEventListener('change', (e) => {
+  const id = field.selected();
+  const pid = e.target.value || group.find((p) => p.stands === id)?.pid;
+  if (pid) net.send({ t: 'part', pid, stands: e.target.value ? id : null });
+});
+
+function renderStand(obj) {
+  const reps = group.filter((p) => p.part === 'rep');
+  $('standRow').hidden = !isHost || !reps.length;
+  if (document.activeElement === $('stand')) return;
+  $('stand').replaceChildren(new Option('Ninguém', ''), ...reps.map((p) => new Option(p.name, p.pid)));
+  $('stand').value = reps.find((p) => p.stands === obj.id)?.pid ?? '';
+}
+
+// ---------- Parar e esconder o campo ----------
+
+function setVeil(next) {
+  const was = veil;
+  veil = next;
+  if (!next) wantsStop = false;
+  const byClient = next?.by === 'guest';
+  $('veil').hidden = isHost || !next;
+  $('veilBar').hidden = !isHost || !next;
+  $('hide').textContent = next ? 'Voltar a mostrar o campo' : 'Esconder o campo';
+  $('veilTitle').textContent = byClient ? 'Estamos parados' : 'O campo está escondido';
+  $('veilText').textContent = !byClient ? 'O terapeuta tapou o campo por um momento.'
+    : wantsStop ? 'Fez bem em dizer. O campo ficou tapado e nada se move.' : `${next.name} pediu para parar. O campo ficou tapado e nada se move.`;
+  $('veilBarText').textContent = byClient ? `${next.name} pediu para parar. Fique com a pessoa. Só você vê o campo.` : 'Só você vê o campo.';
+  $('veilBar').classList.toggle('asked', byClient);
+  if (isHost && !practising) store({ veil: next });
+  if (!!was !== !!next) {
+    if (next && !isHost) { field.lookFrom(null); field.select(null); stopPlacing(); closeSheets(); $('veilTitle').focus(); }
+    if (!next && !isHost) toast('O campo voltou a estar à vista.');
+    renderPanel();
+  }
+  renderControls();
+}
+$('stop').addEventListener('click', () => {
+  // Tapa já neste aparelho, mesmo que a ligação falhe.
+  wantsStop = true;
+  setVeil({ by: 'guest', name: myName });
+  if (!net.send({ t: 'stop' })) toast('Sem ligação ao servidor. Diga ao terapeuta de viva voz, ou pelo telefone.');
+});
+$('hide').addEventListener('click', () => { closeSheets(); net.send({ t: 'veil', on: !veil }); });
+$('veilOff').addEventListener('click', () => net.send({ t: 'veil', on: false }));
+
 // ---------- Quando o som ou o vídeo falham ----------
 
 const chat = createChat({
-  role,
+  role, me: () => me,
   send: (text) => online && net.send({ t: 'chat', text }),
   onToggle: () => measure(),
   onNews: (m) => toast(`${m.name}: ${m.text.length > 90 ? `${m.text.slice(0, 90)}…` : m.text}`),
@@ -301,6 +473,8 @@ function onMessage(m) {
     case 'welcome': {
       $('waitRoom').hidden = true;
       $('session').hidden = false;
+      iceServers = m.ice;
+      me = m.me;
       call.setIce(m.ice);
       if (m.ticket) {
         entry.ticket = m.ticket;
@@ -308,14 +482,21 @@ function onMessage(m) {
       }
       if (m.guestPath) {
         guestLink = location.origin + m.guestPath;
-        store({ hostKey: key, guestKey: m.guestPath.split('.').at(-1), ended: false });
+        groupLink = location.origin + m.groupPath;
+        store({ hostKey: key, guestKey: m.guestPath.split('.').at(-1), groupKey: m.groupPath.split('.').at(-1), ended: false });
       }
       const saved = isHost && m.fresh && !practising ? readSession(sessionId) : null;
       applyState(saved ? { ...m, objects: saved.objects, guestCanMove: saved.guestCanMove !== false } : m);
-      if (saved) net.send({ t: 'restore', objects: saved.objects, guestCanMove: saved.guestCanMove, expelled: saved.expelled, outside: saved.outside });
-      else setOutside(m.outside);
+      if (saved) net.send({ t: 'restore', objects: saved.objects, guestCanMove: saved.guestCanMove, expelled: saved.expelled, outside: saved.outside, parts: saved.parts, veil: saved.veil });
+      else {
+        setOutside(m.outside);
+        // O pedido para parar pode ter-se perdido com a ligação.
+        if (wantsStop && !m.veil) net.send({ t: 'stop' });
+        else setVeil(m.veil ?? null);
+      }
       chat.history(m.chat);
       setPeer(m.peer);
+      setGroup(m.group ?? []);
       net.send({ t: 'media', mic: media.has('audio'), cam: media.has('video') });
       if (isHost && !m.peer && !invited && !practising) openInvite();
       break;
@@ -339,7 +520,12 @@ function onMessage(m) {
     case 'media': if (peer) Object.assign(peer, { mic: m.mic, cam: m.cam }); renderPeer(); break;
     case 'chat': chat.add(m.msg, true); break;
     case 'outside': setOutside(m.url); break;
-    case 'sig': call.receive(m.d); break;
+    case 'group': setGroup(m.list); break;
+    case 'veil': setVeil(m.veil); break;
+    case 'sig':
+      if (m.from === peer?.sid) call.receive(m.d);
+      else extras.get(m.from)?.call.receive(m.d);
+      break;
     case 'people': renderPeople(m); break;
     case 'ended': if (isHost) { save(); store({ ended: true }); } break;
   }
@@ -350,7 +536,7 @@ function applyState(m) {
   guestCanMove = m.guestCanMove;
   canUndo = m.canUndo;
   field.setObjects(m.objects);
-  if (!isHost && before !== guestCanMove) {
+  if (role === 'guest' && before !== guestCanMove) {
     toast(guestCanMove ? 'Já pode mover os representantes.' : 'O terapeuta ficou a conduzir o campo.');
     if (!guestCanMove) stopPlacing();
   }
@@ -379,9 +565,9 @@ let saveTimer;
 function keep(patch) {
   if (practising) {
     // Um campo livre só passa a estudo guardado quando tem alguma coisa.
-    if (!practiceCase && (studies.get(key) || patch.objects?.length || patch.name || patch.note)) {
-      const { objects, name, note } = patch;
-      studies.save(key, Object.fromEntries(Object.entries({ objects, name, note }).filter(([, v]) => v !== undefined)));
+    if (!practiceCase && (studies.get(key) || patch.objects?.length || patch.name || patch.note || patch.comment)) {
+      const { objects, name, note, comment, first } = patch;
+      studies.save(key, Object.fromEntries(Object.entries({ objects, name, note, comment, first }).filter(([, v]) => v !== undefined)));
     }
   } else saveSession(sessionId, patch);
 }
@@ -395,8 +581,8 @@ function save() {
 
 // ---------- Quem entra e quem sai ----------
 
-function renderPeople({ waiting, guest, expelled }) {
-  store({ expelled });
+function renderPeople({ waiting, guest, expelled, parts }) {
+  store({ expelled, parts });
   guestPid = guest?.pid ?? null;
   if (waiting.length && $('inviteDialog').open) $('inviteDialog').close();
   $('knock').hidden = !waiting.length;
@@ -405,12 +591,16 @@ function renderPeople({ waiting, guest, expelled }) {
     const text = document.createElement('p');
     const name = document.createElement('strong');
     name.textContent = p.name;
-    text.append(name, guest ? ' quer entrar, mas já há um cliente na sessão' : ' quer entrar');
-    const make = (label, className, t) => {
+    text.append(name, p.group ? ' quer entrar no grupo' : guest ? ' quer entrar, mas já há um cliente na sessão' : ' quer entrar');
+    const make = (label, className, t, part) => {
       const b = document.createElement('button');
-      Object.assign(b, { type: 'button', textContent: label, className, onclick: () => net.send({ t, pid: p.pid }) });
+      Object.assign(b, { type: 'button', textContent: label, className, onclick: () => net.send({ t, pid: p.pid, part }) });
       return b;
     };
+    if (p.group) {
+      row.append(text, make('Recusar', 'plain', 'refuse'), make('Só observa', 'plain', 'admit', 'obs'), make('Representa', 'primary', 'admit', 'rep'));
+      return row;
+    }
     const yes = make('Autorizar', 'primary', 'admit');
     yes.disabled = !!guest;
     row.append(text, make('Recusar', 'plain', 'refuse'), yes);
@@ -420,6 +610,12 @@ function renderPeople({ waiting, guest, expelled }) {
 }
 function changed() {
   renderControls();
+  if (extras.size) renderTiles();
+  movedAt = Date.now();
+  if (quietMode.get() && practising) {
+    clearTimeout(quietTimer);
+    quietTimer = setTimeout(() => { renderPractice(); renderPanel(); }, QUIET_MS + 50);
+  }
   if (!isHost) return;
   clearTimeout(hintTimer);
   hintTimer = setTimeout(renderHints, 500);
@@ -451,14 +647,14 @@ function flushPatches() {
 function edit(patch, last = true) {
   const id = field.selected();
   const obj = field.get(id);
-  if (!obj || !canMove()) return;
+  if (!obj || !canMove(id)) return;
   field.upsert({ ...obj, ...patch });
   sendPatch(id, patch, last);
 }
 
 let placing = null;
-function startPlacing(label, kind) {
-  placing = { label, kind, color: KINDS[kind].color };
+function startPlacing(label, kind, color) {
+  placing = { label, kind, color: color ?? (KINDS[kind].person && roleOf({ label }) === 'cliente' ? CLIENT_COLOR : KINDS[kind].color) };
   field.setPlacing(placing);
   closeSheets();
   $('placeText').textContent = `Toque no campo para colocar ${label || KINDS[kind].name}. Arraste para escolher a direção.`;
@@ -493,6 +689,9 @@ const ICONS = {
   casa: '<path d="M3.5 12L12 5l8.5 7H18v9H6v-9z"/>',
   arvore: '<path d="M11 21v-5.2A5.6 5.6 0 1 1 13 15.8V21z"/>',
   caixa: '<path d="M4 9h16v3H4zM5.5 13h13v7h-13z"/>',
+  bandeira: '<path d="M6 3h2v18H6zM9 4h10l-3 3.5 3 3.5H9z"/>',
+  muro: '<path d="M3 6h8v4H3zM13 6h8v4h-8zM3 16h8v4H3zM13 16h8v4h-8zM7 11h10v4H7z"/>',
+  porta: '<path d="M6 3h12v18H6z"/>',
 };
 const icon = (kind) => {
   const span = document.createElement('span');
@@ -513,9 +712,9 @@ for (const group of PRESETS) {
   h.textContent = group.title;
   const box = document.createElement('div');
   box.className = 'choices';
-  for (const [label, kind] of group.items) {
-    const b = button(label, kind);
-    b.addEventListener('click', () => startPlacing(label, kind));
+  for (const [label, kind, text = label, color = undefined] of group.items) {
+    const b = button(text, kind);
+    b.addEventListener('click', () => startPlacing(label, kind, color));
     box.append(b);
   }
   $('presets').append(h, box);
@@ -557,7 +756,7 @@ $('lookBack').addEventListener('click', () => { field.lookFrom(null); });
 
 function removeSelected() {
   const id = field.selected();
-  if (!id || !canMove()) return;
+  if (!id || inGroup || !canMove(id)) return;
   net.send({ t: 'del', id });
   field.remove(id);
 }
@@ -566,8 +765,8 @@ function removeSelected() {
 function measure() {
   const wide = innerWidth >= 800;
   field?.setInsets({
-    top: wide ? 40 : $('videos').offsetHeight + 24,
-    bottom: document.querySelector('.dock').offsetHeight + 24 + (wide ? 0 : Math.max(...[$('hints'), $('chat')].map((s) => (s.hidden ? 0 : s.offsetHeight + 8)))),
+    top: wide ? 40 : $('videos').offsetHeight + 24 + ($('groupTiles').hidden ? 0 : $('groupTiles').offsetHeight + 6),
+    bottom: document.querySelector('.dock').offsetHeight + 24 + ($('stop').hidden ? 0 : $('stop').offsetHeight) + (wide ? 0 : Math.max(...[$('hints'), $('chat')].map((s) => (s.hidden ? 0 : s.offsetHeight + 8)))),
   });
 }
 
@@ -585,7 +784,7 @@ function renderPanel() {
   if (!obj) return;
   closeSheets();
   if (practising) {
-    const text = voice(obj, field.list());
+    const text = isQuiet() ? '' : voice(obj, field.list());
     $('voice').hidden = !text;
     $('voice').textContent = `“${text}”`;
   }
@@ -598,8 +797,11 @@ function renderPanel() {
   $('poses').hidden = !KINDS[obj.kind].person;
   for (const b of $('poses').children) b.setAttribute('aria-pressed', String(b.dataset.pose === obj.pose));
   for (const b of $('colors').children) b.setAttribute('aria-pressed', String(b.dataset.color === obj.color));
-  const locked = !canMove();
+  renderStand(obj);
+  const locked = !canMove(obj.id);
   for (const el of $('panel').querySelectorAll('[data-edit] button, [data-edit] input, button[data-edit], input[data-edit]')) el.disabled = locked;
+  // Quem representa muda o lugar, a direção e a postura, e mais nada.
+  if (inGroup) for (const el of [$('label'), $('fieldSize'), $('remove'), ...$('colors').children]) el.disabled = true;
 }
 
 function renderView() {
@@ -615,12 +817,19 @@ function renderView() {
 
 // ---------- Sugestões (só para o terapeuta) ----------
 
+const QUIET_MS = 10000;
+let movedAt = 0;
+let quietTimer;
+let hintsAsked = false;
+/** No modo silencioso, as vozes esperam que o campo fique parado. */
+const isQuiet = () => quietMode.get() && Date.now() - movedAt < QUIET_MS;
 let hintTimer;
 let hintsShown = '';
 
 function showHints(open) {
   const was = !$('hints').hidden;
   $('hints').hidden = !open;
+  if (!open) hintsAsked = false;
   $('hintsOpen').hidden = !isHost || open;
   $('hintsOpen').setAttribute('aria-expanded', String(open));
   if (was !== open) measure();
@@ -656,7 +865,10 @@ function renderHints() {
   if (!isHost || !field) return;
   const hints = readField(field.list());
   $('hintsOpen').hidden = !$('hints').hidden || !!field.looking();
-  $('hintsOpen').textContent = hints.length ? `Sugestões (${hints.length})` : 'Frases e soluções';
+  const silent = quietMode.get();
+  $('hintAsk').hidden = !silent || hintsAsked;
+  $('hintBody').hidden = silent && !hintsAsked;
+  $('hintsOpen').textContent = hints.length && !silent ? `Sugestões (${hints.length})` : 'Frases e soluções';
   if (practising) renderPractice();
   const own = phrases.all();
   const now = JSON.stringify([hints, own]);
@@ -683,6 +895,8 @@ function startPractice() {
     leavePractice();
   };
   const study = practiceCase ? null : studies.get(key);
+  first = practiceCase ? startObjects(practiceCase) : study?.first ?? null;
+  $('exportStudy').hidden = !!practiceCase;
   if (lesson) {
     exercise = mountLesson($('caseBox'), lesson, {
       onStep() {
@@ -692,7 +906,7 @@ function startPractice() {
       },
       onFinish: finish,
     });
-  } else exercise = !practiceCase ? mountStudy($('caseBox'), { name: study?.name, note: study?.note, onEdit: store, onFinish: leavePractice }) : mountPractice($('caseBox'), practiceCase, {
+  } else exercise = !practiceCase ? mountStudy($('caseBox'), { name: study?.name, note: study?.note, comment: study?.comment, onEdit: store, onFinish: leavePractice }) : mountPractice($('caseBox'), practiceCase, {
     note: practice.all()[key]?.note,
     onReveal() {
       $('tabNow').disabled = false;
@@ -705,7 +919,7 @@ function startPractice() {
   $('tabCase').textContent = lesson ? 'Lição' : practiceCase ? 'Caso' : 'Estudo';
   $('restart').hidden = !practiceCase || !!lesson;
   net = connectLocal({
-    sid, onMessage, objects: practiceCase ? startObjects(practiceCase) : study?.objects ?? [],
+    sid, onMessage, objects: practiceCase ? first : study?.objects ?? [],
     onStatus(ok) { online = ok; renderStatus(); renderControls(); },
   });
   showTab('case');
@@ -713,20 +927,25 @@ function startPractice() {
 }
 
 function renderPractice() {
-  const { done, total, found, stepDone } = exercise.update(field.list(), { looking: !!field.looking(), above: field.isFromAbove() });
+  const { done, total, found, stepDone, stopped } = exercise.update(field.list(), { looking: !!field.looking(), above: field.isFromAbove(), quiet: isQuiet() });
   if (lesson) {
     $('hintsOpen').textContent = exercise.label();
     if (stepDone && $('hints').hidden) toast('Feito. Continue no botão do passo, em baixo.');
     return;
   }
-  $('hintsOpen').textContent = !practiceCase ? (found ? `Estudo: ${found} ${found === 1 ? 'dinâmica' : 'dinâmicas'}` : 'Ver o estudo')
-    : exercise.revealed ? `Caso: ${done} de ${total} movimentos` : 'Ver o caso';
-  if (exercise.revealed && total && done === total && !allDone) toast('Os movimentos propostos estão feitos. Veja o que dizem os representantes.');
+  $('hintsOpen').textContent = !practiceCase ? (found && !quietMode.get() ? `Estudo: ${found} ${found === 1 ? 'dinâmica' : 'dinâmicas'}` : 'Ver o estudo')
+    : exercise.revealed && !total ? 'Ver o caso' : exercise.revealed || exercise.open ? `Caso: ${done} de ${total} movimentos` : 'Ver o caso';
+  if (stopped) {
+    field.select(null);
+    showHints(true);
+    exercise.showQuestion();
+    toast('Pare. Aconteceu alguma coisa com quem está à sua frente.');
+  } else if (exercise.revealed && !practiceCase?.decision && total && done === total && !allDone) toast('Os movimentos propostos estão feitos. Veja o que dizem os representantes.');
   allDone = done === total;
 }
 
 // Quem vem de uma lição do curso volta à mesma lição.
-const course = PRACTICE_ONLY && practising ? /^m\d+\/\d+$/.exec(new URLSearchParams(location.search).get('curso') ?? '')?.[0] : null;
+const course = PRACTICE_ONLY && practising ? /^(?:[me]\d+\/\d+|pratica)$/.exec(new URLSearchParams(location.search).get('curso') ?? '')?.[0] : null;
 if (course) {
   $('leavePractice').textContent = 'Voltar ao curso';
   $('courseBack').hidden = false;
@@ -741,7 +960,7 @@ $('leavePractice').addEventListener('click', leavePractice);
 $('restart').addEventListener('click', () => {
   closeSheets();
   field.select(null);
-  net.send({ t: 'load', objects: startObjects(practiceCase) });
+  net.send({ t: 'load', objects: first });
   toast('O campo voltou ao início do caso. Pode anular.');
 });
 
@@ -793,6 +1012,59 @@ $('exportFile').addEventListener('click', () => {
   save();
   exportSession(readSession(sessionId));
 });
+$('exportStudy').addEventListener('click', () => {
+  closeSheets();
+  save();
+  const study = studies.get(key);
+  if (study) exportStudy(study);
+  else toast('O estudo ainda está vazio. Coloque alguém no campo primeiro.');
+});
+
+// ---------- Modo silencioso e comparação de imagens ----------
+
+$('quiet').checked = quietMode.get();
+$('quiet').addEventListener('change', (e) => {
+  quietMode.set(e.target.checked);
+  hintsAsked = false;
+  hintsShown = '';
+  renderHints();
+  renderPanel();
+  toast(e.target.checked ? 'As vozes esperam dez segundos e as sugestões só aparecem quando as pedir.' : 'Vozes e sugestões aparecem logo.');
+});
+$('hintShow').addEventListener('click', () => { hintsAsked = true; renderHints(); });
+
+/** O campo tal como o cliente o colocou, antes dos movimentos. */
+let first = isHost && !practising ? readSession(sessionId)?.first ?? null : null;
+function renderCompare() {
+  const now = field.list();
+  $('compareNone').hidden = !!first;
+  $('compareBox').hidden = $('compareSave').hidden = !first;
+  $('markFirst').textContent = first ? 'Trocar a inicial pela atual' : 'Guardar a imagem atual como inicial';
+  $('markFirst').className = first ? 'plain' : 'primary';
+  $('markFirst').disabled = !now.length;
+  $('compareChanges').replaceChildren();
+  if (!first) return;
+  $('compareBox').replaceChildren(...[['Inicial', first], ['Atual', now]].map(([title, list]) => {
+    const figure = document.createElement('figure');
+    const caption = document.createElement('figcaption');
+    caption.textContent = title;
+    figure.append(caption, map(list, { names: true }));
+    return figure;
+  }));
+  const list = document.createElement('ul');
+  const found = changes(first, now);
+  list.append(...(found.length ? found : ['Nada mudou desde a imagem inicial.']).map((text) => Object.assign(document.createElement('li'), { textContent: text })));
+  $('compareChanges').append(list);
+}
+$('compare').addEventListener('click', () => { closeSheets(); renderCompare(); $('compareDialog').showModal(); });
+$('markFirst').addEventListener('click', () => {
+  first = field.list().map((o) => ({ ...o }));
+  store({ first });
+  renderCompare();
+});
+$('compareSave').addEventListener('click', async () => {
+  download(await comparePng(first, field.list()), `inicial-e-atual-${new Date().toISOString().slice(0, 10)}.png`);
+});
 $('importFile').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', async () => {
   const [file] = $('file').files;
@@ -800,7 +1072,8 @@ $('file').addEventListener('change', async () => {
   closeSheets();
   if (!file) return;
   try {
-    const { objects } = await importSession(file);
+    const { objects, first: start } = await importSession(file);
+    if (start) store({ first: first = start });
     net.send({ t: 'load', objects });
     toast('Sessão importada para este campo. Pode anular para voltar atrás.');
   } catch (err) { toast(err.message); }
@@ -847,9 +1120,11 @@ function renderControls() {
   if (!field) return;
   const list = field.list();
   $('empty').hidden = list.length > 0 || !!placing;
+  $('empty').hidden ||= !!veil && !isHost;
   $('emptyText').textContent = canMove()
     ? 'O campo está vazio. Comece por colocar quem representa o cliente.'
     : 'O campo está vazio. O terapeuta vai colocar os representantes.';
+  $('stop').hidden = isHost || observing() || !!veil;
   $('add').disabled = !canMove();
   $('undo').disabled = !canMove() || !canUndo;
   $('guestMoves').checked = guestCanMove;
@@ -878,7 +1153,7 @@ document.addEventListener('keydown', (e) => {
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return void (canMove() && net.send({ t: 'undo' })); }
   const o = field.get(field.selected());
-  if (!o || !canMove() || e.ctrlKey || e.metaKey) return;
+  if (!o || !canMove(o.id) || e.ctrlKey || e.metaKey) return;
   const step = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, -0.15], ArrowDown: [0, 0.15] }[e.key];
   if (step) {
     e.preventDefault();

@@ -18,6 +18,13 @@ const PATHS = {
   seguir: { Cliente: [0, 0.5, 'Filha'], Filha: [1, 1.8, 'Cliente'] },
   sintoma: { Cliente: [0, 0.6, 'Sintoma'], Avô: [-1.6, -1.2, 'Cliente'], Sintoma: [1.8, 0, [0, 0]] },
   trabalho: { Cliente: [0, 0.3, 'Trabalho'] },
+  adocao: { Cliente: [-0.3, 0.6, 'Mãe biológica'] },
+  recomposta: { Cliente: [0.8, 1.6, 'Filha'], Companheira: [1.9, 1.6, 'Filha'], 'Mãe da filha': [-3, -0.8, 'Filha'] },
+  anterior: { Cliente: [0, 0.4, 'André'], André: [-2.8, -0.6, 'Cliente'], Companheiro: [1.5, 0.4, 'André'] },
+  emigracao: { Avó: [-1.9, -1.4, 'Avô'], Avô: [0.4, -1.8, 'Avó'], Cliente: [0, 3, [0, 0]] },
+  trauma: { Cliente: [0, 1.4, 'Medo'] },
+  empresa: { Pai: [0, -1.9, 'Cliente'], Cliente: [0, -0.4, [1.4, 1.2]], Equipa: [0, 1.6, 'Cliente'] },
+  equipa: { Cliente: [1.6, -1, 'Dona Lurdes'], Equipa: [-0.6, -0.8, 'Quem chega'] },
 };
 
 function solve(c) {
@@ -35,7 +42,7 @@ function solve(c) {
   return list;
 }
 
-for (const c of CASES) {
+for (const c of CASES.filter((x) => x.dynamic)) {
   test(`caso ${c.id}: mostra a dinâmica e tem um caminho`, () => {
     const start = startObjects(c);
     for (const o of start) assert.ok(cleanObject(o), 'o campo aceita o representante');
@@ -46,6 +53,22 @@ for (const c of CASES) {
     assert.equal(c.options.filter(([id]) => id === c.dynamic).length, 1);
     for (const [id, text, why] of c.options) assert.ok(situation(id) && text && (why || id === c.dynamic));
     assert.notDeepEqual(voices(solve(c)).map((v) => v.text), voices(start).map((v) => v.text));
+  });
+}
+
+for (const c of CASES.filter((x) => !x.dynamic)) {
+  test(`caso ${c.id}: começa num campo válido, tem caminho e nenhuma resposta sem explicação`, () => {
+    const start = startObjects(c);
+    for (const o of start) assert.ok(cleanObject(o));
+    assert.ok(progress(c, start).every((g) => !g.done), 'nada está feito à partida');
+    if (c.goals.length) assert.deepEqual(progress(c, solve(c)).filter((g) => !g.done), []);
+    assert.ok(c.readings || c.decision);
+    for (const r of c.readings ?? []) assert.ok(r.text && r.for && r.against && r.ask.includes('?'), r.text);
+    if (c.readings) assert.ok(c.readings.length >= 3);
+    if (c.decision) {
+      assert.equal(c.decision.options.filter(([, , right]) => right).length, 1);
+      assert.ok(c.decision.options.every(([text, why]) => text && why) && c.decision.then.length && /112/.test(c.decision.care));
+    }
   });
 }
 

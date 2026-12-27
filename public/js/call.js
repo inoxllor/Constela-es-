@@ -1,8 +1,11 @@
 const RETRY_MS = 15000;
 
+// Em grupo, cada pessoa envia a sua imagem a todas as outras: tem de ser pequena.
+const GROUP_VIDEO_BPS = 220000;
+
 /**
- * Chamada direta entre os dois navegadores (WebRTC). Só o terapeuta faz a
- * proposta; o cliente responde. Se a ligação falhar, o terapeuta recomeça-a.
+ * Chamada direta entre os dois navegadores (WebRTC). Só um lado faz a
+ * proposta (isHost); o outro responde. Se a ligação falhar, quem propôs recomeça-a.
  */
 export function createCall({ isHost, send, onRemote, onState }) {
   let ice = [];
@@ -13,6 +16,17 @@ export function createCall({ isHost, send, onRemote, onState }) {
   let timer = null;
   let failures = 0;
   const local = { audio: null, video: null };
+  let small = false;
+
+  /** Limita ou liberta a imagem enviada, conforme haja ou não grupo. */
+  async function fitVideo() {
+    const sender = pc?.getTransceivers().find((t) => t.receiver.track.kind === 'video')?.sender;
+    const p = sender?.getParameters();
+    if (!p?.encodings?.length) return;
+    if (small) p.encodings[0].maxBitrate = GROUP_VIDEO_BPS;
+    else delete p.encodings[0].maxBitrate;
+    await sender.setParameters(p).catch((err) => console.warn('Imagem em grupo:', err.message));
+  }
 
   function drop() {
     clearTimeout(timer);
@@ -36,7 +50,7 @@ export function createCall({ isHost, send, onRemote, onState }) {
     pc.onconnectionstatechange = () => {
       if (pc !== mine) return;
       const s = pc.connectionState;
-      if (s === 'connected') { clearTimeout(timer); failures = 0; }
+      if (s === 'connected') { clearTimeout(timer); failures = 0; fitVideo(); }
       if (s === 'failed') { failures++; if (isHost) start(); }
       if (s === 'disconnected' && isHost) retryLater();
       onState(s, failures);
@@ -123,6 +137,11 @@ export function createCall({ isHost, send, onRemote, onState }) {
       local[kind] = track;
       const t = pc?.getTransceivers().find((x) => x.receiver.track.kind === kind);
       await t?.sender.replaceTrack(track);
+    },
+    setGroup(on) {
+      if (small === on) return;
+      small = on;
+      fitVideo();
     },
     state: () => pc?.connectionState ?? 'none',
     stop() { peerSid = null; drop(); },

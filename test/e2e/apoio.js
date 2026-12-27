@@ -94,5 +94,5 @@ export async function startSession(t, { alone = false } = {}) {
     app = createApp(ENV);
     await app.listen(port);
   };
-  return { host, guest, base, errors, shot, objects, until, at, enter, put, restart };
+  return { host, guest, base, errors, open, shot, objects, until, at, enter, put, restart };
 }

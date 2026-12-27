@@ -20,6 +20,7 @@ export function createMedia(onChange) {
 
   return {
     preview,
+    track: (kind) => tracks[kind],
     has: (kind) => !!tracks[kind],
     async turnOn(kind) {
       if (tracks[kind]) return true;

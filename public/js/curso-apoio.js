@@ -2,6 +2,7 @@
 import { bullets, button, el, link, rich } from './curso-dom.js';
 import FICHAS from './curso-fichas.js';
 import TERMS from './curso-glossario.js';
+import { label } from './curso-modulos.js';
 import { read } from './curso-progresso.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -10,7 +11,7 @@ const simple = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCas
 export function glossary(modules, show) {
   const rows = [...TERMS].sort((a, b) => a[0].localeCompare(b[0], 'pt')).map(([term, text, id]) => {
     const m = modules.find((x) => x.id === id);
-    const row = el('div', { className: 'term' }, el('dt', { textContent: term }), el('dd', {}, text, ' ', link(`#${id}`, `Módulo ${modules.indexOf(m) + 1}`)));
+    const row = el('div', { className: 'term' }, el('dt', { textContent: term }), el('dd', {}, text, ' ', link(`#${id}`, label(m))));
     row.dataset.find = simple(`${term} ${text}`);
     return row;
   });
@@ -58,10 +59,10 @@ function block(b) {
   if (b.lines) return lines(...b.lines);
   if (b.draw) return draw(b.draw);
   const [heads, n] = b.table;
-  return el('table', {}, el('thead', {}, el('tr', {}, ...heads.map((t) => el('th', { textContent: t, scope: 'col' })))),
-    el('tbody', {}, ...Array.from({ length: n }, () => el('tr', {}, ...heads.map(() => el('td'))))));
+  return el('table', { className: Array.isArray(n) ? 'criteria' : '' }, el('thead', {}, el('tr', {}, ...heads.map((t) => el('th', { textContent: t, scope: 'col' })))),
+    el('tbody', {}, ...(Array.isArray(n) ? n : Array(n).fill('')).map((first) => el('tr', {}, ...heads.map((_, i) => el('td', { textContent: i ? '' : first }))))));
 }
-const moduleSheet = (m, i) => ({ id: m.id, title: m.title, line: `Resumo do módulo ${i + 1}`, back: [`#${m.id}`, 'Voltar ao módulo'], parts: [
+const moduleSheet = (m) => ({ id: m.id, title: m.title, line: `${label(m)}: resumo`, back: [`#${m.id}`, 'Voltar ao módulo'], parts: [
   ['A reter', [{ list: m.sheet.keep }]], ['Perguntas que ajudam', [{ list: m.sheet.ask }]], ['Cuidado', [m.sheet.care]],
   ['Exercício', [{ lines: [m.sheet.task, 6] }]], ['As minhas notas', [...(read().notes[m.id]?.trim() ? [{ note: read().notes[m.id].trim() }] : []), { lines: ['', 5] }]],
 ] });
@@ -71,7 +72,7 @@ function sheet(s, show) {
   const h1 = show(s.title, el('p', { className: 'lead', textContent: s.line }),
     el('div', { className: 'actions noprint' }, button('Imprimir', 'primary', () => print()), link(href, text, 'plain')),
     ...s.parts.map(([title, blocks]) => el('section', {}, ...(title ? [el('h2', { textContent: title })] : []), ...blocks.map(block))),
-    el('p', { className: 'help foot', textContent: 'Curso de constelações familiares. Material de estudo, não substitui supervisão nem cuidados de saúde.' }));
+    el('p', { className: 'help foot', textContent: 'Curso de introdução às constelações familiares. Material de estudo, não substitui supervisão nem cuidados de saúde.' }));
   h1.parentElement.classList.add('sheet');
   return h1;
 }
@@ -80,10 +81,10 @@ export function sheets(modules, id, show) {
   const own = FICHAS.find((f) => f.id === id);
   const at = modules.findIndex((m) => m.id === id);
   if (own) return sheet(own, show);
-  if (at >= 0) return sheet(moduleSheet(modules[at], at), show);
+  if (at >= 0) return sheet(moduleSheet(modules[at]), show);
   const rows = (items) => el('ul', { className: 'sheets' }, ...items.map(([to, title, line]) => el('li', {}, link(`#fichas/${to}`, title), el('span', { textContent: line }))));
   return show('Fichas para imprimir',
     el('p', { className: 'lead', textContent: 'Cada ficha cabe numa folha A4. Abra-a e escolha Imprimir, ou guarde-a em PDF.' }),
     el('section', {}, el('h2', { textContent: 'Para trabalhar' }), rows(FICHAS.map((f) => [f.id, f.title, f.line]))),
-    el('section', {}, el('h2', { textContent: 'Resumos dos módulos' }), rows(modules.map((m, i) => [m.id, m.title, `Módulo ${i + 1}`]))));
+    el('section', {}, el('h2', { textContent: 'Resumos dos módulos' }), rows(modules.map((m) => [m.id, m.title, label(m)]))));
 }

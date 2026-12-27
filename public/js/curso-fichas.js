@@ -1,4 +1,4 @@
-// Fichas para imprimir. Blocos: texto, { list }, { check }, { lines: [pergunta, linhas] }, { table: [colunas, linhas] }, { draw }.
+// Fichas para imprimir. Blocos: texto, { list }, { check }, { lines: [pergunta, linhas] }, { table: [colunas, linhas ou textos da primeira coluna] }, { draw }.
 export default [
   { id: 'genograma', title: 'Genograma', line: 'Três gerações, com os símbolos e um espaço para desenhar.', parts: [
     ['Símbolos', [{ draw: 'simbolos' }]],
@@ -29,6 +29,12 @@ export default [
     ['Durante', [{ check: ['Peço licença antes de tocar, de propor uma frase ou de incluir alguém.', 'Digo “talvez” e pergunto.', 'Não anuncio factos escondidos nem causas de doença.', 'Não peço a uma vítima que perdoe, agradeça ou se aproxime.', 'Vigio o cliente e não só o campo.'] }]],
     ['Depois', [{ check: ['Todos saíram do papel.', 'O cliente está presente e sabe como me contactar.', 'Pedi aos participantes que guardem segredo e não comentem.', 'Registei o essencial, sem o nome completo.', 'Sei o que quero levar à supervisão.'] }]],
     ['Contactos em Portugal', [{ list: ['Emergência: **112**', 'Prevenção do suicídio e apoio psicológico, a qualquer hora: **1411**', 'SNS 24, com aconselhamento psicológico: **808 24 24 24**', 'APAV, apoio à vítima: **116 006**'] }, { lines: ['Médico e psicólogos para quem encaminho', 3] }]],
+  ] },
+  { id: 'avaliacao', title: 'Avaliação da prática', line: 'Para quem acompanha um aluno comentar três estudos.', parts: [
+    ['Aluno e estudos', [{ lines: ['Nome ou iniciais, e título dos três estudos', 1] }]],
+    ['O que se observa', [{ table: [['Critério', 'Ainda não', 'Às vezes', 'Com segurança'], ['Separa o que vê do que imagina', 'Faz perguntas antes de mover', 'Move pouco e uma coisa de cada vez', 'Diz “talvez” e larga a hipótese que não serve', 'Repara nos sinais de quem precisa de parar', 'Sabe quando encaminhar, e para quem', 'Fecha no presente, sem promessas']] }]],
+    ['Comentário', [{ lines: ['O que faz bem', 2] }, { lines: ['O que treinar a seguir', 2] }, { lines: ['Próximo passo combinado, e data', 1] }]],
+    ['', ['Esta folha acompanha a aprendizagem. Não é um certificado e não autoriza a trabalhar com clientes.']],
   ] },
   { id: 'reflexao', title: 'Reflexão e supervisão', line: 'Para o terapeuta preencher depois da sessão.', parts: [
     ['O que vi', [{ lines: ['Factos e observações, sem explicações', 3] }]],

@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const time = new Intl.DateTimeFormat('pt-PT', { hour: '2-digit', minute: '2-digit' });
 
 /** Conversa escrita, para quando o som ou o vídeo falham. */
-export function createChat({ role, send, onToggle, onNews, onFail }) {
+export function createChat({ role, me = () => null, send, onToggle, onNews, onFail }) {
   const seen = new Set();
   let unread = 0;
   const input = $('chatText');
@@ -20,7 +20,7 @@ export function createChat({ role, send, onToggle, onNews, onFail }) {
   function add(m, fresh) {
     if (seen.has(m.id)) return;
     seen.add(m.id);
-    const mine = m.from === role;
+    const mine = m.from === role && (role !== 'group' || m.pid === me());
     const li = document.createElement('li');
     const text = document.createElement('p');
     const small = document.createElement('small');

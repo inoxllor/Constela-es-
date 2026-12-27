@@ -17,7 +17,7 @@ test('ouvir um módulo', { timeout: 60000 }, async (t) => {
   await sound((a) => a.play());
   await page.waitForFunction(() => document.querySelector('.listen audio').currentTime > 0.5);
   assert.equal(await sound((a) => a.playbackRate), 1.25);
-  assert.equal(await page.evaluate(() => navigator.mediaSession.metadata.title), '1. Origens e contexto');
+  assert.equal(await page.evaluate(() => navigator.mediaSession.metadata.title), 'Origens e contexto');
   await sound((a) => { a.currentTime = 20; a.pause(); });
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('curso')).audio.m1 >= 20);
 

@@ -15,8 +15,8 @@ const REPLACED = {
 export const PATHS = { panel: './', session: 'sessao.html', practice: './' };
 `,
   'net.js': 'export const connect = () => { throw new Error(\'Sem servidor nesta versão\'); };\n',
-  'call.js': 'const none = () => {};\nexport const createCall = () => ({ setTrack: none, setIce: none, setPeer: none, receive: none, stop: none });\n',
-  'media.js': 'export const createMedia = () => ({ preview: null, has: () => false, turnOn: async () => false, turnOff() {}, stop() {} });\n',
+  'call.js': 'const none = () => {};\nexport const createCall = () => ({ setTrack: none, setIce: none, setPeer: none, receive: none, setGroup: none, stop: none });\n',
+  'media.js': 'export const createMedia = () => ({ preview: null, track: () => null, has: () => false, turnOn: async () => false, turnOff() {}, stop() {} });\n',
 };
 const CSP = "default-src 'self'; connect-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'self'";
 
@@ -33,8 +33,8 @@ function page(name, html) {
   if (name === 'praticar.html') {
     out = swap(out, back, '<a href="frases.html" class="plain">Frases e soluções</a>');
     out = swap(out, '<section>\n    <h2>Tutorial</h2>', `<section>
-    <h2>Curso de formação</h2>
-    <p class="lead">Dez módulos sobre constelações familiares, com um quiz em cada um e um teste final de 50 perguntas.</p>
+    <h2>Curso de introdução</h2>
+    <p class="lead">Dez módulos sobre constelações familiares, com um quiz em cada um e um teste final de 50 perguntas. Há mais dois módulos opcionais: a história de Portugal nas famílias, e organizações.</p>
     <p><a href="curso.html" class="primary">Abrir o curso</a></p>
   </section>
   <section>

@@ -7,7 +7,8 @@ const nameOf = (o) => o.label || KINDS[o.kind].name;
 
 /** Perguntas sobre o campo, pelos nomes. Se faltar alguém, a resposta é não. */
 export function questions(objects) {
-  const get = (name) => objects.find((o) => plain(o.label) === plain(name))
+  // Primeiro o nome exato: sem acentos, Avó e Avô seriam iguais.
+  const get = (name) => objects.find((o) => o.label === name) ?? objects.find((o) => plain(o.label) === plain(name))
     ?? objects.find((o) => plain(o.label).split(/[^a-z]+/).includes(plain(name)));
   const ask = (test) => (a, b, ...rest) => {
     const [x, y] = [get(a), get(b)];

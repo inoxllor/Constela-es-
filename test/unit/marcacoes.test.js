@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { cleanBusiness, freeSlots, instant, missing } from '../../lib/agenda.js';
 import { createApp } from '../../lib/app.js';
 import { openDatabase } from '../../lib/base-dados.js';
-import { memoryBookings, postgresBookings } from '../../lib/marcacoes.js';
+import { createBookings, memoryBookings, postgresBookings } from '../../lib/marcacoes.js';
 
 const HOUR = 60 * 60 * 1000;
 const BUSINESS = {
@@ -114,11 +114,49 @@ const flow = async (t, store) => {
   assert.equal((await post('/api/agenda', { token })).bookings.length, 1);
 };
 
+const reminders = async (store) => {
+  let t = Date.parse('2027-01-11T10:00:00Z');
+  const sent = [];
+  let broken = false;
+  const links = { site: () => 's', agenda: () => 'a', booking: (id) => `marcacao-${id}`, newSession: () => 'sessao1', session: (id) => ({ guestUrl: `convite-${id}` }) };
+  const bookings = createBookings({ store, links, now: () => t, mail: async (m) => { if (broken) throw new Error('sem email'); sent.push(m); } });
+  await bookings.save(BUSINESS);
+  const { days } = await bookings.slots('ind');
+  const start = days.at(3).slots[0];
+  const email = 'lena@exemplo.pt';
+  await bookings.request({ service: 'ind', start, name: 'Lena', email, consent: true });
+  const { id } = (await bookings.list()).bookings.find((b) => b.email === email);
+  const mine = () => sent.filter((m) => m.to === email).map((m) => m.subject);
+  t = start - 20 * HOUR;
+  await bookings.remind();
+  assert.ok(!mine().includes('A sua sessão está quase'), 'só para sessões confirmadas');
+  await bookings.act(id, 'confirmar');
+  t = start - 40 * HOUR;
+  assert.equal(await bookings.remind(), 0, 'cedo demais');
+  t = start - 20 * HOUR;
+  broken = true;
+  assert.equal(await bookings.remind(), 0);
+  broken = false;
+  assert.deepEqual(await Promise.all([bookings.remind(), bookings.remind()]).then((r) => r.sort()), [0, 1], 'nunca seguem dois');
+  assert.equal(await bookings.remind(), 0);
+  assert.match(sent.at(-1).text, /lugar sossegado[\s\S]*convite-sessao1/);
+  t = start + 24 * HOUR;
+  assert.equal(await bookings.remind(), 0);
+  t = start + 50 * HOUR;
+  assert.equal(await bookings.remind(), 1);
+  assert.match(sent.at(-1).text, /1411/);
+  assert.equal(await bookings.remind(), 0);
+  assert.equal(cleanBusiness({ ...BUSINESS, prepare: '' }).prepare, '', 'o terapeuta pode desligar');
+  assert.ok(cleanBusiness(BUSINESS).prepare);
+};
+test('emails da véspera e de dois dias depois', () => reminders(memoryBookings()));
+
 test('do pedido à confirmação e ao cancelamento', (t) => flow(t, memoryBookings()));
 test('as marcações numa base Postgres', { skip: !process.env.TEST_DATABASE_URL }, async (t) => {
   const pool = await openDatabase(process.env.TEST_DATABASE_URL);
   t.after(() => pool.end());
   await flow(t, postgresBookings(pool));
+  await reminders(postgresBookings(pool));
 });
 
 test('limites e site sem marcações', async (t) => {
