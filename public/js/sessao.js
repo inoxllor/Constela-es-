@@ -320,7 +320,7 @@ function renderPeer() {
     ? `À espera do ${peerWord}`
     : callFailures >= 2 && !live
       ? `O vídeo não passa nesta rede. ${isHost ? 'Use o chat ou outra app, no menu Mais.' : 'Use o chat para falar com o terapeuta.'}`
-      : !live ? 'A ligar o vídeo…' : 'Câmara desligada';
+      : !live && peer.cam ? 'A ligar o vídeo…' : 'Câmara desligada';
 }
 
 // ---------- Grupo: representantes e observadores ----------
@@ -776,12 +776,14 @@ function startPlacing(label, kind, color) {
   closeSheets();
   $('placeText').textContent = `Toque no campo para colocar ${label || KINDS[kind].name}. Arraste para escolher a direção.`;
   $('placeBar').hidden = false;
+  renderControls();
   $('placeCentre').focus({ preventScroll: true });
 }
 function stopPlacing() {
   placing = null;
   field.setPlacing(null);
   $('placeBar').hidden = true;
+  renderControls();
 }
 function place(at) {
   const obj = { id: newId(), pose: 'pe', field: 0.5, ...placing, ...at };

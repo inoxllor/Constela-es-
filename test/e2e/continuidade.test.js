@@ -158,6 +158,9 @@ test('ecrãs estreitos: nada fica cortado', { timeout: 60000 }, async (t) => {
     await page.waitForTimeout(200);
     await shot(page, `estreito-colocar-${width}`);
     await page.click('#presets button:text-is("Mãe")');
+    assert.ok(await page.evaluate(() => document.querySelector('#placeBar').offsetHeight < 130), 'a barra de colocar deixa ver o campo');
+    assert.equal(await page.isVisible('#empty'), false);
+    await shot(page, `estreito-barra-${width}`);
     await page.click('#placeCentre');
     await page.waitForSelector('#panel:not([hidden])');
     const cut = await page.evaluate(() => [...document.querySelectorAll('#panel button, #panel input, .dock button, .videos button')]
