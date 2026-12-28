@@ -84,8 +84,19 @@ async function load() {
   const order = (b) => (b.end < Date.now() || ['recusada', 'cancelada'].includes(b.status) ? 2 : b.status === 'pedido' ? 0 : 1);
   $('list').replaceChildren(...bookings.sort((a, b) => order(a) - order(b) || (order(a) === 2 ? b.start - a.start : a.start - b.start)).map(row));
   $('none').hidden = bookings.length > 0;
-  $('bookings').hidden = false;
+  const asks = bookings.filter((b) => order(b) === 0).length;
+  document.querySelector('[data-tab=bookings]').textContent = asks ? `Marcações (${asks} por responder)` : 'Marcações';
+  return bookings.length;
 }
+
+function showTab(tab) {
+  $('tabs').hidden = false;
+  for (const b of $('tabs').children) {
+    b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
+    $(b.dataset.tab).hidden = b.dataset.tab !== tab;
+  }
+}
+for (const b of $('tabs').children) b.addEventListener('click', () => { say(''); showTab(b.dataset.tab); });
 
 // ---------- O que os clientes veem ----------
 
@@ -133,7 +144,6 @@ function fill({ business: b, missing }) {
   showClosed();
   $('missing').hidden = !missing.length;
   $('missing').textContent = `Para abrir as marcações, falta: ${missing.join('; ')}.`;
-  $('settings').hidden = false;
 }
 $('addService').addEventListener('click', () => $('services').append(serviceRow()));
 $('addClosed').addEventListener('click', () => {
@@ -162,7 +172,10 @@ $('settings').addEventListener('submit', (e) => {
 });
 
 run(async () => {
-  await load();
-  fill(await ask('/api/negocio'));
+  const count = await load();
+  const settings = await ask('/api/negocio');
+  fill(settings);
+  // Quem ainda não abriu as marcações começa pelas definições.
+  showTab(count || !settings.missing.length ? 'bookings' : 'settings');
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') run(load); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('tabs').hidden) run(load); });

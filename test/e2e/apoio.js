@@ -35,7 +35,7 @@ export async function startSession(t, { alone = false } = {}) {
     await page.fill('#name', name);
     await page.waitForSelector('body.self-cam');
     await shot(page, `entrada-${name}`);
-    await page.click('text=Entrar na sessão');
+    await page.click('#enter');
   };
 
   const put = async (page, label, x, y, dx = 0, dy = 0) => {
@@ -66,7 +66,7 @@ export async function startSession(t, { alone = false } = {}) {
   await shot(host, 'convite');
   const link = await host.inputValue('#link');
 
-  if (alone) return { host, base, errors, shot, objects, until, put };
+  if (alone) return { host, open, enter, base, errors, shot, objects, until, put };
 
   // Cliente no telemóvel
   const guest = await open({ ...devices['Pixel 7'], deviceScaleFactor: SHOTS ? 2 : 1 });

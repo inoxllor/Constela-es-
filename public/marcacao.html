@@ -18,6 +18,20 @@
   <h1>A sua marcação</h1>
   <p id="state" class="sent" role="status">A abrir…</p>
   <p id="what" class="pre"></p>
+  <p id="enterBox" hidden><a id="enter" class="primary">Entrar na sessão</a></p>
+  <div id="manageBox" class="buttons" hidden>
+    <button type="button" id="calendar" class="plain">Juntar ao calendário</button>
+    <button type="button" id="change" class="plain" aria-expanded="false">Mudar a hora</button>
+  </div>
+  <form id="form" hidden>
+    <fieldset id="dayBox" hidden><legend>Novo dia</legend><div id="days" class="choices days"></div><button type="button" id="moreDays" class="plain" hidden>Ver mais dias</button></fieldset>
+    <fieldset id="hourBox" hidden><legend>Nova hora</legend><div id="hours" class="parts"></div><p class="help">Hora de Lisboa.<span id="zone"></span></p></fieldset>
+    <div id="moveBox" class="details" hidden>
+      <p id="summary" class="sent"></p>
+      <button id="send" class="primary">Pedir esta hora</button>
+      <p class="help">A hora anterior fica livre. O terapeuta confirma a nova por email, e a ligação para a sessão continua a mesma.</p>
+    </div>
+  </form>
   <p id="cancelBox" hidden><button type="button" id="cancel" class="plain danger">Cancelar a marcação</button></p>
   <p id="error" class="note" role="alert"></p>
 </main>

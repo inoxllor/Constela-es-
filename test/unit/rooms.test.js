@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanObject } from '../../public/js/objects.js';
 import { appName, cleanCallUrl } from '../../public/js/chamada-externa.js';
+import { createResume } from '../../lib/continuar.js';
 import { createRooms } from '../../public/js/rooms.js';
 
-function setup() {
+function setup({ resume } = {}) {
   let t = 1e6;
-  const rooms = createRooms({ now: () => t });
+  const rooms = createRooms({ now: () => t, resume });
   const person = (sid) => {
     const m = { sid, info: { name: sid }, got: [], closed: null, send: (x) => m.got.push(structuredClone(x)), close: (c, r) => { m.closed = r; } };
     return m;
@@ -218,13 +219,121 @@ test('ligações de chamada', () => {
   assert.equal(appName('https://meet.google.com.exemplo.pt/'), 'meet.google.com.exemplo.pt');
 });
 
+test('quem pediu para parar diz que já pode continuar, e o terapeuta decide', () => {
+  const { join } = setup();
+  const h = join('host', 'h');
+  const g = join('guest', 'g');
+  const par = join('guest', 'par', { part: 'pair' });
+  g.do({ t: 'stop' });
+  par.do({ t: 'ready', on: true });
+  h.do({ t: 'ready', on: true });
+  assert.equal(h.last('veil').veil.ready, false, 'só quem parou o pode dizer');
+  g.do({ t: 'ready', on: true });
+  assert.equal(h.last('veil').veil.ready, true);
+  assert.ok(h.room.veil, 'o campo continua tapado');
+  g.do({ t: 'ready', on: false });
+  assert.equal(h.last('veil').veil.ready, false);
+});
+
+test('um casal entra pelo mesmo convite, só se o terapeuta o disser', () => {
+  const { rooms, join } = setup();
+  const h = join('host', 'h');
+  h.do({ t: 'restore', objects: [] });
+  const g = join('guest', 'g');
+  const par = join('guest', 'par', { wait: true });
+  h.do({ t: 'admit', pid: 'p-par' });
+  assert.equal(par.last('welcome'), undefined, 'autorizar sem o dizer não junta ninguém');
+  h.do({ t: 'admit', pid: 'p-par', part: 'pair' });
+  assert.equal(par.last('welcome').role, 'guest');
+  assert.deepEqual(h.last('group').list.map((p) => p.part), ['guest', 'pair']);
+  par.do({ t: 'add', obj: mae });
+  assert.equal(g.last('add').obj.label, 'Mãe');
+  par.do({ t: 'sel', id: mae.id });
+  assert.equal(h.last('sel'), undefined, 'a seleção do terapeuta segue só o cliente principal');
+  h.do({ t: 'part', pid: 'p-par', part: 'obs' });
+  assert.equal(h.last('group').list[1].part, 'pair');
+
+  // Perde a ligação e volta sem pedir outra vez
+  par.leave();
+  assert.equal(h.last('group').list.length, 1);
+  assert.equal(rooms.status('s').guest.name, 'g');
+  const back = join('guest', 'par', { wait: true, hasTicket: true });
+  assert.ok(back.last('welcome'));
+  h.do({ t: 'expel', pid: 'p-par' });
+  assert.equal(back.m.closed, 'expelled');
+  assert.equal(rooms.status('s').guest.name, 'g');
+});
+
+test('quem espera sabe se o terapeuta já pode ver o pedido', () => {
+  const { rooms, join, wait } = setup();
+  const g = join('guest', 'g', { wait: true });
+  const ready = () => g.last('waiting').ready;
+  assert.equal(ready(), false);
+  rooms.watch('s', 15000);
+  assert.equal(ready(), true, 'painel aberto');
+  wait(16000);
+  rooms.sweep();
+  assert.equal(ready(), false, 'painel fechado');
+  const h = join('host', 'h');
+  assert.equal(ready(), true);
+  h.leave();
+  assert.equal(ready(), false);
+});
+
+test('o relógio conta desde que o cliente entra, ou até à hora marcada', () => {
+  const { rooms, join, wait } = setup();
+  const min = 60000;
+  const h = join('host', 'h');
+  assert.equal(h.last('clock').endsAt, null);
+  const g = join('guest', 'g');
+  const start = h.last('clock').startedAt;
+  assert.equal(h.last('clock').endsAt, start + 60 * min);
+  assert.equal(g.last('clock'), undefined, 'só o terapeuta o vê');
+  rooms.plan('s', { start: start - 5 * min, minutes: 50 });
+  h.do({ t: 'duration', minutes: 50 });
+  assert.equal(h.last('clock').endsAt, start + 45 * min, 'começou cinco minutos tarde');
+  h.do({ t: 'duration', minutes: 9999 });
+  assert.equal(h.last('clock').minutes, 50);
+  g.leave();
+  wait(24 * 60 * min);
+  join('guest', 'g');
+  assert.equal(h.last('clock').endsAt, h.last('clock').startedAt + 50 * min, 'noutro dia, recomeça');
+});
+
+test('o código monta o campo noutra sessão', () => {
+  const resume = createResume('segredo');
+  const one = setup({ resume });
+  const h = one.join('host', 'h');
+  const g = one.join('guest', 'g');
+  const r = one.join('group', 'r', { part: 'rep' });
+  h.do({ t: 'add', obj: mae });
+  h.do({ t: 'code' });
+  assert.equal(g.last('code'), undefined);
+  g.do({ t: 'end', code: true });
+  h.do({ t: 'end', code: true });
+  const { code } = g.last('ended');
+  assert.equal(r.last('ended').code, undefined, 'o grupo não o recebe');
+
+  const two = setup({ resume });
+  const h2 = two.join('host', 'h');
+  const g2 = two.join('guest', 'g');
+  g2.do({ t: 'resume', code: 'xpto' });
+  assert.equal(g2.last('resumed').ok, false);
+  g2.do({ t: 'resume', code });
+  assert.deepEqual(h2.room.list().map(({ label, x, z }) => [label, x, z]), [['Mãe', 1, 1]]);
+  // Com o campo ocupado, decide o terapeuta
+  g2.do({ t: 'resume', code });
+  assert.equal(g2.last('resumed').asked, true);
+  assert.equal(h2.last('resumeAsk').code, code);
+});
+
 test('o cliente para e o campo fica tapado até o terapeuta o voltar a mostrar', () => {
   const { join } = setup();
   const h = join('host', 'h');
   const g = join('guest', 'g');
   h.do({ t: 'add', obj: mae });
   g.do({ t: 'stop' });
-  assert.deepEqual(h.last('veil').veil, { by: 'guest', name: 'g' });
+  assert.deepEqual(h.last('veil').veil, { by: 'guest', name: 'g', pid: 'p-g', ready: false });
   g.do({ t: 'upd', id: mae.id, p: { x: 3 } });
   g.do({ t: 'veil', on: false });
   assert.equal(h.room.list()[0].x, 1, 'parado, o cliente não move');

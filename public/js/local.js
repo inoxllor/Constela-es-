@@ -1,8 +1,9 @@
 // Sessão só neste aparelho, com as mesmas regras do servidor. Usada no modo Praticar.
+import { practiceCode } from './codigo.js';
 import { createRooms } from './rooms.js';
 
 export function connectLocal({ sid, objects, onMessage, onStatus }) {
-  const rooms = createRooms();
+  const rooms = createRooms({ resume: practiceCode });
   let open = true;
   // As mensagens chegam depois, como chegariam pela rede, e nunca partilham objetos.
   const deliver = (m) => {

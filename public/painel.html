@@ -14,7 +14,7 @@
 <body>
 <header class="top">
   <a href="/" class="brand"><img src="/img/icone.svg" alt="" width="32" height="32">Constelações</a>
-  <nav><a href="/agenda" class="plain">Agenda</a><a href="/praticar" class="plain">Praticar</a><a href="/frases" class="plain">Frases</a><button type="button" id="logout" class="plain">Sair</button></nav>
+  <nav><a href="/agenda" id="agenda" class="plain" hidden>Agenda</a><a href="/praticar" class="plain">Praticar</a><a href="/frases" class="plain">Frases</a><button type="button" id="logout" class="plain">Sair</button></nav>
 </header>
 <main>
   <h1>As suas sessões</h1>
@@ -23,6 +23,7 @@
     <input id="newName" maxlength="60" autocomplete="off">
     <button class="primary">Criar sessão</button>
     <button type="button" id="import" class="plain">Importar ficheiro</button>
+    <button type="button" id="resume" class="plain">Continuar com um código</button>
     <input type="file" id="file" accept=".json,application/json" hidden>
   </form>
   <p id="message" class="note" role="status"></p>
@@ -30,6 +31,16 @@
   <p id="none" class="none" hidden>Ainda não há sessões neste aparelho. Crie uma, ou importe um ficheiro que tenha guardado.</p>
   <p class="help">As sessões ficam guardadas só neste aparelho e neste navegador. Para as levar para outro, ou para ter uma cópia, exporte o ficheiro.</p>
 </main>
+<dialog id="resumeDialog">
+  <form id="resumeForm">
+    <h2>Continuar com um código</h2>
+    <p>Cole o código que ficou da sessão anterior. Abre-se uma sessão nova, com o campo tal como estava.</p>
+    <label for="resumeCode">Código</label>
+    <textarea id="resumeCode" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" required></textarea>
+    <p id="resumeNote" class="note" role="alert"></p>
+    <div class="actions"><button class="primary">Montar o campo</button><button type="button" id="resumeClose" class="plain">Cancelar</button></div>
+  </form>
+</dialog>
 <dialog id="deleteDialog">
   <h2>Apagar esta sessão?</h2>
   <p>O convite deixa de funcionar e o campo guardado neste aparelho desaparece. Não é possível recuperá-lo, a não ser que o tenha exportado.</p>

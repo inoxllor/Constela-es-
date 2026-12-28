@@ -31,3 +31,8 @@ textarea { width: 100%; min-height: 6rem; padding: 0.5rem 0.875rem; font: inheri
 .agree input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--felt); }
 #send { justify-self: start; }
 @media (min-width: 800px) { .offer ul { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); } }
+.parts { display: grid; gap: 0.5rem; }
+.parts h3 { margin: 0.5rem 0 0; font-size: 1.125rem; }
+main.narrow .buttons { display: flex; flex-wrap: wrap; margin-left: -0.875rem; }
+#title { outline: none; }
+#form[hidden] { display: none; }

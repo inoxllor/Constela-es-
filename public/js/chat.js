@@ -20,7 +20,8 @@ export function createChat({ role, me = () => null, send, onToggle, onNews, onFa
   function add(m, fresh) {
     if (seen.has(m.id)) return;
     seen.add(m.id);
-    const mine = m.from === role && (role !== 'group' || m.pid === me());
+    // Um casal tem o mesmo papel: só o número de cada um os distingue.
+    const mine = m.from === role && (role === 'host' || m.pid === me());
     const li = document.createElement('li');
     const text = document.createElement('p');
     const small = document.createElement('small');

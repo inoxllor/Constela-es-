@@ -38,17 +38,31 @@
     <p id="lobbyText"></p>
     <div class="mirror">
       <video id="lobbyVideo" autoplay muted playsinline></video>
-      <span class="mirror-off">Câmara desligada</span>
+      <div class="mirror-off"><span>Câmara desligada</span><button type="button" id="turnOn" class="primary">Ligar câmara e som</button></div>
       <div class="mirror-buttons">
         <button type="button" class="round" data-media="audio"><svg><use href="#i-mic"/></svg></button>
         <button type="button" class="round" data-media="video"><svg><use href="#i-cam"/></svg></button>
       </div>
     </div>
+    <div id="soundTest" class="sound-test" hidden>
+      <p id="meterText">Diga alguma coisa: a barra deve mexer.</p>
+      <div class="meter" aria-hidden="true"><span id="meterBar"></span></div>
+    </div>
+    <button type="button" id="testSound" class="plain">Ouvir um som de teste</button>
     <p id="lobbyNote" class="note" role="status"></p>
     <label for="name">O seu nome</label>
     <input id="name" maxlength="40" autocomplete="given-name" aria-describedby="nameHelp">
     <p id="nameHelp" class="help"></p>
-    <button class="primary">Entrar na sessão</button>
+    <details id="resumeBox" class="resume-box" hidden>
+      <summary>Tenho um código de uma sessão anterior</summary>
+      <label for="resumeCode">Código para continuar</label>
+      <textarea id="resumeCode" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    </details>
+    <button id="enter" class="primary">Entrar na sessão</button>
+    <div id="silent" class="silent" role="alert" hidden>
+      <p>O microfone está desligado. Assim, ninguém o vai ouvir.</p>
+      <div class="actions"><button type="button" id="silentOn" class="primary">Ligar o microfone</button><button type="button" id="silentGo" class="plain">Entrar sem som</button></div>
+    </div>
     <p class="help">Nada é gravado. O vídeo e o som seguem cifrados entre os aparelhos.</p>
   </form>
 </main>
@@ -56,7 +70,7 @@
 <main id="waitRoom" class="lobby" hidden>
   <div>
     <h1>À espera de autorização</h1>
-    <p>O terapeuta já foi avisado e vai deixar entrar assim que puder. Mantenha esta página aberta.</p>
+    <p id="waitText" role="status"></p>
     <button type="button" id="waitLeave" class="plain">Desistir e sair</button>
   </div>
 </main>
@@ -69,6 +83,7 @@
     <p id="veilText"></p>
     <p>Olhe à sua volta. Sinta os pés no chão e o apoio da cadeira. Se quiser, diga em voz alta três coisas que vê.</p>
     <p>Pode continuar a falar com o terapeuta, ou ficar em silêncio. Não tem de explicar nada.</p>
+    <button type="button" id="ready" class="primary" aria-pressed="false" hidden>Podemos continuar</button>
   </section>
 
   <section id="videos" class="videos live-only" aria-label="Vídeo">
@@ -80,7 +95,10 @@
       <button type="button" id="unmute" class="unmute" hidden>Ouvir</button>
       <button type="button" id="talk" class="talk-toggle" aria-pressed="false" aria-label="Ver o vídeo em grande"><svg><use href="#i-expand"/></svg></button>
     </div>
+    <div class="side">
     <button type="button" id="chatOpen" class="chat-open" aria-expanded="false" aria-label="Abrir o chat"><svg><use href="#i-chat"/></svg><span>Chat</span><span id="chatCount" class="count" hidden></span></button>
+    <p id="clock" class="clock host-only" role="timer" hidden></p>
+    </div>
     <div class="tile self">
       <video id="selfVideo" autoplay muted playsinline></video>
       <p class="tile-text">Câmara desligada</p>
@@ -100,7 +118,7 @@
     </div>
     <button type="button" id="stop" class="hints-open stop guest-only live-only" hidden>Preciso de parar</button>
     <div id="placeBar" class="bar" hidden>
-      <p id="placeText"></p><button type="button" id="placeCancel" class="plain">Cancelar</button>
+      <p id="placeText"></p><button type="button" id="placeCentre" class="plain">Pôr no centro</button><button type="button" id="placeCancel" class="plain">Cancelar</button>
     </div>
     <div id="lookBar" class="bar" hidden>
       <p id="lookText"></p><button type="button" id="lookBack" class="plain">Voltar ao campo</button>
@@ -166,19 +184,26 @@
     </section>
 
     <section id="menu" class="sheet menu" aria-label="Mais opções" hidden>
+      <h3 class="host-only live-only">Cliente</h3>
       <button type="button" id="invite" class="host-only live-only">Convidar o cliente</button>
       <label class="host-only live-only check"><span>O cliente pode mover</span><input type="checkbox" id="guestMoves" role="switch"></label>
       <button type="button" id="participants" class="host-only live-only">Grupo: representantes e observadores</button>
+      <button type="button" id="outside" class="host-only live-only">Fazer a chamada noutra app</button>
+      <button type="button" id="expel" class="host-only live-only danger">Expulsar o cliente</button>
+      <h3 class="host-only">Campo</h3>
       <button type="button" id="hide" class="host-only live-only">Esconder o campo</button>
       <label class="host-only check"><span>Modo silencioso</span><input type="checkbox" id="quiet" role="switch"></label>
       <button type="button" id="compare" class="host-only">Imagem inicial e imagem atual</button>
-      <button type="button" id="outside" class="host-only live-only">Fazer a chamada noutra app</button>
-      <button type="button" id="expel" class="host-only live-only danger">Expulsar o cliente</button>
-      <button type="button" id="exportFile" class="host-only live-only">Exportar a sessão</button>
-      <button type="button" id="importFile" class="host-only live-only">Importar para este campo</button>
-      <input type="file" id="file" accept=".json,application/json" hidden>
       <button type="button" id="saveImage">Guardar imagem do campo</button>
       <button type="button" id="clear" class="host-only">Limpar o campo</button>
+      <h3 id="codeTitle" class="host-only">Continuar noutro dia</h3>
+      <button type="button" id="getCode" class="host-only">Criar um código para continuar</button>
+      <button type="button" id="useCode">Continuar com um código</button>
+      <button type="button" id="exportFile" class="host-only live-only">Exportar para ficheiro</button>
+      <button type="button" id="importFile" class="host-only live-only">Importar de um ficheiro</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <h3>Sessão</h3>
+      <label class="host-only live-only check"><span>Duração</span><select id="duration"></select></label>
       <button type="button" id="exportStudy" class="practice-only">Exportar o estudo para comentar</button>
       <button type="button" id="restart" class="practice-only">Recomeçar o caso</button>
       <button type="button" id="leavePractice" class="practice-only">Sair da prática</button>
@@ -252,10 +277,39 @@
       <form method="dialog"><button class="plain">Fechar</button></form>
     </div>
   </dialog>
+  <dialog id="codeDialog">
+    <h2>Código para continuar</h2>
+    <p id="codeText"></p>
+    <textarea id="codeValue" rows="5" readonly aria-label="Código para continuar"></textarea>
+    <p id="codeNote" class="note" role="status"></p>
+    <div class="actions">
+      <button type="button" id="codeCopy" class="primary">Copiar código</button>
+      <button type="button" id="codeShare" class="plain host-only live-only">Mostrar ao cliente</button>
+      <form method="dialog"><button class="plain">Fechar</button></form>
+    </div>
+  </dialog>
+  <dialog id="useCodeDialog">
+    <form id="useCodeForm">
+      <h2>Continuar com um código</h2>
+      <p>O campo volta a ficar como estava quando o código foi criado.</p>
+      <label for="useCodeValue">Código</label>
+      <textarea id="useCodeValue" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" required></textarea>
+      <div class="actions"><button class="primary">Montar o campo</button><button type="button" id="useCodeClose" class="plain">Cancelar</button></div>
+    </form>
+  </dialog>
+  <dialog id="askCodeDialog">
+    <h2>Montar o campo do código?</h2>
+    <p id="askCodeText"></p>
+    <form method="dialog" class="actions">
+      <button id="askCodeYes" class="primary">Montar o campo</button>
+      <button class="plain">Ficar com o atual</button>
+    </form>
+  </dialog>
   <dialog id="endDialog">
     <h2>Terminar a sessão?</h2>
     <p>A chamada acaba para os dois e o convite deixa de funcionar. O campo fica guardado no seu painel, para continuar noutro dia.</p>
     <form method="dialog" class="actions">
+      <label id="endCodeRow" class="end-code"><input type="checkbox" id="endCode" checked><span>Dar ao cliente um código para continuar noutro dia</span></label>
       <button id="endYes" class="primary danger">Terminar a sessão</button>
       <button class="plain">Continuar</button>
     </form>
@@ -282,6 +336,13 @@
   <div>
     <h1 id="noticeTitle"></h1>
     <p id="noticeText"></p>
+    <div id="noticeCode" class="notice-code" hidden>
+      <h2>Para continuar noutro dia</h2>
+      <p>Guarde este código. Na próxima sessão, cole-o ao entrar e o campo volta a ficar como estava.</p>
+      <textarea id="noticeCodeValue" rows="5" readonly aria-label="Código para continuar"></textarea>
+      <button type="button" id="noticeCodeCopy" class="plain">Copiar código</button>
+      <p id="noticeCodeNote" class="help" role="status"></p>
+    </div>
     <a id="noticeLink" class="primary" href="/">Ir para o início</a>
   </div>
 </main>

@@ -6,6 +6,8 @@ const WANTED = {
 /** Câmara e microfone deste aparelho. Desligar a câmara liberta-a mesmo. */
 export function createMedia(onChange) {
   const tracks = { audio: null, video: null };
+  /** O que o navegador ou o aparelho não deixou ligar. */
+  const refused = { audio: false, video: false };
   const preview = new MediaStream();
 
   function set(kind, track) {
@@ -22,14 +24,17 @@ export function createMedia(onChange) {
     preview,
     track: (kind) => tracks[kind],
     has: (kind) => !!tracks[kind],
+    refused: (kind) => refused[kind],
     async turnOn(kind) {
       if (tracks[kind]) return true;
       if (!navigator.mediaDevices) return false;
       try {
         const s = await navigator.mediaDevices.getUserMedia({ [kind]: WANTED[kind] });
+        refused[kind] = false;
         set(kind, s.getTracks()[0]);
         return true;
       } catch (err) {
+        refused[kind] = true;
         console.warn(`Sem acesso (${kind}):`, err.name);
         return false;
       }

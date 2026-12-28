@@ -34,6 +34,13 @@ export const groupLink = (s) => `${location.origin}/sessao#${s.id}.g.${s.groupKe
 export const guestLink = (s) => `${location.origin}/sessao#${s.id}.c.${s.guestKey}`;
 export const isExpired = (s) => parseInt(s.id.split('-')[1], 36) * 1000 < Date.now();
 
+const NAME = 'nome:';
+/** O nome com que se entrou da última vez, por papel. Fica só neste aparelho. */
+export const lastName = {
+  get: (role) => { try { return localStorage.getItem(NAME + role) ?? ''; } catch { return ''; } },
+  set: (role, name) => { try { localStorage.setItem(NAME + role, name); } catch { /* sem armazenamento */ } },
+};
+
 const PHRASES = 'frases';
 const PHRASES_FORMAT = 'constelacoes-frases';
 
