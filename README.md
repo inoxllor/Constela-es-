@@ -136,6 +136,18 @@ O plano gratuito do Render adormece após 15 minutos sem visitas e demora cerca 
 
 O servidor guarda as sessões em memória, por isso deve correr numa única instância.
 
+### Ensaiar no Google Cloud Run
+
+O `Dockerfile` serve para pôr o mesmo site no Cloud Run, por exemplo quando uma rede bloqueia `onrender.com`. Ao ligar o repositório, escolha o tipo *Dockerfile* e estas definições:
+
+- **Acesso**: público (*Allow public access*).
+- **Faturação**: por pedido (*Request-based*), com mínimo de 0 instâncias e **máximo de 1**, porque as sessões estão em memória.
+- **Tempo limite do pedido**: 3600 segundos. É o máximo do Cloud Run e, passada essa hora, a ligação em tempo real é cortada e o site volta a ligar-se sozinho.
+- **Recursos**: 1 CPU e 512 MiB.
+- **Variáveis**: `SESSION_SECRET`, com um texto longo e aleatório (só no Render é automático). `PUBLIC_URL`, com o endereço do serviço, só faz falta com as contas ligadas.
+
+Num ensaio, deixe `DATABASE_URL` vazia: com a base do site real, o ensaio mexe nas contas e marcações verdadeiras.
+
 ## Privacidade
 
 - O áudio e o vídeo vão cifrados entre os dois aparelhos (WebRTC). Quando passam por um servidor TURN, este só vê dados cifrados. Nada é gravado.
