@@ -17,6 +17,10 @@
 <main class="narrow">
   <h1>Área do terapeuta</h1>
       <form id="open">
+        <div id="choice" class="choice" role="group" aria-label="Tem conta?" hidden>
+          <button type="button" data-mode="entrar">Já tenho conta</button>
+          <button type="button" data-mode="registar">Criar conta</button>
+        </div>
         <h2 id="formTitle" hidden></h2>
         <p id="formText" class="help" hidden></p>
         <div id="emailBox" class="field" hidden>
@@ -34,11 +38,7 @@
         <p id="info" class="sent" role="status" hidden></p>
         <button id="submit" class="primary">Entrar no painel</button>
         <p id="error" class="note" role="alert"></p>
-        <div id="modes" class="modes" hidden>
-          <button type="button" class="plain" data-mode="entrar">Já tenho código</button>
-          <button type="button" class="plain" data-mode="registar">Criar conta</button>
-          <button type="button" class="plain" data-mode="recuperar">Perdi o código</button>
-        </div>
+        <button id="lost" type="button" class="plain" data-mode="recuperar" hidden>Perdi o código</button>
       </form>
   <p class="help">É cliente? Use a ligação que recebeu por email, ou <a href="/">volte ao início</a>.</p>
   <p class="help">Quer aprender primeiro? <a href="https://inoxllor.github.io/Constela-es-/">Abra o tutorial e a prática</a>, sem conta.</p>

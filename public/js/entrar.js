@@ -11,14 +11,17 @@ else fetch('/api/config').then((r) => r.json()).then(({ needsCode, accounts }) =
 
 // Com contas: entrar, criar conta e recuperar o código, no mesmo formulário.
 const MODES = {
-  entrar: { fields: ['email', 'code'], title: 'Entrar', text: '', button: 'Entrar no painel' },
+  entrar: {
+    fields: ['email', 'code'], title: 'Entrar', button: 'Entrar no painel',
+    text: 'Use o código que recebeu por email ao criar a conta. É a primeira vez? Escolha “Criar conta”.',
+  },
   registar: {
     fields: ['email', 'invite'], title: 'Criar conta de terapeuta', button: 'Receber o meu código',
     text: 'Enviamos um código para o seu email. Passa a ser o seu código de entrada. O código de autorização é dado por quem gere este site.',
   },
   recuperar: {
     fields: ['email'], title: 'Recuperar o acesso', button: 'Receber um código novo',
-    text: 'Enviamos um código novo para o email da sua conta. O anterior deixa de servir quando usar o novo.',
+    text: 'Só serve a quem já criou conta. Enviamos um código novo para o email dessa conta. O anterior deixa de servir quando usar o novo.',
   },
 };
 let mode = null;
@@ -37,10 +40,11 @@ function show(next, info = '') {
   $('info').textContent = info;
   $('error').textContent = '';
   $('formTitle').hidden = false;
-  $('formText').hidden = !m.text;
+  $('formText').hidden = false;
   $('info').hidden = !info;
-  $('modes').hidden = false;
-  for (const b of $('modes').children) b.hidden = b.dataset.mode === mode;
+  $('choice').hidden = false;
+  for (const b of $('choice').children) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+  $('lost').hidden = mode !== 'entrar';
 }
 for (const b of document.querySelectorAll('[data-mode]')) {
   b.addEventListener('click', () => { show(b.dataset.mode); $(MODES[mode].fields[0]).focus(); });
@@ -64,7 +68,7 @@ $('open').addEventListener('submit', async (e) => {
       const email = $('email').value.trim();
       show('entrar', mode === 'registar'
         ? `Enviámos um código para ${email}. Se não o vir, procure no correio não solicitado.`
-        : `Se ${email} tiver conta, recebe um código novo dentro de momentos. Procure também no correio não solicitado.`);
+        : `Se ${email} já tiver conta, recebe um código novo dentro de momentos. Procure também no correio não solicitado. Se nunca criou conta, não vai receber nada: escolha “Criar conta”.`);
       $('code').value = '';
       $('code').focus();
       b.disabled = false;
