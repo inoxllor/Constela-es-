@@ -38,7 +38,20 @@
     <h2>O que os clientes veem</h2>
     <p id="missing" class="hint" hidden></p>
     <label class="agree"><input type="checkbox" id="open"><span><strong>Aceitar marcações no site</strong></span></label>
-    <div class="field"><label for="name">O seu nome</label><input id="name" maxlength="80"></div>
+    <div class="field"><label for="name">Nome clínico</label><input id="name" maxlength="80" aria-describedby="nameHelp">
+      <p id="nameHelp" class="help">É o nome que os clientes veem. O de quem fatura escreve-se mais abaixo, em Identificação obrigatória. Se tem uma profissão com ordem, confirme com ela antes de juntar aqui o título profissional.</p></div>
+    <div class="field photo">
+      <span id="photoLabel" class="label">Fotografia (opcional)</span>
+      <img id="photo" class="portrait" alt="A sua fotografia, como os clientes a veem" hidden>
+      <div class="buttons">
+        <button type="button" id="pickPhoto" class="plain" aria-describedby="photoHelp">Escolher foto</button>
+        <button type="button" id="dropPhoto" class="plain danger" hidden>Retirar foto</button>
+      </div>
+      <input id="photoFile" type="file" accept="image/*" aria-labelledby="photoLabel" hidden>
+      <p id="photoHelp" class="help">Fica guardada logo que a escolhe. Se o rosto ficar cortado, recorte a foto no telemóvel e escolha-a de novo.</p>
+      <p id="photoState" role="status" class="sent" hidden></p>
+      <p id="photoError" role="alert" class="note"></p>
+    </div>
     <div class="field"><label for="headline">Título da página inicial (opcional)</label><input id="headline" maxlength="160" placeholder="A sua família, vista de outro lugar"></div>
     <div class="field"><label for="bio">Apresentação: formação, experiência, forma de trabalhar</label><textarea id="bio" maxlength="1500"></textarea></div>
     <div class="field"><label for="contact">Email de contacto (público, e onde recebe os pedidos)</label><input id="contact" type="email" maxlength="254"></div>

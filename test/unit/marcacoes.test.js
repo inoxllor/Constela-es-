@@ -43,6 +43,9 @@ test('o que o terapeuta escreve é validado', () => {
   assert.deepEqual(missing(cleanBusiness(BUSINESS)), []);
 });
 
+const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(80 * 1024, 7)]);
+const dataUrl = (bytes, type = 'jpeg') => `data:image/${type};base64,${bytes.toString('base64')}`;
+
 async function serve(t, store) {
   const sent = [];
   const state = {};
@@ -56,7 +59,7 @@ async function serve(t, store) {
     return { status: res.status, ...await res.json() };
   };
   const { token } = await post('/api/entrar', { code: 'raizes' });
-  return { post, sent, state, token };
+  return { post, sent, state, token, site: `http://localhost:${port}` };
 }
 
 const flow = async (t, store) => {
@@ -211,14 +214,39 @@ const forgetting = async (store) => {
 };
 test('marcações e consentimentos apagam-se ao fim de 12 meses', () => forgetting(memoryBookings()));
 
+const portrait = async (t, store) => {
+  const { post, token, site } = await serve(t, store);
+  const send = (photo, who = token) => post('/api/negocio/foto', { token: who, photo });
+  assert.equal((await send(dataUrl(JPEG), 'x')).status, 401, 'só o terapeuta muda a foto');
+  assert.equal((await send(dataUrl(JPEG, 'svg+xml'))).status, 400);
+  assert.equal((await send(dataUrl(Buffer.from('<script>')))).status, 400, 'tem de ser mesmo um JPEG');
+  assert.equal((await send(dataUrl(Buffer.concat([JPEG, Buffer.alloc(350 * 1024)])))).status, 400, 'demasiado grande');
+  const { photo } = await send(dataUrl(JPEG));
+  await post('/api/negocio', { token, business: { ...BUSINESS, open: false } });
+  assert.equal((await post('/api/servicos')).photo, undefined, 'com as marcações fechadas não se anuncia');
+  await post('/api/negocio', { token, business: BUSINESS });
+  assert.equal((await post('/api/servicos')).photo, photo, 'guardar as definições não perde a foto');
+  const res = await fetch(site + photo);
+  assert.equal(res.headers.get('content-type'), 'image/jpeg');
+  assert.deepEqual(Buffer.from(await res.arrayBuffer()), JPEG);
+  const next = (await send(dataUrl(Buffer.concat([JPEG, Buffer.from('2')])))).photo;
+  assert.notEqual(next, photo);
+  assert.equal((await fetch(site + photo)).status, 404, 'a antiga desaparece');
+  assert.equal((await send(null)).photo, null);
+  assert.equal((await fetch(site + next)).status, 404);
+  assert.equal((await post('/api/servicos')).photo, null);
+};
+test('a foto do terapeuta', (t) => portrait(t, memoryBookings()));
+
 test('emails da véspera e de dois dias depois', () => reminders(memoryBookings()));
 
 test('do pedido à confirmação e ao cancelamento', (t) => flow(t, memoryBookings()));
 test('as marcações numa base Postgres', { skip: !process.env.TEST_DATABASE_URL }, async (t) => {
   const pool = await openDatabase(process.env.TEST_DATABASE_URL);
   t.after(() => pool.end());
-  await pool.query('drop table if exists marcacoes, negocio, consentimentos');
+  await pool.query('drop table if exists marcacoes, negocio, consentimentos, foto_terapeuta');
   await flow(t, postgresBookings(pool));
+  await portrait(t, postgresBookings(pool));
   await moving(postgresBookings(pool));
   await reminders(postgresBookings(pool));
   await forgetting(postgresBookings(pool));

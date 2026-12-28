@@ -1,4 +1,4 @@
-import { eur, legal, longDate, post, publicInfo } from './publico.js';
+import { eur, legal, longDate, post, publicInfo, therapist } from './publico.js';
 import { hourPicker, option } from './horas.js';
 
 const $ = (id) => document.getElementById(id);
@@ -57,6 +57,7 @@ legal(info);
 $('closed').hidden = info.open;
 $('form').hidden = !info.open;
 if (info.open) {
+  therapist(info);
   $('policy').hidden = !info.policy;
   $('policy').textContent = `Cancelamento: ${info.policy}`;
   const wanted = info.services.find((s) => s.id === location.hash.slice(1)) ?? (info.services.length === 1 ? info.services[0] : null);
