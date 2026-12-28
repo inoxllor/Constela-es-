@@ -185,29 +185,64 @@ $('addClosed').addEventListener('click', () => {
   $('closedDay').value = '';
   showClosed();
 });
-$('settings').addEventListener('submit', (e) => {
+/** O que está escrito no formulário, pronto a enviar. */
+function collect() {
+  const value = (box, name) => box.querySelector(`[name=${name}]`).value;
+  return {
+    ...Object.fromEntries(TEXTS.map((f) => [f, $(f).value])), open: $('open').checked, closed,
+    services: [...$('services').children].map((s) => ({
+      id: s.dataset.id, name: value(s, 'name'), text: value(s, 'text'), minutes: value(s, 'minutes'), cents: Math.round(Number(value(s, 'price')) * 100),
+    })),
+    hours: Object.fromEntries([...$('hours').children].map((d) => [d.dataset.day,
+      [...d.querySelectorAll('.range')].map((r) => [...r.querySelectorAll('select')].map((i) => i.value))])),
+  };
+}
+let saved = '';
+const changed = () => !$('settings').hidden && JSON.stringify(collect()) !== saved;
+function saveState(text, wrong = false) {
+  $('saveState').textContent = text;
+  $('saveState').classList.toggle('wrong', wrong);
+}
+/** Mostra o que veio do servidor e toma-o como guardado. */
+function show(settings) {
+  fill(settings);
+  saved = JSON.stringify(collect());
+}
+const review = () => { if (!$('save').disabled) saveState(changed() ? 'Tem alterações por guardar.' : ''); };
+for (const type of ['input', 'change']) $('settings').addEventListener(type, review);
+// Acrescentar ou retirar linhas também conta. O botão de guardar trata da sua própria mensagem.
+$('settings').addEventListener('click', (e) => { if (e.target.closest('button') && !e.target.closest('.savebar, .photo')) review(); });
+addEventListener('beforeunload', (e) => { if (saved && changed()) e.preventDefault(); });
+
+$('settings').addEventListener('submit', async (e) => {
   e.preventDefault();
-  run(async () => {
-    const value = (box, name) => box.querySelector(`[name=${name}]`).value;
-    fill(await ask('/api/negocio', {
-      business: {
-        ...Object.fromEntries(TEXTS.map((f) => [f, $(f).value])), open: $('open').checked, closed,
-        services: [...$('services').children].map((s) => ({
-          id: s.dataset.id, name: value(s, 'name'), text: value(s, 'text'), minutes: value(s, 'minutes'), cents: Math.round(Number(value(s, 'price')) * 100),
-        })),
-        hours: Object.fromEntries([...$('hours').children].map((d) => [d.dataset.day,
-          [...d.querySelectorAll('.range')].map((r) => [...r.querySelectorAll('select')].map((i) => i.value))])),
-      },
-    }));
-    say($('open').checked ? 'Guardado. As marcações estão abertas no site.' : 'Guardado. As marcações estão fechadas.', true);
-    $('ok').scrollIntoView({ block: 'center' });
-  });
+  if ($('save').disabled) return;
+  const business = collect();
+  const sent = JSON.stringify(business);
+  $('save').disabled = true;
+  saveState('A guardar…');
+  say('');
+  try {
+    const settings = await ask('/api/negocio', { business });
+    // Quem continuou a escrever enquanto se guardava não perde o que escreveu.
+    if (JSON.stringify(collect()) === sent) {
+      show(settings);
+      saveState(`Guardado. As marcações estão ${settings.business.open ? 'abertas no site' : 'fechadas'}.`);
+    } else {
+      saved = sent;
+      saveState('Guardado. Tem alterações mais recentes por guardar.');
+    }
+  } catch (err) {
+    if (err.status === 401) { saved = ''; leave(); return; }
+    saveState(err instanceof TypeError ? 'Sem ligação ao servidor. Nada se perdeu: tente de novo.' : err.message, true);
+  }
+  $('save').disabled = false;
 });
 
 run(async () => {
   const count = await load();
   const settings = await ask('/api/negocio');
-  fill(settings);
+  show(settings);
   showPhoto(settings.photo);
   // Quem ainda não abriu as marcações começa pelas definições.
   showTab(count || !settings.missing.length ? 'bookings' : 'settings');

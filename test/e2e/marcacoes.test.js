@@ -56,8 +56,9 @@ test('do horário do terapeuta à sessão marcada pelo cliente', { timeout: 9000
   await host.waitForFunction(() => document.getElementById('photo').naturalHeight === 800);
   assert.equal(await host.inputValue('#name'), 'Terapeuta de Exemplo');
   await host.check('#open');
-  await host.tap('text=Guardar');
-  await host.waitForSelector('#message >> text=falta:');
+  await host.waitForSelector('text=Tem alterações por guardar.');
+  await host.tap('text=Atualizar definições');
+  await host.waitForSelector('#saveState.wrong >> text=falta:');
   await host.fill('#contact', 'terapeuta@exemplo.pt');
   assert.equal(await host.inputValue('.service [name=price]'), '85');
   for (const d of [1, 2, 3, 4, 5]) await host.tap(`[data-day="${d}"] >> text=Acrescentar`);
@@ -66,11 +67,27 @@ test('do horário do terapeuta à sessão marcada pelo cliente', { timeout: 9000
   await host.fill('#policy', 'Sem custo até 24 horas antes.');
   await host.fill('#legalName', 'Exemplo, Lda.');
   await host.fill('#nif', '123456789');
-  await host.tap('text=Guardar');
+  await host.tap('text=Atualizar definições');
   await host.waitForSelector('text=As marcações estão abertas no site.');
+  // Volta mais tarde e muda uma definição: o botão está sempre à vista
+  await host.reload();
+  await host.tap('[data-tab=settings]');
+  assert.equal(await host.innerText('#saveState'), '');
+  await host.fill('#headline', 'Outro título');
+  await host.waitForSelector('text=Tem alterações por guardar.');
+  const bar = await host.locator('#save').boundingBox();
+  assert.ok(bar.y >= 0 && bar.y + bar.height <= host.viewportSize().height, 'sem ter de ir ao fundo da página');
+  await shot(host, 'agenda-atualizar', false);
+  await host.tap('text=Atualizar definições');
+  await host.waitForSelector('text=As marcações estão abertas no site.');
+  await host.tap('[data-day="6"] >> text=Acrescentar');
+  await host.waitForSelector('text=Tem alterações por guardar.');
+  await host.tap('[data-day="6"] >> text=Retirar');
+  await host.waitForFunction(() => document.getElementById('saveState').textContent === '');
   await shot(host, 'agenda-definicoes');
 
   await client.goto(site);
+  await client.waitForSelector('h1 >> text=Outro título');
   await client.waitForSelector('#offer >> text=Sessão individual');
   assert.match(await client.innerText('#services'), /85,00/);
   assert.match(await client.innerText('#legal'), /NIF 123456789/);
