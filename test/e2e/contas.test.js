@@ -22,8 +22,25 @@ test('criar conta, entrar e recuperar no telemóvel', { timeout: 60000 }, async 
   await page.goto(`${site}/entrar`);
   await page.waitForSelector('#formTitle >> text=Entrar');
   await shot('conta-entrar');
-  await page.tap('text=Criar conta');
+
+  // Quem ainda não tem conta percebe, em cada passo, que tem de a criar primeiro
+  const chosen = () => page.locator('#choice [aria-pressed=true]').allTextContents();
+  assert.deepEqual(await chosen(), ['Já tenho conta']);
   await page.fill('#email', 'ana@exemplo.pt');
+  await page.fill('#code', 'raizes');
+  await page.tap('#submit');
+  await page.waitForSelector('#error >> text=Se ainda não criou conta, escolha “Criar conta”');
+  await shot('conta-erro');
+  await page.tap('text=Perdi o código');
+  await page.waitForSelector('#formText >> text=Só serve a quem já criou conta');
+  assert.deepEqual(await chosen(), []);
+  await page.tap('text=Receber um código novo');
+  await page.waitForSelector('#info >> text=Se nunca criou conta, não vai receber nada: escolha “Criar conta”');
+  assert.equal(sent.length, 0);
+  await shot('conta-sem-conta');
+  await page.tap('text=Criar conta');
+  assert.deepEqual(await chosen(), ['Criar conta']);
+  assert.equal(await page.inputValue('#email'), 'ana@exemplo.pt', 'o email já escrito mantém-se');
   await page.fill('#invite', 'raizes');
   await shot('conta-criar');
   await page.tap('text=Receber o meu código');
