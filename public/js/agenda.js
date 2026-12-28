@@ -5,6 +5,7 @@ const $ = (id) => document.getElementById(id);
 const DAYS = [[1, 'Segunda'], [2, 'Terça'], [3, 'Quarta'], [4, 'Quinta'], [5, 'Sexta'], [6, 'Sábado'], [0, 'Domingo']];
 const STATES = { pedido: 'Por responder', confirmada: 'Confirmada', recusada: 'Recusada', cancelada: 'Cancelada' };
 const TEXTS = ['name', 'headline', 'bio', 'contact', 'payment', 'policy', 'prepare', 'follow', 'legalName', 'nif', 'address', 'notice', 'gap'];
+const fullDate = (ms) => new Date(ms).toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon', dateStyle: 'long', timeStyle: 'short' });
 let closed = [];
 
 const leave = () => { token.clear(); location.replace('/entrar'); };
@@ -80,7 +81,9 @@ function row(b) {
 }
 
 async function load() {
-  const { bookings } = await ask('/api/agenda');
+  const { bookings, consents } = await ask('/api/agenda');
+  $('consentBox').hidden = !consents.length;
+  $('consents').replaceChildren(...consents.map((c) => el('li', { textContent: `${c.name}, ${fullDate(c.at)}` })));
   const order = (b) => (b.end < Date.now() || ['recusada', 'cancelada'].includes(b.status) ? 2 : b.status === 'pedido' ? 0 : 1);
   $('list').replaceChildren(...bookings.sort((a, b) => order(a) - order(b) || (order(a) === 2 ? b.start - a.start : a.start - b.start)).map(row));
   $('none').hidden = bookings.length > 0;

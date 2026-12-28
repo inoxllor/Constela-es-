@@ -17,7 +17,7 @@ import { fill } from './base.js';
 import { mountBase, situationBody } from './base-ui.js';
 import { compass, readField, roleOf } from './leitura.js';
 import { PATHS, PRACTICE_ONLY } from './site.js';
-import { CLIENT_COLOR, COLORS, COLOR_NAMES, KINDS, PRESETS } from './shared.js';
+import { CONSENT, CLIENT_COLOR, COLORS, COLOR_NAMES, KINDS, PRESETS } from './shared.js';
 
 const $ = (id) => document.getElementById(id);
 const [sessionId, roleCode, key] = location.hash.slice(1).split('.');
@@ -181,6 +181,10 @@ if (practising) {
   document.body.dataset.role = role;
   $('name').value = lastName.get(role);
   $('resumeBox').hidden = role !== 'guest';
+  // Quem recarrega a página já o deu neste separador.
+  const asks = !isHost && entry.consent !== CONSENT;
+  for (const id of ['consentBox', 'consentHelp']) $(id).hidden = !asks;
+  $('consent').required = asks;
   $('lobby').hidden = false;
   showMedia();
 }
@@ -200,6 +204,11 @@ $('lobbyForm').addEventListener('submit', (e) => {
 $('silentGo').addEventListener('click', goIn);
 $('silentOn').addEventListener('click', () => toggleMedia('audio'));
 function goIn() {
+  if (!$('lobbyForm').reportValidity()) return;
+  if (!isHost) {
+    entry.consent = CONSENT;
+    keepEntry();
+  }
   lastName.set(role, $('name').value.trim());
   myName = $('name').value.trim() || (isHost ? 'Terapeuta' : inGroup ? 'Participante' : 'Cliente');
   enter();
@@ -250,12 +259,13 @@ async function enter() {
         moved: ['Esta sessão vai mudar de hora', 'O terapeuta ainda não confirmou a hora nova. Quando confirmar, recebe um email, e esta ligação volta a funcionar.'],
         refused: ['O terapeuta não autorizou a entrada', 'Se achar que foi engano, fale com o seu terapeuta e abra o convite outra vez.'],
         expelled: ['Já não está nesta sessão', 'O terapeuta terminou a sua participação. Se precisar de voltar, fale primeiro com ele.'],
+        consent: ['Falta o seu consentimento', 'Abra o convite outra vez e leia o texto antes de entrar.'],
         full: ['Há demasiados pedidos de entrada', 'Espere um pouco e abra o convite outra vez.'],
         replaced: ['A sessão continua noutro separador', 'Esta ligação foi aberta noutro separador ou aparelho. Pode fechar esta página.'],
         expired: ['Este convite já expirou', 'Os convites duram 30 dias. É preciso abrir uma sessão nova.'],
         invalid: ['Este convite não é válido', 'Confirme se copiou a ligação completa ou peça outra ao seu terapeuta.'],
       };
-      if (reason === 'expelled' || reason === 'refused') sessionStorage.removeItem(passKey);
+      if (['expelled', 'refused', 'consent'].includes(reason)) sessionStorage.removeItem(passKey);
       ended = reason === 'ended';
       if (isHost) announce([]);
       showNotice(...(texts[reason] ?? texts.invalid));

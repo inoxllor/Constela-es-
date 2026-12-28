@@ -1,6 +1,7 @@
 // O que fica guardado no aparelho do terapeuta: as sessões e a entrada no painel.
 import { cleanList } from './objects.js';
 import { cleanPhrase } from './base.js';
+import { KEEP_MS } from './shared.js';
 
 const PREFIX = 'constelacao:';
 const TOKEN = 'terapeuta';
@@ -21,6 +22,11 @@ export function saveSession(id, patch) {
   return next;
 }
 export const removeSession = (id) => localStorage.removeItem(PREFIX + id);
+
+/** Apaga deste aparelho as sessões sem alterações há mais de 12 meses. */
+export function forgetOldSessions(now = Date.now()) {
+  for (const s of allSessions()) if (now - (s.savedAt ?? s.created) > KEEP_MS) removeSession(s.id);
+}
 
 export const allSessions = () =>
   Object.keys(localStorage)

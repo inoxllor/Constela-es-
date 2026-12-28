@@ -89,9 +89,18 @@ test('do horário do terapeuta à sessão marcada pelo cliente', { timeout: 9000
   await client.goto(link);
   await client.fill('#lobby #name', 'Ana');
   await client.tap('#enter');
+  assert.equal(await client.isVisible('#silent'), false, 'sem consentimento não se entra');
+  await client.check('#consent');
+  await shot(client, 'entrada-consentimento');
+  await client.tap('#enter');
   await client.tap('text=Entrar sem som');
   await host.tap('#knock >> text=Autorizar');
   await client.waitForSelector('#session:not([hidden])');
+
+  await host.goto(`${site}/agenda`);
+  await host.tap('text=Consentimentos registados');
+  await host.waitForSelector('#consents >> text=/^Ana, /');
+  await shot(host, 'agenda-consentimentos');
 
   // Muda a hora: a sessão fica à espera de nova confirmação, com a mesma ligação
   await client.goto(/http\S+\/marcacao#\S+/.exec(sent[0].text)[0]);

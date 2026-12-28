@@ -34,6 +34,7 @@ export async function startSession(t, { alone = false } = {}) {
     for (const k of ['audio', 'video']) await page.click(`.mirror [data-media=${k}]`);
     await page.fill('#name', name);
     await page.waitForSelector('body.self-cam');
+    if (await page.isVisible('#consent')) await page.check('#consent');
     await shot(page, `entrada-${name}`);
     await page.click('#enter');
   };

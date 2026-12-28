@@ -46,5 +46,9 @@ export const PRESETS = [
 ];
 /** Tamanho máximo de uma mensagem do chat. */
 export const MAX_CHAT = 1000;
+/** Versão do texto do consentimento em sessao.html. Muda sempre que esse texto mudar, para o registo dizer o que cada pessoa aceitou. */
+export const CONSENT = '2026-12-28';
+/** Quanto tempo se guardam marcações, consentimentos e sessões, como diz a página de privacidade. */
+export const KEEP_MS = 365 * 24 * 60 * 60 * 1000;
 /** Representantes e observadores, além do terapeuta e do cliente. */
 export const MAX_GROUP = 10;

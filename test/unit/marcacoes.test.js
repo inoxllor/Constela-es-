@@ -182,16 +182,46 @@ const moving = async (store) => {
 };
 test('o cliente muda a hora e o terapeuta volta a confirmar', () => moving(memoryBookings()));
 
+const forgetting = async (store) => {
+  let t = Date.parse('2027-03-01T10:00:00Z');
+  const DAY = 24 * HOUR;
+  const bookings = createBookings({ store, links: { site: () => 's', agenda: () => 'a', booking: () => 'm', session: () => null }, now: () => t, mail: async () => {} });
+  await bookings.save(BUSINESS);
+  const start = (await bookings.slots('ind')).days[0].slots[0];
+  await bookings.request({ service: 'ind', start, name: 'Ivo', email: 'ivo@exemplo.pt', consent: true });
+  const has = async () => (await bookings.list()).bookings.some((b) => b.email === 'ivo@exemplo.pt');
+  const names = async () => (await bookings.list()).consents.map((c) => c.name);
+  const given = { sessionId: 's1', pid: 'p1', name: 'Ivo', version: 'v1' };
+  await bookings.consent(given);
+  const first = t;
+  t += 10 * DAY;
+  await bookings.consent(given);
+  await bookings.consent({ ...given, pid: 'p2', name: 'Rui' });
+  assert.deepEqual((await bookings.list()).consents.map((c) => [c.name, c.at]), [['Rui', t], ['Ivo', first]], 'voltar a entrar não muda a primeira data');
+  t = start + 364 * DAY;
+  await bookings.forget();
+  assert.ok(await has());
+  assert.equal((await names()).length, 2);
+  t = start + 367 * DAY;
+  await bookings.forget();
+  assert.equal(await has(), false, 'a marcação apaga-se ao fim de 12 meses');
+  t = first + 376 * DAY;
+  await bookings.forget();
+  assert.deepEqual(await names(), []);
+};
+test('marcações e consentimentos apagam-se ao fim de 12 meses', () => forgetting(memoryBookings()));
+
 test('emails da véspera e de dois dias depois', () => reminders(memoryBookings()));
 
 test('do pedido à confirmação e ao cancelamento', (t) => flow(t, memoryBookings()));
 test('as marcações numa base Postgres', { skip: !process.env.TEST_DATABASE_URL }, async (t) => {
   const pool = await openDatabase(process.env.TEST_DATABASE_URL);
   t.after(() => pool.end());
-  await pool.query('drop table if exists marcacoes, negocio');
+  await pool.query('drop table if exists marcacoes, negocio, consentimentos');
   await flow(t, postgresBookings(pool));
   await moving(postgresBookings(pool));
   await reminders(postgresBookings(pool));
+  await forgetting(postgresBookings(pool));
 });
 
 test('limites e site sem marcações', async (t) => {

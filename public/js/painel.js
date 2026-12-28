@@ -1,7 +1,7 @@
 import { map } from './mapa.js';
 import { announce } from './som.js';
 import {
-  allSessions, ask, createSession, exportSession, guestLink, hostPath, importSession, isExpired, removeSession, saveSession, token,
+  allSessions, ask, createSession, exportSession, forgetOldSessions, guestLink, hostPath, importSession, isExpired, removeSession, saveSession, token,
 } from './store.js';
 
 const $ = (id) => document.getElementById(id);
@@ -166,6 +166,7 @@ async function poll() {
   }
 }
 
+forgetOldSessions();
 render();
 poll();
 setInterval(poll, POLL_MS);

@@ -143,7 +143,9 @@ O servidor guarda as sessões em memória, por isso deve correr numa única inst
 - O navegador do terapeuta guarda as sessões até serem apagadas no painel. Quem usar esse navegador consegue vê-las.
 - O cliente só vê o campo depois de autorizado. O convite expira ao fim de 30 dias, contados a partir da data da sessão quando nasce de uma marcação.
 - O código para continuar vai cifrado: quem o tiver não lê os nomes, mas consegue montar o campo numa sessão deste site. O servidor não o guarda.
-- As marcações guardam nome, email, telefone e nota na base de dados até o terapeuta as apagar na agenda.
+- As marcações guardam nome, email, telefone e nota na base de dados. O site apaga-as 12 meses depois da sessão, ou antes, se o terapeuta as apagar na agenda.
+- Quem entra por convite dá consentimento explícito antes de entrar; sem ele, o servidor não abre a sessão. Com base de dados, ficam registados o nome, a data e a versão do texto (tabela `consentimentos`), que se veem em */agenda* e se apagam ao fim de 12 meses. Se mudar o texto em `public/sessao.html`, mude também `CONSENT` em `public/js/shared.js`.
+- O painel apaga do aparelho do terapeuta as sessões sem alterações há mais de 12 meses, quando é aberto. Os ficheiros exportados apagam-se à mão.
 
 ## Testes
 

@@ -4,6 +4,10 @@
 .lobby label { font-weight: 700; margin-bottom: -0.5rem; }
 .lobby #nameHelp { margin-top: -0.5rem; }
 .lobby a.primary { justify-self: start; }
+.lobby .agree { display: flex; gap: 0.75rem; align-items: start; margin: 0; font-weight: 400; line-height: 1.35; }
+.lobby .agree input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--felt); }
+.lobby .agree[hidden] { display: none; }
+.lobby .help a { color: var(--felt-deep); }
 
 .mirror { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--felt-deep); color: #fff; }
 .mirror video, .tile video { width: 100%; height: 100%; object-fit: cover; display: block; }

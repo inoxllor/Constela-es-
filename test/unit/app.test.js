@@ -68,3 +68,23 @@ test('serve as páginas e nada fora das pastas públicas', async (t) => {
   }
   assert.equal((await fetch(`${base}/%E0%A4%A`)).status, 400);
 });
+
+test('sem consentimento, o convite não abre a sessão', async (t) => {
+  const { CONSENT } = await import('../../public/js/shared.js');
+  const app = createApp({ ACCESS_CODE: 'raizes', SESSION_SECRET: 'x' });
+  const port = await app.listen(0);
+  t.after(() => app.close());
+  const post = async (path, body) => (await fetch(`http://localhost:${port}${path}`, { method: 'POST', body: JSON.stringify(body) })).json();
+  const { token } = await post('/api/entrar', { code: 'raizes' });
+  const s = await post('/api/sessoes', { token });
+  const answer = (hello) => new Promise((done) => {
+    const ws = new WebSocket(`ws://localhost:${port}/tempo-real`);
+    ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', id: s.id, ...hello }));
+    ws.onmessage = (e) => { done(JSON.parse(e.data).t); ws.close(); };
+    ws.onclose = (e) => done(e.reason);
+  });
+  assert.equal(await answer({ role: 'guest', key: s.guestKey }), 'consent');
+  assert.equal(await answer({ role: 'group', key: s.groupKey, consent: 'antigo' }), 'consent');
+  assert.equal(await answer({ role: 'guest', key: s.guestKey, consent: CONSENT }), 'waiting');
+  assert.equal(await answer({ role: 'host', key: s.hostKey }), 'welcome');
+});
