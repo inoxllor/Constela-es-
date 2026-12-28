@@ -19,6 +19,30 @@ export const longDate = format({ weekday: 'long', day: 'numeric', month: 'long',
 export const shortDay = format({ weekday: 'short', day: 'numeric', month: 'short' });
 export const hour = format({ hour: '2-digit', minute: '2-digit' });
 
+/** Quem faz as sessões: foto, nome clínico e apresentação. */
+export function therapist(info) {
+  if (!info.open) return;
+  const box = document.getElementById('therapist');
+  const words = document.createElement('div');
+  const add = (parent, tag, props) => {
+    const node = Object.assign(document.createElement(tag), props);
+    parent.append(node);
+    return node;
+  };
+  add(words, 'p', { className: 'help', textContent: 'Terapeuta' });
+  add(words, 'h2', { textContent: info.name });
+  if (info.photo) add(box, 'img', { className: 'portrait', src: info.photo, alt: `Fotografia de ${info.name}` });
+  box.append(words);
+  if (info.bio) {
+    if (box.dataset.bio === 'closed') {
+      const more = add(words, 'details', {});
+      add(more, 'summary', { textContent: 'Ver apresentação' });
+      add(more, 'p', { className: 'pre', textContent: info.bio });
+    } else add(words, 'p', { className: 'pre', textContent: info.bio });
+  }
+  box.hidden = false;
+}
+
 /** Quem presta o serviço, no rodapé. */
 export function legal(info) {
   const box = document.getElementById('legal');

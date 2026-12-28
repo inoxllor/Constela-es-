@@ -1,4 +1,4 @@
-import { eur, legal, longDate, post, publicInfo } from './publico.js';
+import { eur, legal, longDate, post, publicInfo, therapist } from './publico.js';
 import { calendarFile } from './calendario.js';
 import { hourPicker } from './horas.js';
 import { download } from './store.js';
@@ -76,5 +76,5 @@ $('cancel').addEventListener('click', () => {
   sure = true;
   $('cancel').textContent = 'Cancelar mesmo? Toque outra vez';
 });
-publicInfo().then(legal);
+publicInfo().then((info) => { legal(info); therapist(info); });
 run(false);

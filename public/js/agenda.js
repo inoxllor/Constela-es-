@@ -1,4 +1,5 @@
 import { eur, longDate } from './publico.js';
+import { reducePhoto } from './foto.js';
 import { ask, hostPath, saveSession, token } from './store.js';
 
 const $ = (id) => document.getElementById(id);
@@ -138,6 +139,35 @@ function showClosed() {
     new Date(`${d}T12:00:00Z`).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' }),
     button('Reabrir', 'plain', () => { closed = closed.filter((x) => x !== d); showClosed(); }))));
 }
+// A foto guarda-se à parte: não mexe no que ainda está por guardar no formulário.
+function showPhoto(path) {
+  $('photo').hidden = $('dropPhoto').hidden = !path;
+  if (path) $('photo').src = path;
+  else $('photo').removeAttribute('src');
+  $('pickPhoto').textContent = path ? 'Trocar foto' : 'Escolher foto';
+}
+async function sendPhoto(read, done) {
+  const state = (text) => { $('photoState').textContent = text; $('photoState').hidden = !text; };
+  $('photoError').textContent = '';
+  $('pickPhoto').disabled = $('dropPhoto').disabled = true;
+  state('A guardar…');
+  try {
+    showPhoto((await ask('/api/negocio/foto', { photo: await read() })).photo);
+    state(done);
+  } catch (err) {
+    if (err.status === 401) return leave();
+    state('');
+    $('photoError').textContent = err instanceof TypeError ? 'Sem ligação ao servidor. Tente de novo.' : err.message;
+  }
+  $('pickPhoto').disabled = $('dropPhoto').disabled = false;
+}
+$('pickPhoto').addEventListener('click', () => $('photoFile').click());
+$('photoFile').addEventListener('change', () => {
+  const [file] = $('photoFile').files;
+  if (file) sendPhoto(() => reducePhoto(file), 'Foto guardada. Os clientes veem-na quando as marcações estão abertas.').then(() => { $('photoFile').value = ''; });
+});
+$('dropPhoto').addEventListener('click', () => sendPhoto(() => null, 'Foto retirada.'));
+
 function fill({ business: b, missing }) {
   for (const f of TEXTS) $(f).value = b[f];
   $('open').checked = b.open;
@@ -178,6 +208,7 @@ run(async () => {
   const count = await load();
   const settings = await ask('/api/negocio');
   fill(settings);
+  showPhoto(settings.photo);
   // Quem ainda não abriu as marcações começa pelas definições.
   showTab(count || !settings.missing.length ? 'bookings' : 'settings');
 });

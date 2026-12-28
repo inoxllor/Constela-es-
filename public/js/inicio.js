@@ -1,4 +1,4 @@
-import { eur, legal, publicInfo } from './publico.js';
+import { eur, legal, publicInfo, therapist } from './publico.js';
 import { COLORS } from './shared.js';
 
 const $ = (id) => document.getElementById(id);
@@ -18,9 +18,7 @@ publicInfo().then((info) => {
     li.append(Object.assign(document.createElement('a'), { href: `/marcar#${s.id}`, className: 'plain', textContent: 'Escolher hora' }));
     return li;
   }));
-  $('about').hidden = !info.bio;
-  $('aboutName').textContent = info.name;
-  $('bio').textContent = info.bio;
+  therapist(info);
 });
 
 // Demonstração: uma pequena história em quatro momentos, sempre a mesma.

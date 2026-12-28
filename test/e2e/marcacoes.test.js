@@ -39,6 +39,22 @@ test('do horário do terapeuta à sessão marcada pelo cliente', { timeout: 9000
   await host.waitForSelector('#missing:visible');
   await host.fill('#name', 'Terapeuta de Exemplo');
   await host.fill('#bio', 'Trabalho com famílias desde 2010.');
+  // Uma foto grande do telemóvel chega reduzida e não apaga o que está por guardar
+  const big = Buffer.from(await host.evaluate(async () => {
+    const c = Object.assign(document.createElement('canvas'), { width: 3000, height: 4000 });
+    const x = c.getContext('2d');
+    x.fillStyle = '#8fa89b'; x.fillRect(0, 0, 3000, 4000);
+    x.fillStyle = '#e9c9a8'; x.beginPath(); x.ellipse(1500, 1500, 650, 850, 0, 0, 7); x.fill();
+    x.fillStyle = '#2f5552'; x.beginPath(); x.ellipse(1500, 4000, 1350, 1500, 0, 0, 7); x.fill();
+    return c.toDataURL('image/png').split(',')[1];
+  }), 'base64');
+  await host.setInputFiles('#photoFile', { name: 'notas.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
+  await host.waitForSelector('#photoError >> text=JPG ou PNG');
+  const [chooser] = await Promise.all([host.waitForEvent('filechooser'), host.tap('#pickPhoto')]);
+  await chooser.setFiles({ name: 'eu.png', mimeType: 'image/png', buffer: big });
+  await host.waitForSelector('text=Foto guardada');
+  await host.waitForFunction(() => document.getElementById('photo').naturalHeight === 800);
+  assert.equal(await host.inputValue('#name'), 'Terapeuta de Exemplo');
   await host.check('#open');
   await host.tap('text=Guardar');
   await host.waitForSelector('#message >> text=falta:');
@@ -58,8 +74,14 @@ test('do horário do terapeuta à sessão marcada pelo cliente', { timeout: 9000
   await client.waitForSelector('#offer >> text=Sessão individual');
   assert.match(await client.innerText('#services'), /85,00/);
   assert.match(await client.innerText('#legal'), /NIF 123456789/);
+  const portrait = (page) => page.waitForFunction(() => document.querySelector('#therapist .portrait')?.naturalWidth === 600);
+  await portrait(client);
+  assert.match(await client.innerText('#therapist'), /Terapeuta de Exemplo[\s\S]*desde 2010/);
   await shot(client, 'site-inicio');
   await client.tap('#book a');
+  await portrait(client);
+  await client.tap('#therapist summary');
+  assert.ok(await client.isVisible('text=Trabalho com famílias desde 2010.'));
   await client.tap('#days label >> nth=1');
   await client.tap('#hours label >> nth=0');
   await client.fill('#name', 'Ana Silva');
@@ -70,6 +92,8 @@ test('do horário do terapeuta à sessão marcada pelo cliente', { timeout: 9000
   await client.waitForSelector('text=Pedido enviado');
   await client.tap('#manage');
   await client.waitForSelector('text=À espera de confirmação');
+  await portrait(client);
+  await shot(client, 'marcacao');
 
   await host.reload();
   await host.waitForSelector('#list >> text=Ana Silva');

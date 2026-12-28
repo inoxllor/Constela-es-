@@ -13,7 +13,7 @@ Sessões de constelação familiar à distância. Terapeuta e cliente entram na 
 
 ## Marcações
 
-A página inicial é para clientes. Em */agenda*, o terapeuta escreve a apresentação, os tipos de sessão com preço, o horário, os dias fechados, as instruções de pagamento e a identificação de quem fatura. Só depois de tudo preenchido e de ligar *Aceitar marcações no site* é que os clientes veem preços e horas.
+A página inicial é para clientes. Em */agenda*, o terapeuta escreve o nome clínico e a apresentação, escolhe uma fotografia, e define os tipos de sessão com preço, o horário, os dias fechados, as instruções de pagamento e a identificação de quem fatura. Só depois de tudo preenchido e de ligar *Aceitar marcações no site* é que os clientes veem preços e horas.
 
 1. O cliente escolhe a sessão e uma hora livre em */marcar*. Ambos recebem um email. A base de dados impede duas marcações sobrepostas.
 2. O terapeuta confirma ou recusa em */agenda*. Ao confirmar, o cliente recebe por email a forma de pagamento e o convite para a sessão.
@@ -144,6 +144,7 @@ O servidor guarda as sessões em memória, por isso deve correr numa única inst
 - O cliente só vê o campo depois de autorizado. O convite expira ao fim de 30 dias, contados a partir da data da sessão quando nasce de uma marcação.
 - O código para continuar vai cifrado: quem o tiver não lê os nomes, mas consegue montar o campo numa sessão deste site. O servidor não o guarda.
 - As marcações guardam nome, email, telefone e nota na base de dados. O site apaga-as 12 meses depois da sessão, ou antes, se o terapeuta as apagar na agenda.
+- A fotografia do terapeuta é reduzida no navegador (sem os metadados, como o local) e fica na base de dados (tabela `foto_terapeuta`), porque o disco do Render não é permanente. É pública enquanto as marcações estiverem abertas.
 - Quem entra por convite dá consentimento explícito antes de entrar; sem ele, o servidor não abre a sessão. Com base de dados, ficam registados o nome, a data e a versão do texto (tabela `consentimentos`), que se veem em */agenda* e se apagam ao fim de 12 meses. Se mudar o texto em `public/sessao.html`, mude também `CONSENT` em `public/js/shared.js`.
 - As sessões são só para maiores de 18 anos. Quem marca e quem entra por convite declara-o na mesma caixa; a idade não é verificada.
 - O painel apaga do aparelho do terapeuta as sessões sem alterações há mais de 12 meses, quando é aberto. Os ficheiros exportados apagam-se à mão.
