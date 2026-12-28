@@ -16,7 +16,7 @@ export const PATHS = { panel: './', session: 'sessao.html', practice: './', case
 `,
   'net.js': 'export const connect = () => { throw new Error(\'Sem servidor nesta versão\'); };\n',
   'call.js': 'const none = () => {};\nexport const createCall = () => ({ setTrack: none, setIce: none, setPeer: none, receive: none, setGroup: none, stop: none });\n',
-  'media.js': 'export const createMedia = () => ({ preview: null, track: () => null, has: () => false, turnOn: async () => false, turnOff() {}, stop() {} });\n',
+  'media.js': 'export const createMedia = () => ({ preview: null, track: () => null, has: () => false, refused: () => false, turnOn: async () => false, turnOff() {}, stop() {} });\n',
 };
 const MENU = [['./', 'Início', 'praticar.html'], ['curso.html', 'Curso'], ['casos.html', 'Casos'], ['frases.html', 'Frases'], ['guia.html', 'Guia']];
 /** O mesmo menu em todas as páginas, com a página atual marcada. */

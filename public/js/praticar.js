@@ -1,5 +1,6 @@
 import { card, day } from './cartao.js';
 import { CASES } from './casos.js';
+import { practiceCode } from './codigo.js';
 import { el, link } from './curso-dom.js';
 import { isPass, read } from './curso-progresso.js';
 import { scene } from './entrada-campo.js';
@@ -32,6 +33,18 @@ document.getElementById('studyFile').addEventListener('change', async (e) => {
   e.target.value = '';
   if (!file) return;
   try { location.href = `${PATHS.session}#pratica.p.${(await importStudy(file)).id}`; } catch (err) { document.getElementById('studyNote').textContent = err.message; }
+});
+
+const $ = (id) => document.getElementById(id);
+$('useCode').addEventListener('click', () => { $('codeNote').textContent = ''; $('codeDialog').showModal(); });
+$('codeClose').addEventListener('click', () => $('codeDialog').close());
+$('codeForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const found = practiceCode.open($('codeValue').value);
+  if (!found) return void ($('codeNote').textContent = 'Este código não está completo ou não é da prática. Os das sessões com clientes só abrem no site das sessões.');
+  const id = `e${Date.now().toString(36)}`;
+  try { studies.save(id, { objects: found.objects }); } catch { return void ($('codeNote').textContent = 'Este aparelho não tem espaço para guardar mais um estudo.'); }
+  location.href = `${PATHS.session}#pratica.p.${id}`;
 });
 
 /** O que ficou a meio: o curso, o último estudo e o próximo caso. */

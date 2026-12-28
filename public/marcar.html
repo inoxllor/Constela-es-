@@ -14,12 +14,12 @@
 <body>
 <header class="top"><a href="/" class="brand"><img src="/img/icone.svg" alt="" width="32" height="32">Constelações</a></header>
 <main class="narrow">
-  <h1>Marcar uma sessão</h1>
+  <h1 id="title" tabindex="-1">Marcar uma sessão</h1>
   <p id="closed" hidden>As marcações não estão abertas de momento. Volte mais tarde.</p>
   <form id="form" hidden>
     <fieldset><legend>Tipo de sessão</legend><div id="services" class="choices"></div></fieldset>
     <fieldset id="dayBox" hidden><legend>Dia</legend><div id="days" class="choices days"></div><button type="button" id="moreDays" class="plain" hidden>Ver mais dias</button></fieldset>
-    <fieldset id="hourBox" hidden><legend>Hora</legend><div id="hours" class="choices days"></div><p class="help">Hora de Lisboa.<span id="zone"></span></p></fieldset>
+    <fieldset id="hourBox" hidden><legend>Hora</legend><div id="hours" class="parts"></div><p class="help">Hora de Lisboa.<span id="zone"></span></p></fieldset>
     <div id="details" class="details" hidden>
       <div class="field"><label for="name">O seu nome</label><input id="name" maxlength="80" autocomplete="name" required></div>
       <div class="field"><label for="email">Email</label><input id="email" type="email" maxlength="254" autocomplete="email" required></div>
@@ -28,13 +28,13 @@
         <p id="noteHelp" class="help">Não escreva aqui pormenores de saúde ou da família. Guarde-os para a sessão.</p></div>
       <p id="policy" class="sent" hidden></p>
       <label class="agree"><input type="checkbox" id="consent" required><span>Li a <a href="/privacidade" target="_blank">política de privacidade</a> e aceito as condições de cancelamento. Sei que a sessão não substitui acompanhamento médico ou psicológico.</span></label>
+      <p id="summary" class="sent"></p>
       <button id="send" class="primary">Pedir marcação</button>
       <p class="help">Ainda não paga nada. O terapeuta confirma primeiro.</p>
     </div>
     <p id="error" class="note" role="alert"></p>
   </form>
   <section id="done" class="details" hidden>
-    <h2 tabindex="-1" id="doneTitle">Pedido enviado</h2>
     <p id="doneWhen"></p>
     <p id="doneText"></p>
     <p><a id="manage" class="primary">Ver ou cancelar o pedido</a></p>

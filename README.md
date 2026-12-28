@@ -46,6 +46,7 @@ Em `/praticar`, o terapeuta treina sozinho, sem chamada e sem convite:
 
 - **Campo livre**: coloca quem quiser e estuda as dinâmicas que o campo mostra. Cada estudo fica guardado com nome e notas.
 - **Casos fictícios**: lê a história, diz que dinâmica vê, experimenta movimentos e escreve uma reflexão. Há casos com várias leituras possíveis (`readings`), casos em que o melhor é parar (`decision`) e casos de empresas.
+- **Continuar com um código**: no menu *Mais* de um campo livre, um código leva o campo para outro aparelho, outro dia ou uma sessão. Não vai cifrado, porque a prática não tem servidor (`public/js/codigo.js`).
 - **Modo silencioso**: as vozes esperam dez segundos e as sugestões só aparecem a pedido.
 - **Estudo para comentar**: um estudo exporta-se num ficheiro, com a imagem inicial. Quem acompanha o aluno abre-o em `/praticar`, comenta e devolve-o.
 
@@ -70,7 +71,7 @@ Só na versão do GitHub Pages, em `curso.html`: dez módulos com exemplos comen
 
 Em https://inoxllor.github.io/Constela-es-/ fica uma versão só de prática: campo livre, casos e frases, sem servidor, código de entrada, áudio ou vídeo. O processo `.github/workflows/praticar.yml` corre os testes, monta-a a partir de `public/` e publica-a a cada alteração neste ramo. Só é preciso escolher uma vez, em *Settings > Pages > Source*, a opção *GitHub Actions*.
 
-`npm run praticar` monta a mesma versão em `site-praticar/`, para a ver neste computador. Qualquer pessoa com o endereço pode usá-la. Os estudos ficam no navegador de cada um e não passam para o site das sessões.
+`npm run praticar` monta a mesma versão em `site-praticar/`, para a ver neste computador. Qualquer pessoa com o endereço pode usá-la. Os estudos ficam no navegador de cada um. Só passam para o site das sessões se alguém levar o campo num código.
 
 ## Numa sessão
 
@@ -87,8 +88,11 @@ Em https://inoxllor.github.io/Constela-es-/ fica uma versão só de prática: ca
 - **Imagem inicial e atual**: guarda a primeira imagem, compara-a com a de agora e descarrega as duas.
 - **Grupo**: até dez pessoas entram por uma ligação própria, a representar ou a observar. Quem representa move só a sua figura. O vídeo vai diretamente entre todos, por isso um grupo grande pede boas ligações.
 - **O cliente pode mover**: o terapeuta liga e desliga no menu *Mais*.
+- **Casal**: quem vem com o cliente entra pelo mesmo convite. O terapeuta escolhe *Entram juntos*.
+- **Tempo de sessão**: só o terapeuta vê quanto falta. Avisa a dez minutos do fim.
+- **Continuar noutro dia**: um código leva o campo dentro dele, cifrado com `SESSION_SECRET`. O site não guarda cópia. O cliente cola-o ao entrar, ou o terapeuta no menu *Mais* ou no painel. Se `SESSION_SECRET` mudar, os códigos antigos deixam de abrir.
 
-No computador: setas para mover, `Q` e `E` para rodar, `Delete` para retirar, `Ctrl+Z` para anular.
+No computador: `N` para passar à figura seguinte, `Enter` para pôr no centro quem está a colocar, setas para mover, `Q` e `E` para rodar, `Delete` para retirar, `Ctrl+Z` para anular.
 
 ## Correr neste computador
 
@@ -120,7 +124,9 @@ No Render, em *Environment*, defina:
 - `BREVO_API_KEY`: chave de API da [Brevo](https://www.brevo.com), que envia os emails. O plano gratuito do Render não permite SMTP.
 - `MAIL_FROM`: o remetente que confirmou na Brevo.
 
-Enquanto faltar algum, o site continua a usar só o código geral. A base guarda o email, a impressão do código e a data de criação, e mais nada. As sessões, estudos e frases continuam no navegador, não na conta.
+Só uma conta, a de quem gere o site, vê e muda a agenda e as marcações: a que tiver o email de `OWNER_EMAIL` ou, sem essa variável, a primeira que entrou.
+
+Enquanto faltar algum, o site continua a usar só o código geral. A base guarda o email, a impressão do código e as datas de criação e da primeira entrada, e mais nada. As sessões, estudos e frases continuam no navegador, não na conta.
 
 Antes de sessões reais, acrescente também a retransmissão de vídeo (TURN), porque algumas redes, sobretudo de dados móveis, bloqueiam a ligação direta. Crie uma chave TURN em Cloudflare Realtime e, no Render, em *Environment*, defina `CLOUDFLARE_TURN_KEY_ID` e `CLOUDFLARE_TURN_API_TOKEN`.
 
@@ -136,6 +142,7 @@ O servidor guarda as sessões em memória, por isso deve correr numa única inst
 - Nomes e posições ficam na memória do servidor até a sessão terminar, ou 24 horas depois de ambos saírem.
 - O navegador do terapeuta guarda as sessões até serem apagadas no painel. Quem usar esse navegador consegue vê-las.
 - O cliente só vê o campo depois de autorizado. O convite expira ao fim de 30 dias, contados a partir da data da sessão quando nasce de uma marcação.
+- O código para continuar vai cifrado: quem o tiver não lê os nomes, mas consegue montar o campo numa sessão deste site. O servidor não o guarda.
 - As marcações guardam nome, email, telefone e nota na base de dados até o terapeuta as apagar na agenda.
 
 ## Testes
@@ -148,6 +155,7 @@ npm run test:e2e   # dois navegadores reais; requer o Playwright instalado
 ## Estrutura
 
 - `lib/`: servidor (sessões, entrada do terapeuta, chaves dos convites, TURN)
+- `lib/continuar.js`: o código para continuar noutro dia
 - `lib/agenda.js` e `lib/marcacoes.js`: horas livres, marcações e emails
 - `public/js/field.js` e `figures.js`: o campo 3D
 - `public/js/call.js`: a chamada de áudio e vídeo

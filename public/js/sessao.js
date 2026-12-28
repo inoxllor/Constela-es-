@@ -9,9 +9,10 @@ import { appName, cleanCallUrl } from './chamada-externa.js';
 import { createChat } from './chat.js';
 import { createCall } from './call.js';
 import { createMedia } from './media.js';
+import { announce, chime, listen } from './som.js';
 import { changes, comparePng } from './comparar.js';
 import { map } from './mapa.js';
-import { download, exportSession, exportStudy, importSession, phrases, practice, quietMode, readSession, saveSession, studies, token } from './store.js';
+import { download, exportSession, exportStudy, importSession, lastName, phrases, practice, quietMode, readSession, saveSession, studies, token } from './store.js';
 import { fill } from './base.js';
 import { mountBase, situationBody } from './base-ui.js';
 import { compass, readField, roleOf } from './leitura.js';
@@ -41,6 +42,7 @@ function readPass() {
   return { pass: newId() + newId(), ticket: '' };
 }
 const entry = isHost ? {} : readPass();
+const keepEntry = () => { try { sessionStorage.setItem(passKey, JSON.stringify(entry)); } catch { /* sem armazenamento */ } };
 
 let net = null;
 let field = null;
@@ -69,13 +71,18 @@ const canMove = (id) => online && (isHost || (!veil && (inGroup ? !!id && id ===
 
 // ---------- Entrada ----------
 
+// Outro convite aberto neste separador só muda o fim do endereço: a página tem de recomeçar.
+addEventListener('hashchange', () => location.reload());
+
 const media = createMedia((kind, track) => {
   call?.setTrack(kind, track);
   for (const c of extras.values()) c.call.setTrack(kind, track);
   for (const el of [$('lobbyVideo'), $('selfVideo')]) el.srcObject = media.preview;
   showMedia();
-  if (online) net.send({ t: 'media', mic: media.has('audio'), cam: media.has('video') });
+  if (online) net.send({ t: 'media', ...mediaState() });
+  if (kind === 'audio') renderMeter();
 });
+const mediaState = () => ({ mic: media.has('audio'), cam: media.has('video'), blocked: !media.has('audio') && media.refused('audio') });
 
 function showMedia() {
   for (const [kind, name] of [['audio', 'microfone'], ['video', 'câmara']]) {
@@ -88,6 +95,27 @@ function showMedia() {
   document.body.classList.toggle('self-cam', media.has('video'));
 }
 
+// Antes de entrar: a barra mexe com a voz, para a pessoa saber que o microfone funciona.
+let stopMeter = null;
+let heard = false;
+function renderMeter() {
+  stopMeter?.();
+  stopMeter = null;
+  const on = media.has('audio') && !$('lobby').hidden;
+  $('soundTest').hidden = !on;
+  if (media.has('audio')) $('silent').hidden = true;
+  $('enter').hidden = !$('silent').hidden;
+  if (!on) return;
+  heard = false;
+  $('meterText').textContent = 'Diga alguma coisa: a barra deve mexer.';
+  stopMeter = listen(media.track('audio'), (level) => {
+    $('meterBar').style.width = `${Math.round(level * 100)}%`;
+    if (heard || level < 0.12) return;
+    heard = true;
+    $('meterText').textContent = 'O microfone está a funcionar.';
+  });
+}
+
 async function toggleMedia(kind) {
   if (media.has(kind)) return media.turnOff(kind);
   if (await media.turnOn(kind)) return;
@@ -95,11 +123,32 @@ async function toggleMedia(kind) {
   const text = `Não foi possível usar ${what}. Autorize o acesso nas definições do navegador, junto ao endereço da página.`;
   if ($('lobby').hidden) toast(text);
   else $('lobbyNote').textContent = text;
+  // O terapeuta fica a saber porque é que a pessoa não se ouve.
+  if (online) net.send({ t: 'media', ...mediaState() });
 }
 
 for (const b of document.querySelectorAll('[data-media]')) b.addEventListener('click', () => toggleMedia(b.dataset.media));
 
+$('turnOn').addEventListener('click', async () => {
+  $('lobbyNote').textContent = '';
+  for (const kind of ['audio', 'video']) if (!media.has(kind)) await toggleMedia(kind);
+});
+$('testSound').addEventListener('click', () => {
+  chime();
+  $('lobbyNote').textContent = 'Se não ouviu dois toques, aumente o volume do aparelho ou veja se os auscultadores estão ligados.';
+});
+
+async function copyText(text, note, field) {
+  try { await navigator.clipboard.writeText(text); } catch { field.select(); document.execCommand('copy'); }
+  note.textContent = 'Código copiado.';
+}
+
+/** O código que fica no ecrã depois de a sessão terminar. */
+let lastCode = '';
+let ended = false;
 function showNotice(title, text) {
+  // Uma caixa aberta dentro da sessão deixaria a página presa.
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
   $('lobby').hidden = true;
   $('session').hidden = true;
   $('waitRoom').hidden = true;
@@ -107,7 +156,10 @@ function showNotice(title, text) {
   if (isHost) Object.assign($('noticeLink'), { href: PATHS.panel, textContent: PRACTICE_ONLY ? 'Voltar à prática' : 'Ir para o painel' });
   $('noticeTitle').textContent = title;
   $('noticeText').textContent = text;
+  $('noticeCode').hidden = !ended || !lastCode;
+  $('noticeCodeValue').value = lastCode;
 }
+$('noticeCodeCopy').addEventListener('click', () => copyText(lastCode, $('noticeCodeNote'), $('noticeCodeValue')));
 
 if (practising) {
   document.body.dataset.role = role;
@@ -127,19 +179,36 @@ if (practising) {
     : 'Confirme a câmara e o microfone antes de entrar. Procure um lugar sossegado, sem interrupções.';
   $('nameHelp').textContent = inGroup ? 'É o nome que todos os presentes vão ver.' : `É o nome que o ${peerWord} vai ver.`;
   document.body.dataset.role = role;
+  $('name').value = lastName.get(role);
+  $('resumeBox').hidden = role !== 'guest';
   $('lobby').hidden = false;
   showMedia();
 }
 
 $('lobbyForm').addEventListener('submit', (e) => {
   e.preventDefault();
+  // Um observador do grupo não precisa de som, e aqui ainda não se sabe quem o é.
+  // Com a chamada noutra app, o microfone desta página fica mesmo desligado.
+  const elsewhere = isHost ? readSession(sessionId)?.outside : entry.elsewhere;
+  if (!inGroup && !elsewhere && !media.has('audio') && $('silent').hidden) {
+    $('silent').hidden = false;
+    $('enter').hidden = true;
+    return $('silentOn').focus();
+  }
+  goIn();
+});
+$('silentGo').addEventListener('click', goIn);
+$('silentOn').addEventListener('click', () => toggleMedia('audio'));
+function goIn() {
+  lastName.set(role, $('name').value.trim());
   myName = $('name').value.trim() || (isHost ? 'Terapeuta' : inGroup ? 'Participante' : 'Cliente');
   enter();
-});
+}
 
 async function enter() {
   await document.fonts.load('500 44px "Alegreya Sans"').catch(() => {});
   $('lobby').hidden = true;
+  renderMeter();
   $('session').hidden = false;
   try {
     field = createField($('field'), {
@@ -164,7 +233,7 @@ async function enter() {
     return keepAwake();
   }
   net = connect({
-    hello: () => ({ id: sessionId, role, key, sid, name: myName, ...entry, mic: media.has('audio'), cam: media.has('video') }),
+    hello: () => ({ id: sessionId, role, key, sid, name: myName, ...entry, ...mediaState() }),
     onMessage,
     onStatus(ok) {
       online = ok;
@@ -177,6 +246,8 @@ async function enter() {
         ended: ['A sessão terminou', isHost
           ? 'O campo ficou guardado no seu painel. Pode exportá-lo ou continuar noutro dia.'
           : 'Reserve um momento para si antes de voltar ao dia.'],
+        cancelled: ['Esta sessão foi cancelada', 'Se quiser marcar outra, escolha uma hora na página de marcação.'],
+        moved: ['Esta sessão vai mudar de hora', 'O terapeuta ainda não confirmou a hora nova. Quando confirmar, recebe um email, e esta ligação volta a funcionar.'],
         refused: ['O terapeuta não autorizou a entrada', 'Se achar que foi engano, fale com o seu terapeuta e abra o convite outra vez.'],
         expelled: ['Já não está nesta sessão', 'O terapeuta terminou a sua participação. Se precisar de voltar, fale primeiro com ele.'],
         full: ['Há demasiados pedidos de entrada', 'Espere um pouco e abra o convite outra vez.'],
@@ -185,6 +256,8 @@ async function enter() {
         invalid: ['Este convite não é válido', 'Confirme se copiou a ligação completa ou peça outra ao seu terapeuta.'],
       };
       if (reason === 'expelled' || reason === 'refused') sessionStorage.removeItem(passKey);
+      ended = reason === 'ended';
+      if (isHost) announce([]);
       showNotice(...(texts[reason] ?? texts.invalid));
     },
   });
@@ -237,6 +310,7 @@ function renderPeer() {
   document.body.classList.toggle('peer-cam', live && peer.cam);
   $('peerName').textContent = peer?.name ?? '';
   $('peerMuted').hidden = !peer || peer.mic;
+  $('peerMuted').textContent = isHost && peer?.blocked ? 'microfone bloqueado' : 'sem som';
   const elsewhere = outside && !(live && peer.cam);
   $('outsideOpen').hidden = !elsewhere;
   document.body.classList.toggle('call-elsewhere', !!elsewhere);
@@ -246,7 +320,7 @@ function renderPeer() {
     ? `À espera do ${peerWord}`
     : callFailures >= 2 && !live
       ? `O vídeo não passa nesta rede. ${isHost ? 'Use o chat ou outra app, no menu Mais.' : 'Use o chat para falar com o terapeuta.'}`
-      : !live ? 'A ligar o vídeo…' : 'Câmara desligada';
+      : !live && peer.cam ? 'A ligar o vídeo…' : 'Câmara desligada';
 }
 
 // ---------- Grupo: representantes e observadores ----------
@@ -264,7 +338,8 @@ function dropExtra(sid) {
 }
 
 /** Entre duas pessoas, só uma propõe a chamada: o terapeuta, depois o cliente, depois a ordem dos números. */
-const proposes = (p) => isHost || (role === 'guest' ? true : p.part !== 'guest' && sid < p.sid);
+const isClient = (p) => p.part === 'guest' || p.part === 'pair';
+const proposes = (p) => isHost || (role === 'guest' ? p.part !== 'guest' : !isClient(p) && sid < p.sid);
 
 function addExtra(p) {
   const tile = document.createElement('div');
@@ -297,7 +372,7 @@ function renderTiles() {
   for (const p of group) {
     const x = extras.get(p.sid);
     if (!x) continue;
-    const does = p.part === 'guest' ? 'cliente' : p.part === 'obs' ? 'observa' : p.stands ? placeName(p.stands) : 'representa';
+    const does = p.part === 'guest' ? 'cliente' : p.part === 'pair' ? 'com o cliente' : p.part === 'obs' ? 'observa' : p.stands ? placeName(p.stands) : 'representa';
     x.tile.classList.toggle('on', x.live && p.cam);
     x.text.textContent = `${p.name}${p.name.toLowerCase() === does ? '' : ` (${does})`}${p.part !== 'obs' && !p.mic ? ', sem som' : ''}`;
   }
@@ -318,7 +393,7 @@ function setGroup(list) {
   for (const p of rest) if (!extras.has(p.sid)) addExtra(p);
   call.setGroup(rest.length > 0);
   if (!isHost || known.size) {
-    for (const p of rest) if (p.part !== 'guest' && !known.has(p.pid) && me !== null) toast(`${p.name} entrou no grupo.`);
+    for (const p of rest) if (p.part !== 'guest' && !known.has(p.pid) && me !== null) toast(`${p.name} entrou ${p.part === 'pair' ? 'na sessão' : 'no grupo'}.`);
   }
   if (now && inGroup) {
     document.body.dataset.part = now.part;
@@ -339,9 +414,11 @@ function renderGroupDialog() {
   const people = group.filter((p) => p.part !== 'guest');
   const make = (tag, props, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children); return n; };
   $('groupList').replaceChildren(...people.map((p) => {
-    const part = make('select', { onchange: (e) => net.send({ t: 'part', pid: p.pid, part: e.target.value }) }, new Option('Representa', 'rep'), new Option('Observa', 'obs'));
-    part.value = p.part;
-    part.setAttribute('aria-label', `Papel de ${p.name}`);
+    const part = p.part === 'pair' ? make('span', { textContent: 'com o cliente' }) : make('select', { onchange: (e) => net.send({ t: 'part', pid: p.pid, part: e.target.value }) }, new Option('Representa', 'rep'), new Option('Observa', 'obs'));
+    if (p.part !== 'pair') {
+      part.value = p.part;
+      part.setAttribute('aria-label', `Papel de ${p.name}`);
+    }
     const out = make('button', { type: 'button', className: 'plain danger', textContent: 'Retirar', onclick: () => net.send({ t: 'expel', pid: p.pid }) });
     out.setAttribute('aria-label', `Retirar ${p.name}`);
     return make('li', {}, make('span', {}, make('strong', { textContent: p.name }), p.stands ? ` no lugar de ${placeName(p.stands)}` : ''), part, out);
@@ -385,7 +462,14 @@ function setVeil(next) {
   $('veilTitle').textContent = byClient ? 'Estamos parados' : 'O campo está escondido';
   $('veilText').textContent = !byClient ? 'O terapeuta tapou o campo por um momento.'
     : wantsStop ? 'Fez bem em dizer. O campo ficou tapado e nada se move.' : `${next.name} pediu para parar. O campo ficou tapado e nada se move.`;
-  $('veilBarText').textContent = byClient ? `${next.name} pediu para parar. Fique com a pessoa. Só você vê o campo.` : 'Só você vê o campo.';
+  // Só quem pediu para parar diz que já pode continuar.
+  $('ready').hidden = !byClient || next.pid !== me;
+  $('ready').setAttribute('aria-pressed', String(!!next?.ready));
+  $('ready').textContent = next?.ready ? 'Afinal, ainda não' : 'Podemos continuar';
+  if (byClient && next.ready && next.pid === me) $('veilText').textContent = 'O terapeuta já sabe que pode continuar. O campo volta quando ele o mostrar.';
+  $('veilBarText').textContent = byClient && next.ready ? `${next.name} diz que podem continuar. Mostre o campo quando fizer sentido.`
+    : byClient ? `${next.name} pediu para parar. Fique com a pessoa. Só você vê o campo.` : 'Só você vê o campo.';
+  if (isHost && next?.ready && !was?.ready) toast(`${next.name} diz que podem continuar.`);
   $('veilBar').classList.toggle('asked', byClient);
   if (isHost && !practising) store({ veil: next });
   if (!!was !== !!next) {
@@ -400,6 +484,9 @@ $('stop').addEventListener('click', () => {
   wantsStop = true;
   setVeil({ by: 'guest', name: myName });
   if (!net.send({ t: 'stop' })) toast('Sem ligação ao servidor. Diga ao terapeuta de viva voz, ou pelo telefone.');
+});
+$('ready').addEventListener('click', () => {
+  if (!net.send({ t: 'ready', on: !veil?.ready })) toast('Sem ligação ao servidor. Diga ao terapeuta de viva voz.');
 });
 $('hide').addEventListener('click', () => { closeSheets(); net.send({ t: 'veil', on: !veil }); });
 $('veilOff').addEventListener('click', () => net.send({ t: 'veil', on: false }));
@@ -437,6 +524,7 @@ function setOutside(url) {
     toast(`A chamada passou para o ${appName(next)}. Toque em “Abrir chamada” e volte a esta página para ver o campo.`);
   } else toast('A chamada voltou a esta página. Ligue o microfone e a câmara.');
   if (isHost) store({ outside });
+  else { entry.elsewhere = !!outside; keepEntry(); }
   renderPeer();
 }
 $('outside').addEventListener('click', () => {
@@ -462,11 +550,16 @@ $('outsideStop').addEventListener('click', () => {
 
 let counter = 0;
 const lastSent = new Map();
+/** Figuras movidas ou postas aqui que o servidor ainda não devolveu. */
+const unconfirmed = new Set();
 
 function onMessage(m) {
   switch (m.t) {
     case 'waiting':
       $('waitRoom').hidden = false;
+      $('waitText').textContent = m.ready
+        ? 'O terapeuta já foi avisado e vai deixar entrar assim que puder. Mantenha esta página aberta.'
+        : 'O terapeuta ainda não chegou. É avisado assim que abrir o site. Mantenha esta página aberta.';
       $('session').hidden = true;
       $('offline').hidden = true;
       break;
@@ -478,7 +571,7 @@ function onMessage(m) {
       call.setIce(m.ice);
       if (m.ticket) {
         entry.ticket = m.ticket;
-        try { sessionStorage.setItem(passKey, JSON.stringify(entry)); } catch { /* sem armazenamento */ }
+        keepEntry();
       }
       if (m.guestPath) {
         guestLink = location.origin + m.guestPath;
@@ -487,7 +580,7 @@ function onMessage(m) {
       }
       const saved = isHost && m.fresh && !practising ? readSession(sessionId) : null;
       applyState(saved ? { ...m, objects: saved.objects, guestCanMove: saved.guestCanMove !== false } : m);
-      if (saved) net.send({ t: 'restore', objects: saved.objects, guestCanMove: saved.guestCanMove, expelled: saved.expelled, outside: saved.outside, parts: saved.parts, veil: saved.veil });
+      if (saved) net.send({ t: 'restore', objects: saved.objects, guestCanMove: saved.guestCanMove, expelled: saved.expelled, outside: saved.outside, parts: saved.parts, veil: saved.veil, startedAt: saved.startedAt, minutes: saved.minutes });
       else {
         setOutside(m.outside);
         // O pedido para parar pode ter-se perdido com a ligação.
@@ -497,17 +590,24 @@ function onMessage(m) {
       chat.history(m.chat);
       setPeer(m.peer);
       setGroup(m.group ?? []);
-      net.send({ t: 'media', mic: media.has('audio'), cam: media.has('video') });
+      net.send({ t: 'media', ...mediaState() });
+      if (unconfirmed.size) toast('A ligação voltou. O que moveu sem rede não chegou ao outro lado: confirme o campo.');
+      unconfirmed.clear();
+      if (role === 'guest' && $('resumeCode').value.trim()) {
+        net.send({ t: 'resume', code: $('resumeCode').value });
+        $('resumeCode').value = '';
+      }
       if (isHost && !m.peer && !invited && !practising) openInvite();
       break;
     }
     case 'state': applyState(m); break;
-    case 'add': field.upsert(m.obj); canUndo = true; changed(); break;
+    case 'add': if (m.by === sid) unconfirmed.delete(m.obj.id); field.upsert(m.obj); canUndo = true; changed(); break;
     case 'del': field.remove(m.id); canUndo = true; changed(); break;
     case 'upd': {
       canUndo = true;
       const obj = field.get(m.id);
       const old = m.by === sid && m.n !== lastSent.get(m.id);
+      if (m.by === sid && !old) unconfirmed.delete(m.id);
       if (obj && !old && field.dragging() !== m.id) {
         field.upsert({ ...obj, ...m.p });
         if (m.by !== sid && field.selected() === m.id) renderPanel();
@@ -517,7 +617,7 @@ function onMessage(m) {
     }
     case 'sel': field.setPeerSelection(m.id); break;
     case 'peer': setPeer(m.peer); break;
-    case 'media': if (peer) Object.assign(peer, { mic: m.mic, cam: m.cam }); renderPeer(); break;
+    case 'media': if (peer) Object.assign(peer, { mic: m.mic, cam: m.cam, blocked: m.blocked }); renderPeer(); break;
     case 'chat': chat.add(m.msg, true); break;
     case 'outside': setOutside(m.url); break;
     case 'group': setGroup(m.list); break;
@@ -527,7 +627,23 @@ function onMessage(m) {
       else extras.get(m.from)?.call.receive(m.d);
       break;
     case 'people': renderPeople(m); break;
-    case 'ended': if (isHost) { save(); store({ ended: true }); } break;
+    case 'clock':
+      clock = m;
+      if (!practising) store({ startedAt: m.startedAt, minutes: m.minutes });
+      renderClock();
+      break;
+    case 'code': showCode(m.code); break;
+    case 'resumed':
+      toast(!m.ok ? practising ? 'Este código não está completo ou não é da prática. Os das sessões com clientes só abrem no site das sessões.' : 'Este código não está completo ou não é deste site.'
+        : m.asked ? 'O campo já tem figuras. O terapeuta vai decidir se monta o do código.'
+        : `O campo voltou a ficar como em ${dayText(m.at)}.`);
+      break;
+    case 'resumeAsk':
+      askedCode = m.code;
+      $('askCodeText').textContent = `${m.name} trouxe um código de ${dayText(m.at)}. O campo atual sai, mas pode recuperá-lo em Anular.`;
+      if (!$('askCodeDialog').open) $('askCodeDialog').showModal();
+      break;
+    case 'ended': lastCode = m.code ?? ''; if (isHost) { save(); store({ ended: true }); } break;
   }
 }
 
@@ -583,6 +699,7 @@ function save() {
 
 function renderPeople({ waiting, guest, expelled, parts }) {
   store({ expelled, parts });
+  announce(waiting);
   guestPid = guest?.pid ?? null;
   if (waiting.length && $('inviteDialog').open) $('inviteDialog').close();
   $('knock').hidden = !waiting.length;
@@ -591,7 +708,7 @@ function renderPeople({ waiting, guest, expelled, parts }) {
     const text = document.createElement('p');
     const name = document.createElement('strong');
     name.textContent = p.name;
-    text.append(name, p.group ? ' quer entrar no grupo' : guest ? ' quer entrar, mas já há um cliente na sessão' : ' quer entrar');
+    text.append(name, p.group ? ' quer entrar no grupo' : guest ? ` também quer entrar. Autorize só se vier com ${guest.name}.` : ' quer entrar');
     const make = (label, className, t, part) => {
       const b = document.createElement('button');
       Object.assign(b, { type: 'button', textContent: label, className, onclick: () => net.send({ t, pid: p.pid, part }) });
@@ -601,8 +718,7 @@ function renderPeople({ waiting, guest, expelled, parts }) {
       row.append(text, make('Recusar', 'plain', 'refuse'), make('Só observa', 'plain', 'admit', 'obs'), make('Representa', 'primary', 'admit', 'rep'));
       return row;
     }
-    const yes = make('Autorizar', 'primary', 'admit');
-    yes.disabled = !!guest;
+    const yes = guest ? make('Entram juntos', 'primary', 'admit', 'pair') : make('Autorizar', 'primary', 'admit');
     row.append(text, make('Recusar', 'plain', 'refuse'), yes);
     return row;
   }));
@@ -639,6 +755,7 @@ function flushPatches() {
   sendTimer = null;
   for (const [id, p] of queued) {
     lastSent.set(id, ++counter);
+    if (!practising) unconfirmed.add(id);
     net.send({ t: 'upd', id, p, n: counter });
   }
   queued.clear();
@@ -659,19 +776,35 @@ function startPlacing(label, kind, color) {
   closeSheets();
   $('placeText').textContent = `Toque no campo para colocar ${label || KINDS[kind].name}. Arraste para escolher a direção.`;
   $('placeBar').hidden = false;
+  renderControls();
+  $('placeCentre').focus({ preventScroll: true });
 }
 function stopPlacing() {
   placing = null;
   field.setPlacing(null);
   $('placeBar').hidden = true;
+  renderControls();
 }
 function place(at) {
   const obj = { id: newId(), pose: 'pe', field: 0.5, ...placing, ...at };
   stopPlacing();
   if (!net.send({ t: 'add', obj })) return;
+  if (!practising) unconfirmed.add(obj.id);
   field.upsert(obj);
   field.select(obj.id);
 }
+/** Põe no centro, ou no lugar livre mais próximo dele. Para quem usa o teclado. */
+function placeAtCentre() {
+  const list = field.list();
+  for (let i = 0; i < 60; i++) {
+    const r = 0.5 * Math.sqrt(i);
+    const spot = { x: r * Math.cos(i * 2.4), z: r * Math.sin(i * 2.4) };
+    if (i < 59 && list.some((o) => Math.hypot(o.x - spot.x, o.z - spot.z) < 0.9)) continue;
+    place({ ...spot, a: 0 });
+    return $('field').focus();
+  }
+}
+$('placeCentre').addEventListener('click', placeAtCentre);
 $('placeCancel').addEventListener('click', stopPlacing);
 
 // ---------- Painel "Colocar" ----------
@@ -693,17 +826,17 @@ const ICONS = {
   muro: '<path d="M3 6h8v4H3zM13 6h8v4h-8zM3 16h8v4H3zM13 16h8v4h-8zM7 11h10v4H7z"/>',
   porta: '<path d="M6 3h12v18H6z"/>',
 };
-const icon = (kind) => {
+const icon = (kind, color = KINDS[kind].color) => {
   const span = document.createElement('span');
   span.className = 'fig';
-  span.style.color = KINDS[kind].color;
+  span.style.color = color;
   span.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[kind]}</svg>`;
   return span;
 };
-const button = (text, kind) => {
+const button = (text, kind, color) => {
   const b = document.createElement('button');
   b.type = 'button';
-  b.append(icon(kind), text);
+  b.append(icon(kind, color), text);
   return b;
 };
 
@@ -713,7 +846,7 @@ for (const group of PRESETS) {
   const box = document.createElement('div');
   box.className = 'choices';
   for (const [label, kind, text = label, color = undefined] of group.items) {
-    const b = button(text, kind);
+    const b = button(text, kind, color ?? (label === 'Cliente' ? CLIENT_COLOR : undefined));
     b.addEventListener('click', () => startPlacing(label, kind, color));
     box.append(b);
   }
@@ -918,6 +1051,8 @@ function startPractice() {
   $('tabNow').disabled = !exercise.revealed;
   $('tabCase').textContent = lesson ? 'Lição' : practiceCase ? 'Caso' : 'Estudo';
   $('restart').hidden = !practiceCase || !!lesson;
+  // Num caso o campo é o do caso: os códigos ficam para o campo livre.
+  for (const id of ['codeTitle', 'getCode', 'useCode']) $(id).hidden = !!practiceCase;
   net = connectLocal({
     sid, onMessage, objects: practiceCase ? first : study?.objects ?? [],
     onStatus(ok) { online = ok; renderStatus(); renderControls(); },
@@ -1020,6 +1155,64 @@ $('exportStudy').addEventListener('click', () => {
   else toast('O estudo ainda está vazio. Coloque alguém no campo primeiro.');
 });
 
+// ---------- Relógio, só para o terapeuta ----------
+
+const LENGTHS = [30, 45, 50, 60, 75, 90, 120];
+const WARN_MINUTES = 10;
+let clock = { startedAt: null, endsAt: null, minutes: 60 };
+let warned = null;
+function renderClock() {
+  const { startedAt, endsAt, minutes } = clock;
+  $('duration').replaceChildren(...[...new Set([...LENGTHS, minutes])].sort((a, b) => a - b).map((n) => new Option(`${n} minutos`, n, false, n === minutes)));
+  tickClock();
+  $('clock').hidden = !startedAt || !endsAt;
+}
+function tickClock() {
+  const { startedAt, endsAt } = clock;
+  if (!startedAt) return;
+  const left = Math.ceil((endsAt - Date.now()) / 60000);
+  $('clock').textContent = left > 0 ? `${left === 1 ? 'Falta' : 'Faltam'} ${left} min` : left > -1 ? 'Chegou a hora' : `Passam ${-left} min`;
+  $('clock').classList.toggle('soon', left <= WARN_MINUTES);
+  // Um aviso por hora de fim: mudar a duração volta a avisar.
+  if (left <= WARN_MINUTES && left > 0 && warned !== endsAt) {
+    warned = endsAt;
+    toast(`${left === 1 ? 'Falta 1 minuto' : `Faltam ${left} minutos`}. É altura de ir fechando.`);
+  }
+}
+setInterval(tickClock, 5000);
+$('duration').addEventListener('change', (e) => net.send({ t: 'duration', minutes: Number(e.target.value) }));
+
+// ---------- Código para continuar noutro dia ----------
+
+let askedCode = '';
+const dayText = (ms) => new Date(ms).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' });
+function showCode(code) {
+  lastCode = code;
+  if (isHost && $('codeDialog').open) return void ($('codeValue').value = code);
+  $('codeValue').value = code;
+  $('codeNote').textContent = '';
+  $('codeText').textContent = practising
+    ? 'Leva o campo tal como está agora, sem as notas. Serve para o abrir noutro aparelho, noutro dia ou numa sessão. Não vai cifrado: quem o tiver pode ler os nomes, por isso use nomes inventados.'
+    : isHost
+    ? 'Leva o campo tal como está agora. Os nomes vão cifrados: só este site o abre. Este site não guarda nenhuma cópia.'
+    : 'Guarde este código. Na próxima sessão, cole-o ao entrar e o campo volta a ficar como está agora.';
+  if (!$('codeDialog').open) $('codeDialog').showModal();
+}
+$('getCode').addEventListener('click', () => { closeSheets(); net.send({ t: 'code' }); });
+$('codeCopy').addEventListener('click', () => copyText($('codeValue').value, $('codeNote'), $('codeValue')));
+$('codeShare').addEventListener('click', () => {
+  $('codeNote').textContent = !peer ? 'O cliente não está na sessão. Copie o código e envie-lho.'
+    : net.send({ t: 'code', share: true }) ? 'O cliente tem agora o código no ecrã.' : 'Sem ligação. Tente de novo dentro de momentos.';
+});
+$('useCode').addEventListener('click', () => { closeSheets(); $('useCodeValue').value = ''; $('useCodeDialog').showModal(); });
+$('useCodeClose').addEventListener('click', () => $('useCodeDialog').close());
+$('useCodeForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (net.send({ t: 'resume', code: $('useCodeValue').value })) $('useCodeDialog').close();
+  else toast('Sem ligação ao servidor. Tente de novo dentro de momentos.');
+});
+$('askCodeYes').addEventListener('click', () => net.send({ t: 'resume', code: askedCode }));
+
 // ---------- Modo silencioso e comparação de imagens ----------
 
 $('quiet').checked = quietMode.get();
@@ -1095,8 +1288,8 @@ $('clear').addEventListener('click', () => {
   toast('Campo limpo. Pode anular para o recuperar.');
 });
 $('invite').addEventListener('click', openInvite);
-$('leave').addEventListener('click', () => { closeSheets(); $(isHost ? 'endDialog' : 'leaveDialog').showModal(); });
-$('endYes').addEventListener('click', () => { if (!net.send({ t: 'end' })) toast('Sem ligação ao servidor. Tente de novo dentro de momentos.'); });
+$('leave').addEventListener('click', () => { closeSheets(); $('endCodeRow').hidden = !field.list().length; $(isHost ? 'endDialog' : 'leaveDialog').showModal(); });
+$('endYes').addEventListener('click', () => { if (!net.send({ t: 'end', code: $('endCode').checked })) toast('Sem ligação ao servidor. Tente de novo dentro de momentos.'); });
 $('leaveYes').addEventListener('click', () => {
   leave();
   showNotice('Saiu da sessão', 'Pode voltar a entrar com a mesma ligação enquanto a sessão estiver aberta.');
@@ -1128,7 +1321,8 @@ function renderControls() {
   $('add').disabled = !canMove();
   $('undo').disabled = !canMove() || !canUndo;
   $('guestMoves').checked = guestCanMove;
-  $('clear').disabled = !list.length;
+  $('clear').disabled = $('getCode').disabled = !list.length;
+  if (!practising) $('useCode').hidden = inGroup;
   $('expel').disabled = !guestPid;
 }
 
@@ -1152,6 +1346,12 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return void (canMove() && net.send({ t: 'undo' })); }
+  // Na barra de colocar, Enter já aciona o botão que tem o foco.
+  if (placing && e.key === 'Enter' && !e.repeat && !e.target.closest('button')) { e.preventDefault(); return placeAtCentre(); }
+  if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && field.list().length) {
+    const list = field.list();
+    return field.select(list[(list.findIndex((x) => x.id === field.selected()) + 1) % list.length].id);
+  }
   const o = field.get(field.selected());
   if (!o || !canMove(o.id) || e.ctrlKey || e.metaKey) return;
   const step = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, -0.15], ArrowDown: [0, 0.15] }[e.key];

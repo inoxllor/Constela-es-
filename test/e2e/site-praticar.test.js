@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPages } from './apoio-pages.js';
 
-test('praticar no GitHub Pages, no telemóvel', { timeout: 100000 }, async (t) => {
+test('praticar no GitHub Pages, no telemóvel', { timeout: 120000 }, async (t) => {
   const { site, page, shot, clean } = await openPages(t);
 
   // Abre sem código de entrada e o tutorial reconhece os passos
@@ -66,9 +66,43 @@ test('praticar no GitHub Pages, no telemóvel', { timeout: 100000 }, async (t) =
   await page.tap('#field', { position: { x: 200, y: 300 } });
   await page.waitForFunction(() => window.__sessao.field.list().length === 1);
   await page.tap('#deselect');
+  // Com o teclado, ao centro
+  await page.tap('#add');
+  await page.tap('#presets button:text-is("Pai")');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__sessao.field.list().length === 2);
+  await page.tap('#deselect');
+  // O código leva o campo para outro estudo
+  await page.tap('#more');
+  await shot('github-menu');
+  await page.tap('#getCode');
+  await page.waitForSelector('#codeDialog[open]');
+  assert.equal(await page.isVisible('#codeShare'), false);
+  await shot('github-codigo');
+  const code = await page.inputValue('#codeValue');
+  await page.tap('#codeDialog >> text=Fechar');
+  await page.tap('#more');
+  await page.tap('#clear');
+  await page.waitForFunction(() => window.__sessao.field.list().length === 0);
+  await page.tap('#more');
+  await page.tap('#useCode');
+  await page.fill('#useCodeValue', code);
+  await page.tap('#useCodeForm >> text=Montar o campo');
+  await page.waitForFunction(() => window.__sessao.field.list().length === 2);
+  await page.goto(site);
+  await page.tap('#useCode');
+  await page.fill('#codeValue', 'errado');
+  await page.tap('#codeForm >> text=Montar o campo');
+  await page.waitForSelector('#codeNote >> text=não está completo');
+  await shot('github-usar-codigo');
+  await page.fill('#codeValue', code);
+  await page.tap('#codeForm >> text=Montar o campo');
+  await page.waitForSelector('#caseBox');
+  await page.waitForFunction(() => window.__sessao?.field.list().map((o) => o.label).sort().join() === 'Mãe,Pai');
+  await page.tap('#hintsClose');
   await page.tap('#more');
   await page.tap('#leavePractice');
-  await page.waitForSelector('#studies >> text=1 representante');
+  await page.waitForSelector('#studies >> text=2 representantes');
   await shot('github-inicio');
 
   await page.waitForSelector('#start >> text=Estudo: sem nome');

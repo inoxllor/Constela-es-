@@ -1,4 +1,5 @@
 import { map } from './mapa.js';
+import { announce } from './som.js';
 import {
   allSessions, ask, createSession, exportSession, guestLink, hostPath, importSession, isExpired, removeSession, saveSession, token,
 } from './store.js';
@@ -37,6 +38,20 @@ $('file').addEventListener('change', () => run(async () => {
   say(`“${s.name || 'Sessão sem nome'}” foi importada. Já pode entrar e enviar o convite.`);
 }));
 
+$('resume').addEventListener('click', () => { $('resumeNote').textContent = ''; $('resumeDialog').showModal(); });
+$('resumeClose').addEventListener('click', () => $('resumeDialog').close());
+$('resumeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const { objects } = await ask('/api/continuar', { code: $('resumeCode').value });
+    location.href = hostPath(await createSession({ name: $('newName').value.trim(), objects }));
+  } catch (err) {
+    if (err.status === 401) return leave();
+    $('resumeNote').textContent = err instanceof TypeError ? 'Sem ligação ao servidor. Tente de novo.' : err.message;
+  }
+});
+if (token.get()) ask('/api/eu').then(({ owner }) => { $('agenda').hidden = !owner; }).catch(() => {});
+
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
@@ -71,11 +86,9 @@ function people(s, state) {
           button('Representa', 'primary', () => act(s, 'admit', p.pid, 'rep')))));
       continue;
     }
-    const admit = button('Autorizar', 'primary', () => act(s, 'admit', p.pid));
-    admit.disabled = !!state.guest;
-    if (state.guest) admit.title = 'Só pode estar um cliente de cada vez na sessão.';
+    const admit = button(state.guest ? 'Entram juntos' : 'Autorizar', 'primary', () => act(s, 'admit', p.pid, state.guest ? 'pair' : undefined));
     box.append(el('div', { className: 'person asks' },
-      el('span', {}, el('strong', { textContent: p.name }), ' quer entrar'),
+      el('span', {}, el('strong', { textContent: p.name }), state.guest ? ` também quer entrar. Autorize só se vier com ${state.guest.name}.` : ' quer entrar'),
       el('span', {}, button('Recusar', 'plain', () => act(s, 'refuse', p.pid)), admit)));
   }
   if (state?.guest) {
@@ -85,7 +98,7 @@ function people(s, state) {
   }
   for (const p of state?.group ?? []) {
     box.append(el('div', { className: 'person' },
-      el('span', {}, el('strong', { textContent: p.name }), p.part === 'rep' ? ' está no grupo e representa' : ' está no grupo e observa'),
+      el('span', {}, el('strong', { textContent: p.name }), p.part === 'pair' ? ' está na sessão com o cliente' : p.part === 'rep' ? ' está no grupo e representa' : ' está no grupo e observa'),
       button('Retirar', 'plain danger', () => act(s, 'expel', p.pid))));
   }
   return box;
@@ -143,10 +156,10 @@ function render() {
 }
 
 async function poll() {
-  if (document.visibilityState !== 'visible') return;
   try {
-    const { sessions } = await ask('/api/estado', { ids: allSessions().filter((s) => !s.ended && !isExpired(s)).map((s) => s.id) });
+    const { sessions } = await ask('/api/estado', { ids: allSessions().filter((s) => !s.ended && !isExpired(s)).map((s) => s.id), away: document.visibilityState !== 'visible' });
     states = sessions;
+    announce(Object.values(states).flatMap((x) => x.waiting ?? []));
     render();
   } catch (err) {
     if (err.status === 401) leave();

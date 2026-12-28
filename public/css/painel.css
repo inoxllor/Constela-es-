@@ -35,3 +35,8 @@ dialog h2 { font-size: 1.625rem; }
 .top nav { display: flex; }
 .reading { max-width: 44rem; }
 @media (min-width: 800px) { .reading .base-tools { grid-template-columns: 1fr 15rem auto; } }
+:is(#resumeForm, #codeForm) { display: grid; gap: 0.875rem; }
+:is(#resumeForm, #codeForm) label { font-weight: 700; margin-bottom: -0.5rem; }
+:is(#resumeForm, #codeForm) textarea { width: 100%; padding: 0.5rem 0.75rem; font: inherit; color: inherit; background: #fff; border: 1px solid #7f938c; border-radius: 10px; resize: vertical; }
+#resumeCode { width: 100%; padding: 0.5rem 0.875rem; font: inherit; overflow-wrap: anywhere; color: inherit; background: #fff; border: 1px solid #7f938c; border-radius: 10px; }
+@media (min-width: 800px) { .new { grid-template-columns: minmax(0, 24rem) auto auto auto; } }

@@ -54,7 +54,8 @@ test('expulsar, pausar, exportar, importar e continuar', { timeout: 120000 }, as
   await host.setInputFiles('#file', path);
   await host.waitForSelector('text=foi importada');
   await host.click('a:text-is("Entrar")');
-  await host.click('text=Entrar na sessão');
+  await host.click('#enter');
+  await host.click('text=Entrar sem som');
   await until(host, () => window.__sessao.field?.list().length === 2);
   assert.deepEqual(await objects(host), saved);
   assert.deepEqual(errors, []);

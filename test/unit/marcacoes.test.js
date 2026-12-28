@@ -149,13 +149,48 @@ const reminders = async (store) => {
   assert.equal(cleanBusiness({ ...BUSINESS, prepare: '' }).prepare, '', 'o terapeuta pode desligar');
   assert.ok(cleanBusiness(BUSINESS).prepare);
 };
+const moving = async (store) => {
+  let t = Date.parse('2027-02-01T10:00:00Z');
+  const sent = [];
+  const links = {
+    site: () => 's', agenda: () => 'a', booking: (id) => `marcacao-${id}`, newSession: (start) => `s-${start}`,
+    lasts: (id, until) => Number(id.slice(2)) + 30 * 24 * HOUR > until, session: (id) => ({ guestUrl: `convite-${id}` }),
+  };
+  const bookings = createBookings({ store, links, now: () => t, mail: async (m) => { sent.push(m); } });
+  await bookings.save(BUSINESS);
+  const { days } = await bookings.slots('ind');
+  const [a, b] = [days[2].slots[0], days[4].slots[0]];
+  for (const [start, email] of [[a, 'rita@exemplo.pt'], [b, 'gil@exemplo.pt']]) await bookings.request({ service: 'ind', start, name: 'X', email, consent: true });
+  const { id } = (await bookings.list()).bookings.find((x) => x.email === 'rita@exemplo.pt');
+  const sessionId = (await bookings.act(id, 'confirmar')).booking.sessionId;
+  assert.equal((await bookings.view(id)).session, null, 'a ligação só aparece no dia');
+  assert.equal((await bookings.forSession(sessionId)).status, 'confirmada');
+
+  // Meia hora depois também serve, embora toque na hora que é sua
+  const free = (await bookings.slotsToMove(id)).days.flatMap((d) => d.slots);
+  assert.ok(free.includes(a + HOUR / 2) && !free.includes(a) && !free.includes(b));
+  await assert.rejects(bookings.moveByClient(id, b), /ocupada/);
+  await assert.rejects(bookings.moveByClient(id, a), /ocupada/);
+  assert.equal((await bookings.moveByClient(id, a + HOUR / 2)).status, 'pedido');
+  assert.deepEqual(sent.slice(-2).map((m) => m.subject).sort(), ['Pediu outra hora', 'Um cliente pediu outra hora']);
+  assert.equal((await bookings.forSession(sessionId)).status, 'pedido');
+  assert.equal((await bookings.act(id, 'confirmar')).booking.sessionId, sessionId, 'a mesma ligação');
+  t = a - 2 * HOUR;
+  assert.equal((await bookings.view(id)).session, `convite-${sessionId}`);
+  t = a + HOUR;
+  await assert.rejects(bookings.moveByClient(id, b + HOUR), /já não pode/);
+};
+test('o cliente muda a hora e o terapeuta volta a confirmar', () => moving(memoryBookings()));
+
 test('emails da véspera e de dois dias depois', () => reminders(memoryBookings()));
 
 test('do pedido à confirmação e ao cancelamento', (t) => flow(t, memoryBookings()));
 test('as marcações numa base Postgres', { skip: !process.env.TEST_DATABASE_URL }, async (t) => {
   const pool = await openDatabase(process.env.TEST_DATABASE_URL);
   t.after(() => pool.end());
+  await pool.query('drop table if exists marcacoes, negocio');
   await flow(t, postgresBookings(pool));
+  await moving(postgresBookings(pool));
   await reminders(postgresBookings(pool));
 });
 

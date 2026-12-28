@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../../lib/app.js';
 import { openDatabase } from '../../lib/base-dados.js';
+import { memoryBookings } from '../../lib/marcacoes.js';
 import { servicesFromEnv } from '../../lib/servicos.js';
 import { brevoMail, cleanEmail, createAccounts, memoryStore, postgresStore } from '../../lib/contas.js';
 
@@ -68,7 +69,51 @@ test('registar, entrar e recuperar', (t) => flow(t));
 test('o mesmo numa base Postgres', { skip: !process.env.TEST_DATABASE_URL }, async (t) => {
   const pool = await openDatabase(process.env.TEST_DATABASE_URL);
   t.after(() => pool.end());
+  await pool.query('drop table if exists terapeutas');
+  await ownership(postgresStore(pool));
   await flow(t, postgresStore(pool));
+});
+
+const ownership = async (store) => {
+  const sent = [];
+  const make = (owner) => createAccounts({ store, mail: async (m) => { sent.push(m); }, site: 's', owner });
+  const accounts = make();
+  const enter = async (email) => {
+    await accounts.sendCode(email, { create: true });
+    return accounts.enter(email, codeIn(sent.at(-1)));
+  };
+  // Uma conta pedida e nunca usada, por exemplo com o email mal escrito, não conta.
+  await accounts.sendCode('engano@exemplo.pt', { create: true });
+  const first = await enter('dono@exemplo.pt');
+  const other = await enter('colega@exemplo.pt');
+  assert.deepEqual([await accounts.isOwner(first.id), await accounts.isOwner(other.id)], [true, false]);
+  assert.equal(await accounts.isOwner((await enter('engano@exemplo.pt')).id), false, 'quem entra depois não passa a dono');
+  await enter('dono@exemplo.pt');
+  assert.equal(await accounts.isOwner(first.id), true, 'nem com um código novo');
+  const chosen = make(' Colega@exemplo.pt ');
+  assert.deepEqual([await chosen.isOwner(first.id), await chosen.isOwner(other.id)], [false, true]);
+};
+test('o dono é a primeira conta que entrou, ou a indicada', () => ownership(memoryStore()));
+
+test('só o dono vê a agenda', async (t) => {
+  const sent = [];
+  const mail = async (m) => { sent.push(m); };
+  const accounts = createAccounts({ store: memoryStore(), mail, site: 's' });
+  const app = createApp({ ACCESS_CODE: 'raizes', SESSION_SECRET: 'x' }, {}, { accounts, booking: { store: memoryBookings(), mail, site: 's' } });
+  const port = await app.listen(0);
+  t.after(() => app.close());
+  const post = async (path, body) => { const r = await fetch(`http://localhost:${port}${path}`, { method: 'POST', body: JSON.stringify(body) }); return { status: r.status, ...await r.json() }; };
+  const tokens = [];
+  for (const email of ['dono@exemplo.pt', 'colega@exemplo.pt']) {
+    await post('/api/registar', { email, invite: 'raizes' });
+    tokens.push((await post('/api/entrar', { email, code: codeIn(sent.at(-1)) })).token);
+  }
+  assert.deepEqual(await Promise.all(tokens.map(async (token) => (await post('/api/eu', { token })).owner)), [true, false]);
+  for (const [path, body] of [['/api/agenda', {}], ['/api/negocio', {}], ['/api/negocio', { business: { payment: 'outro' } }], ['/api/agenda/acao', { id: 'x', action: 'apagar' }]]) {
+    assert.equal((await post(path, { ...body, token: tokens[1] })).status, 403, path);
+  }
+  assert.equal((await post('/api/agenda', { token: tokens[0] })).status, 200);
+  assert.equal((await post('/api/sessoes', { token: tokens[1] })).status, 200, 'as sessões próprias continuam');
 });
 
 test('a recuperação não revela quem tem conta e tem limites', async (t) => {

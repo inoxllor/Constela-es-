@@ -7,9 +7,15 @@ const GESTURE_MS = 1200;
 const EMPTY_ROOM_MS = 24 * 60 * 60 * 1000;
 const MAX_WAITING = 10;
 const CHAT_KEPT = 200;
+const SESSION_MINUTES = 60;
+const MINUTE = 60 * 1000;
+// Um regresso muito depois é outra sessão: o relógio recomeça.
+const SAME_SESSION_MS = 4 * 60 * MINUTE;
 
 const other = (role) => (role === 'host' ? 'guest' : 'host');
 const PARTS = ['rep', 'obs'];
+/** Quem veio com o cliente, pelo mesmo convite: tem o que o cliente tem. */
+const PAIR = 'pair';
 // O que um representante pode mudar na figura cujo lugar ocupa.
 const REP_KEYS = ['x', 'z', 'a', 'pose'];
 
@@ -24,6 +30,14 @@ class Room {
   /** Quem pediu para entrar: pid -> ligação. */
   waiting = new Map();
   expelled = new Set();
+  /** Até quando o painel do terapeuta está a ver esta sessão. */
+  watchedUntil = 0;
+  /** O que se disse por último a quem espera. */
+  toldReady = null;
+  /** Quando o cliente entrou, quanto dura a sessão e, se foi marcada, a hora de início. */
+  startedAt = null;
+  minutes = SESSION_MINUTES;
+  planned = null;
   /** Mensagens escritas, para quem perder a ligação e voltar. Só em memória. */
   chat = [];
   chatPid = null;
@@ -66,7 +80,28 @@ class Room {
     ];
   }
 
+  /** O terapeuta está na sessão ou com o painel aberto. */
+  isWatched(t) { return !!this.members.host || this.watchedUntil > t; }
+
+  /** Diz a quem espera se o terapeuta já pode ver o pedido, só quando isso muda. */
+  tellWaiting(t) {
+    const ready = this.isWatched(t);
+    if (ready === this.toldReady) return;
+    this.toldReady = ready;
+    for (const m of this.waiting.values()) m.send({ t: 'waiting', ready });
+  }
+
   tellGroup() { this.all({ t: 'group', list: this.groupList() }); }
+
+  /** O relógio, só para o terapeuta. Uma sessão marcada acaba à hora marcada, mesmo que comece tarde. */
+  clock() {
+    if (!this.startedAt) return { startedAt: null, endsAt: null, minutes: this.minutes };
+    const length = this.minutes * MINUTE;
+    const onTime = this.planned && this.startedAt < this.planned + length && this.startedAt > this.planned - length;
+    return { startedAt: this.startedAt, endsAt: (onTime ? this.planned : this.startedAt) + length, minutes: this.minutes };
+  }
+
+  tellClock() { this.send('host', { t: 'clock', ...this.clock() }); }
 
   tellPeople() { this.send('host', { t: 'people', ...this.people() }); }
 
@@ -85,6 +120,12 @@ class Room {
   others(msg) {
     this.send('guest', msg);
     for (const m of this.group.values()) m.send(msg);
+  }
+
+  /** O cliente e quem veio com ele, sem o grupo. */
+  clients(msg) {
+    this.send('guest', msg);
+    for (const [pid, m] of this.group) if (this.parts.get(pid).part === PAIR) m.send(msg);
   }
 
   bySid(sid) { return [this.members.host, this.members.guest, ...this.group.values()].find((m) => m && m.sid === sid); }
@@ -111,7 +152,8 @@ class Room {
   }
 }
 
-export function createRooms({ now = Date.now } = {}) {
+/** @param resume cria e abre códigos para continuar noutro dia (lib/continuar.js ou codigo.js, no modo Praticar) */
+export function createRooms({ now = Date.now, resume = null } = {}) {
   const rooms = new Map();
   const ended = new Set();
 
@@ -175,7 +217,7 @@ export function createRooms({ now = Date.now } = {}) {
     /** Muda entre representante e observador, ou o lugar que alguém ocupa. */
     part(room, m) {
       const who = room.parts.get(m.pid);
-      if (!who) return;
+      if (!who || who.part === PAIR) return;
       if (PARTS.includes(m.part)) who.part = m.part;
       if (who.part === 'obs') {
         who.stands = null;
@@ -188,6 +230,11 @@ export function createRooms({ now = Date.now } = {}) {
       }
       room.tellGroup();
       room.tellPeople();
+    },
+    duration(room, m) {
+      if (!(m.minutes >= 15 && m.minutes <= 240)) return;
+      room.minutes = Math.round(m.minutes);
+      room.tellClock();
     },
     /** O terapeuta esconde ou volta a mostrar o campo. */
     veil(room, m) {
@@ -235,22 +282,39 @@ export function createRooms({ now = Date.now } = {}) {
       const objs = [...cleanList(m.objects), ...room.list()].slice(0, MAX_OBJECTS);
       room.objects = new Map(objs.map((o) => [o.id, o]));
       room.guestCanMove = m.guestCanMove !== false;
+      if (now() - m.startedAt < SAME_SESSION_MS && m.startedAt <= now()) room.startedAt = m.startedAt;
+      if (m.minutes) hostOnly.duration(room, m);
+      else room.tellClock();
       for (const pid of Array.isArray(m.expelled) ? m.expelled.slice(0, 200) : []) room.expelled.add(String(pid));
       for (const [pid, part, stands] of Array.isArray(m.parts) ? m.parts.slice(0, MAX_GROUP).filter(Array.isArray) : []) {
-        if (PARTS.includes(part)) room.parts.set(String(pid), { part, stands: typeof stands === 'string' ? stands : null, since: now() });
+        if (part === PAIR || PARTS.includes(part)) room.parts.set(String(pid), { part, stands: typeof stands === 'string' ? stands : null, since: now() });
       }
-      if (m.veil) room.veil = { by: m.veil.by === 'guest' ? 'guest' : 'host', name: String(m.veil.name ?? '').slice(0, 40) };
+      if (m.veil) room.veil = { by: m.veil.by === 'guest' ? 'guest' : 'host', name: String(m.veil.name ?? '').slice(0, 40), ...(m.veil.by === 'guest' ? { pid: String(m.veil.pid ?? ''), ready: m.veil.ready === true } : {}) };
       room.sync();
       if (room.veil) room.all({ t: 'veil', veil: room.veil });
       if (m.outside) hostOnly.outside(room, { url: m.outside });
       // Quem já estava autorizado antes do reinício volta sem pedir outra vez.
-      for (const who of room.waiting.values()) if (who.hasTicket && !room.expelled.has(who.pid) && (!who.group || room.parts.has(who.pid))) admit(room, who);
+      for (const who of room.waiting.values()) if (who.hasTicket && !room.expelled.has(who.pid) && (!who.group || room.parts.has(who.pid))) {
+        if (room.parts.get(who.pid)?.part === PAIR) admitPair(room, who);
+        else admit(room, who);
+      }
       room.tellPeople();
     },
-    end(room) {
+    /** Gera um código com o campo atual. Com `share`, aparece também no ecrã do cliente. */
+    code(room, m) {
+      if (!resume || !room.objects.size) return;
+      const code = resume.seal(room.list());
+      room.send('host', { t: 'code', code });
+      if (m.share === true) room.clients({ t: 'code', code });
+    },
+    end(room, m) {
       ended.add(room.id);
       rooms.delete(room.id);
-      room.all({ t: 'ended' });
+      const code = m?.code === true && resume && room.objects.size ? resume.seal(room.list()) : null;
+      // O grupo sabe que terminou, mas o código é só do terapeuta e do cliente.
+      room.send('host', { t: 'ended', code });
+      room.clients({ t: 'ended', code });
+      for (const [pid, m] of room.group) if (room.parts.get(pid).part !== PAIR) m.send({ t: 'ended' });
       for (const who of room.waiting.values()) who.close(4000, 'ended');
       room.members.host?.close(4000, 'ended');
       room.members.guest?.close(4000, 'ended');
@@ -259,10 +323,31 @@ export function createRooms({ now = Date.now } = {}) {
   };
 
   const relay = {
+    /** Monta o campo que vem num código. O cliente só o faz com o campo vazio; senão, decide o terapeuta. */
+    resume(room, m, role, member) {
+      if (role === 'group' || !resume) return;
+      const found = typeof m.code === 'string' && m.code.length < 16000 ? resume.open(m.code) : null;
+      if (!found) return member.send({ t: 'resumed', ok: false });
+      if (role !== 'host' && (room.objects.size || room.veil)) {
+        room.send('host', { t: 'resumeAsk', name: member.info.name, code: m.code, at: found.at });
+        return member.send({ t: 'resumed', ok: true, asked: true });
+      }
+      room.remember(null, now());
+      room.objects = new Map(found.objects.map((o) => [o.id, o]));
+      room.sync();
+      room.send('host', { t: 'resumed', ok: true, at: found.at });
+      room.clients({ t: 'resumed', ok: true, at: found.at });
+    },
     /** O cliente pede para parar: o campo tapa-se já, sem esperar pelo terapeuta. */
     stop(room, m, role, member) {
       if (role === 'host' || room.veil?.by === 'guest') return;
-      room.veil = { by: 'guest', name: member.info.name };
+      room.veil = { by: 'guest', name: member.info.name, pid: member.pid, ready: false };
+      room.all({ t: 'veil', veil: room.veil });
+    },
+    /** Quem pediu para parar diz que já pode continuar. É o terapeuta que volta a mostrar o campo. */
+    ready(room, m, role, member) {
+      if (room.veil?.by !== 'guest' || room.veil.pid !== member.pid) return;
+      room.veil = { ...room.veil, ready: m.on === true };
       room.all({ t: 'veil', veil: room.veil });
     },
     chat(room, m, role, member) {
@@ -277,15 +362,15 @@ export function createRooms({ now = Date.now } = {}) {
       if (role === 'group') return;
       member.sel = typeof m.id === 'string' ? m.id.slice(0, 24) : null;
       if (role === 'host') room.others({ t: 'sel', id: member.sel });
-      else room.send('host', { t: 'sel', id: member.sel });
+      else if (member === room.members.guest) room.send('host', { t: 'sel', id: member.sel });
     },
     media(room, m, role, member) {
       // Quem só observa não emite som nem imagem.
       if (role === 'group' && room.parts.get(member.pid).part !== 'rep') return;
-      const on = { mic: m.mic === true, cam: m.cam === true };
+      const on = { mic: m.mic === true, cam: m.cam === true, blocked: m.blocked === true };
       Object.assign(member.info, on);
       if (role === 'host') return room.others({ t: 'media', ...on });
-      if (role === 'guest') room.send('host', { t: 'media', ...on });
+      if (member === room.members.guest) room.send('host', { t: 'media', ...on });
       if (room.group.size) room.tellGroup();
     },
     /** Sinais da chamada, de uma pessoa para outra. */
@@ -303,7 +388,7 @@ export function createRooms({ now = Date.now } = {}) {
   function welcome(room, role, member) {
     const peer = role === 'group' ? room.members.host : room.members[other(role)];
     // Quem entra no grupo só lê o que se escreveu depois de lá estar.
-    const since = role === 'group' ? room.parts.get(member.pid).since : 0;
+    const since = room.parts.get(member.pid)?.since ?? 0;
     member.send({
       t: 'welcome', role, me: member.pid ?? null, fresh: role === 'host' && room.restorable === true,
       objects: room.list(), guestCanMove: room.guestCanMove, canUndo: room.undo.length > 0,
@@ -312,20 +397,34 @@ export function createRooms({ now = Date.now } = {}) {
     });
     const me = { t: 'peer', peer: { sid: member.sid, ...member.info, sel: null } };
     if (role === 'host') room.others(me);
-    else if (role === 'guest') peer?.send(me);
+    else if (member === room.members.guest) peer?.send(me);
     if (role !== 'host') room.tellGroup();
   }
 
-  /** Cada sessão tem um cliente de cada vez. */
+  /** Um cliente principal. Quem vier com ele, pelo mesmo convite, entra como par e só se o terapeuta o disser. */
   function admit(room, who, part) {
     if (who?.group) return admitGroup(room, who, part);
+    if (who && part === PAIR && room.members.guest) return admitPair(room, who);
     if (!who || room.members.guest) return;
     room.waiting.delete(who.pid);
     room.expelled.delete(who.pid);
     room.members.guest = who;
+    room.parts.delete(who.pid);
     // Outra pessoa nunca vê o que se escreveu com a anterior.
     if (room.chatPid && room.chatPid !== who.pid) room.chat = [];
     room.chatPid = who.pid;
+    if (!room.startedAt || now() - room.startedAt > SAME_SESSION_MS) room.startedAt = now();
+    room.tellClock();
+    welcome(room, 'guest', who);
+    room.tellPeople();
+  }
+
+  function admitPair(room, who) {
+    if (room.group.size >= MAX_GROUP) return;
+    room.waiting.delete(who.pid);
+    room.expelled.delete(who.pid);
+    if (!room.parts.has(who.pid)) room.parts.set(who.pid, { part: PAIR, stands: null, since: now() });
+    room.group.set(who.pid, who);
     welcome(room, 'guest', who);
     room.tellPeople();
   }
@@ -353,9 +452,14 @@ export function createRooms({ now = Date.now } = {}) {
     room.waiting.delete(member.pid);
     const known = member.hasTicket && room.hostSeen && !room.restorable && room.parts.has(member.pid) && !room.expelled.has(member.pid);
     if (known && room.group.size < MAX_GROUP) return admitGroup(room, member);
+    wait(room, member);
+  }
+
+  function wait(room, member) {
     if (room.waiting.size >= MAX_WAITING) return member.close(4004, 'full');
+    room.tellWaiting(now());
     room.waiting.set(member.pid, member);
-    member.send({ t: 'waiting' });
+    member.send({ t: 'waiting', ready: room.toldReady });
     room.tellPeople();
   }
 
@@ -365,14 +469,15 @@ export function createRooms({ now = Date.now } = {}) {
       room.members.guest.close(4001, 'replaced');
       room.members.guest = null;
     }
+    // O par que volta a abrir o convite noutro separador.
+    room.group.get(member.pid)?.close(4001, 'replaced');
+    room.group.delete(member.pid);
     room.waiting.get(member.pid)?.close(4001, 'replaced');
     room.waiting.delete(member.pid);
     const known = member.hasTicket && room.hostSeen && !room.restorable && !room.expelled.has(member.pid);
+    if (known && room.parts.get(member.pid)?.part === PAIR) return admitPair(room, member);
     if (!room.members.guest && (same || known)) return admit(room, member);
-    if (room.waiting.size >= MAX_WAITING) return member.close(4004, 'full');
-    room.waiting.set(member.pid, member);
-    member.send({ t: 'waiting' });
-    room.tellPeople();
+    wait(room, member);
   }
 
   return {
@@ -398,17 +503,22 @@ export function createRooms({ now = Date.now } = {}) {
         room.restorable = true;
       }
       welcome(room, 'host', member);
+      room.tellClock();
       room.tellPeople();
+      room.tellWaiting(now());
       return room;
     },
 
     leave(room, role, member) {
-      if (role === 'group' && room.group.get(member.pid) === member) {
+      if (room.group.get(member.pid) === member) {
         room.group.delete(member.pid);
         room.tellGroup();
       } else if (role !== 'group' && room.members[role] === member) {
         room.members[role] = null;
-        if (role === 'host') room.others({ t: 'peer', peer: null });
+        if (role === 'host') {
+          room.others({ t: 'peer', peer: null });
+          room.tellWaiting(now());
+        }
         else {
           room.send('host', { t: 'peer', peer: null });
           room.tellGroup();
@@ -417,6 +527,20 @@ export function createRooms({ now = Date.now } = {}) {
       else return;
       if (role !== 'host') room.tellPeople();
       if (room.isEmpty()) room.emptySince = now();
+    },
+
+    /** A hora e a duração de uma sessão marcada no site. */
+    plan(id, { start, minutes }) {
+      const room = getRoom(id);
+      if (room.planned !== start) Object.assign(room, { planned: start, minutes });
+    },
+
+    /** O painel do terapeuta está aberto e vê os pedidos desta sessão. */
+    watch(id, ms) {
+      const room = rooms.get(id);
+      if (!room) return;
+      room.watchedUntil = now() + ms;
+      room.tellWaiting(now());
     },
 
     /** Estado para o painel do terapeuta. */
@@ -433,8 +557,7 @@ export function createRooms({ now = Date.now } = {}) {
     },
 
     handle(room, role, member, m) {
-      const inside = role === 'group' ? room.group.get(member.pid) : room.members[role];
-      if (inside !== member || !m || typeof m.t !== 'string') return;
+      if ((room.members[role] !== member && room.group.get(member.pid) !== member) || !m || typeof m.t !== 'string') return;
       if (Object.hasOwn(relay, m.t)) relay[m.t](room, m, role, member);
       else if (Object.hasOwn(hostOnly, m.t) && role === 'host') hostOnly[m.t](room, m);
       else if (Object.hasOwn(edits, m.t) && (role === 'group' ? room.mayStand(member, m) : room.mayEdit(role))) edits[m.t](room, m, role, member.sid);
@@ -442,6 +565,7 @@ export function createRooms({ now = Date.now } = {}) {
 
     sweep() {
       for (const [id, room] of rooms) {
+        room.tellWaiting(now());
         if (room.isEmpty() && now() - room.emptySince > EMPTY_ROOM_MS) rooms.delete(id);
       }
     },
