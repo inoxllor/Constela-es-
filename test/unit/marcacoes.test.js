@@ -39,7 +39,7 @@ test('horas livres respeitam horário, antecedência, folgas e o que está ocupa
 test('o que o terapeuta escreve é validado', () => {
   const b = cleanBusiness({ ...BUSINESS, nif: 'abc', contact: 'x', hours: { 1: [['13:00', '10:00'], ['9:00', '10:00']], 9: [['10:00', '11:00']] }, extra: 1 });
   assert.deepEqual([b.nif, b.contact, b.hours, b.extra], ['', '', {}, undefined]);
-  assert.equal(missing(b).length, 3);
+  assert.equal(missing(b).length, 2);
   assert.deepEqual(missing(cleanBusiness(BUSINESS)), []);
 });
 
@@ -66,7 +66,10 @@ const flow = async (t, store) => {
   const { post, sent, state, token } = await serve(t, store);
   assert.deepEqual(await post('/api/servicos'), { status: 200, open: false });
   assert.equal((await post('/api/negocio', { business: BUSINESS })).status, 401, 'só o terapeuta altera');
-  assert.match((await post('/api/negocio', { token, business: { ...BUSINESS, nif: '' } })).error, /NIF/);
+  assert.match((await post('/api/negocio', { token, business: { ...BUSINESS, legalName: '' } })).error, /nome de quem presta/);
+  assert.match((await post('/api/negocio', { token, business: { ...BUSINESS, nif: '12345' } })).error, /9 algarismos/);
+  assert.equal((await post('/api/negocio', { token, business: { ...BUSINESS, nif: '' } })).status, 200, 'o NIF pode ficar em branco');
+  assert.equal((await post('/api/servicos')).nif, '');
   assert.equal((await post('/api/negocio', { token, business: BUSINESS })).status, 200);
   const info = await post('/api/servicos');
   assert.equal(info.services[0].cents, 6000);
