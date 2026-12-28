@@ -171,5 +171,13 @@ test('do horário do terapeuta à sessão marcada pelo cliente', { timeout: 9000
   await client.waitForSelector('text=Esta sessão foi cancelada');
   await client.goto(`${site}/privacidade`);
   await client.waitForSelector('text=Exemplo, Lda., NIF 123456789');
+  await host.tap('[data-tab=settings]');
+  await host.fill('#nif', '');
+  await host.tap('text=Atualizar definições');
+  await host.waitForSelector('text=As marcações estão abertas no site.');
+  await client.reload();
+  await client.waitForSelector('#who >> text=Exemplo, Lda. Contacto');
+  assert.doesNotMatch(await client.innerText('#who'), /NIF/);
+  assert.doesNotMatch(await client.innerText('#legal'), /NIF/);
   assert.deepEqual(errors, []);
 });
