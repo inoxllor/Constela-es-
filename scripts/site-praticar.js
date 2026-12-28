@@ -30,7 +30,8 @@ function swap(text, from, to) {
 
 function page(name, html) {
   let out = html.replace(/(href|src)="\/(js|css|img)\//g, '$1="$2/').replaceAll('href="/"', 'href="./"')
-    .replaceAll('href="/praticar"', 'href="./"').replaceAll('href="/guia"', 'href="guia.html"').replaceAll('href="/casos"', 'href="casos.html"');
+    .replaceAll('href="/praticar"', 'href="./"').replaceAll('href="/guia"', 'href="guia.html"').replaceAll('href="/casos"', 'href="casos.html"')
+    .replaceAll('href="/privacidade"', `href="${SESSIONS}privacidade"`);
   out = swap(out, '<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">`);
   if (name !== 'sessao.html') {
     if (!/<nav class="menu"/.test(out)) throw new Error(`Sem menu em ${name}`);

@@ -1,7 +1,7 @@
 const PING_MS = 4000;
 // Sem resposta durante este tempo, a rede caiu, mesmo que o navegador ainda não o saiba.
 const SILENCE_MS = 9000;
-const FINAL = [4000, 4001, 4002, 4003, 4004, 4005, 4403];
+const FINAL = [4000, 4001, 4002, 4003, 4004, 4005, 4006, 4403];
 
 /** Ligação em tempo real ao servidor, com nova tentativa automática. */
 export function connect({ hello, onMessage, onStatus, onClosed }) {
