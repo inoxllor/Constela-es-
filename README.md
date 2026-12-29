@@ -130,6 +130,8 @@ Enquanto faltar algum, o site continua a usar só o código geral. A base guarda
 
 Antes de sessões reais, acrescente também a retransmissão de vídeo (TURN), porque algumas redes, sobretudo de dados móveis, bloqueiam a ligação direta. Crie uma chave TURN em Cloudflare Realtime e, no Render, em *Environment*, defina `CLOUDFLARE_TURN_KEY_ID` e `CLOUDFLARE_TURN_API_TOKEN`.
 
+Para confirmar, abra `/saude` no site: `retransmissao` deve dizer `ok`. `em-falta` quer dizer que faltam as chaves, `falhou` que a Cloudflare não as aceitou ou não respondeu na última tentativa, `por-verificar` que o servidor ainda está a experimentá-las e `definida` que usa outro servidor TURN, que o site não consegue testar.
+
 `SESSION_SECRET` é gerado automaticamente. Em vez da Cloudflare pode usar outro servidor TURN com `TURN_URLS`, `TURN_USERNAME` e `TURN_CREDENTIAL`.
 
 O plano gratuito do Render adormece após 15 minutos sem visitas e demora cerca de um minuto a acordar. Durante uma sessão mantém-se acordado.

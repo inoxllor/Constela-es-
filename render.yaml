@@ -19,3 +19,8 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
+      # Retransmissão de vídeo (TURN), para redes que bloqueiam a ligação direta (ver README).
+      - key: CLOUDFLARE_TURN_KEY_ID
+        sync: false
+      - key: CLOUDFLARE_TURN_API_TOKEN
+        sync: false
