@@ -6,6 +6,16 @@
 <meta name="description" content="Sessões de constelação familiar à distância. Veja, oiça e mova a sua constelação em conjunto com o terapeuta, no telemóvel ou no computador.">
 <meta name="theme-color" content="#d5ded6">
 <title>Constelações · Sessões à distância</title>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:site_name" content="Constelações">
+<meta property="og:title" content="Constelações familiares à distância">
+<meta property="og:description" content="Sessões por vídeo, com um campo que os dois veem e movem ao mesmo tempo. Escolha uma hora livre.">
+<meta property="og:image" content="https://constelacoes.onrender.com/img/partilha-sessoes.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Um campo com quatro representantes de uma família">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/inicio.css">
@@ -17,20 +27,24 @@
 <main>
   <section class="hero">
     <div class="words">
-      <h1 id="headline">A sua família, vista de outro lugar</h1>
-      <p>Sessões de constelação familiar à distância. Fala com o terapeuta por vídeo e, no mesmo ecrã, os dois colocam e movem quem faz parte da sua história.</p>
+      <h1 id="headline">Constelações familiares à distância</h1>
+      <p>Fala com o terapeuta por vídeo e, no mesmo ecrã, os dois colocam e movem quem faz parte da sua história.</p>
       <p id="book" hidden><a href="/marcar" class="primary">Marcar uma sessão</a></p>
       <p class="help">Já tem sessão marcada? Abra a ligação que recebeu por email. Não precisa de conta nem de instalar nada.</p>
     </div>
-    <canvas id="demo" role="img" aria-label="Exemplo de um campo com representantes que se aproximam e se voltam uns para os outros"></canvas>
+    <div id="demoBox" class="demo" role="img" aria-label="Exemplo de um campo com representantes que se aproximam e se voltam uns para os outros">
+      <img src="/img/campo.jpg" alt="" width="1200" height="1043" fetchpriority="high">
+      <canvas id="demo"></canvas>
+    </div>
   </section>
 
-  <section id="offer" class="offer" hidden>
-    <h2>Sessões</h2>
-    <ul id="services"></ul>
-  </section>
-
-  <section id="therapist" class="therapist about" aria-label="O terapeuta" hidden></section>
+  <div class="meet">
+    <section id="offer" class="offer" hidden>
+      <h2>Sessões</h2>
+      <ul id="services"></ul>
+    </section>
+    <section id="therapist" class="therapist about" aria-label="O terapeuta" hidden></section>
+  </div>
 
   <section class="how">
     <h2>Como funciona</h2>
@@ -40,6 +54,26 @@
       <li><h3>Colocar</h3><p>Cada pessoa da família recebe um lugar e uma direção no campo. Também podem entrar temas, como um sintoma ou o trabalho.</p></li>
       <li><h3>Mover</h3><p>Os dois veem cada passo no momento em que acontece. O terapeuta propõe movimentos e frases, e a pessoa diz o que muda em si.</p></li>
     </ol>
+  </section>
+
+  <section class="faq">
+    <h2>Perguntas de quem vem pela primeira vez</h2>
+    <details><summary>O que acontece numa sessão?</summary>
+      <p>Começa por dizer, em poucas palavras, o que o traz. O terapeuta faz algumas perguntas sobre a família e propõe quem colocar no campo. Depois olham os dois para a imagem, experimentam movimentos e, por vezes, uma frase. No fim há tempo para conversar sobre o que ficou.</p></details>
+    <details><summary>Preciso de saber muito sobre a minha família?</summary>
+      <p>Não. Basta o que sabe. Pode dizer “não sei”, e não tem de contar nada que queira guardar para si.</p></details>
+    <details><summary>Para quem não é indicada?</summary>
+      <p>Não é indicada durante uma crise emocional forte, para quem está em perigo ou sob o efeito de álcool ou drogas, nem para menores de 18 anos. Se está em tratamento médico ou psicológico, fale primeiro com quem o acompanha, e não mude a medicação por causa de uma sessão.</p>
+      <p>Se pensa em morrer ou em magoar-se, não espere por uma sessão: ligue 1411, a linha de prevenção do suicídio e apoio psicológico, gratuita e a qualquer hora. Numa emergência, ligue 112.</p></details>
+    <details><summary>E se eu quiser parar a meio?</summary>
+      <p>Pode parar quando quiser, sem dar explicações. Há um botão para isso no ecrã, e o terapeuta esconde o campo.</p></details>
+    <details><summary>De que preciso?</summary>
+      <p>De um telemóvel ou computador com câmara e microfone, de internet e de um lugar onde possa falar à vontade. Não instala nada e não cria conta.</p></details>
+    <details><summary>Como pago?</summary>
+      <p>Pedir uma hora não custa nada. Quando o terapeuta confirmar, recebe por email a forma de pagamento. O preço está em cada tipo de sessão.</p></details>
+    <details><summary>Posso cancelar ou mudar a hora?</summary>
+      <p>Pode, na ligação que recebe por email ao pedir a sessão. Não precisa de telefonar.</p>
+      <p id="faqPolicy" hidden></p></details>
   </section>
 
   <section class="privacy">

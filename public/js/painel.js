@@ -1,3 +1,4 @@
+import { badge, keepLooking } from './avisos.js';
 import { testRelay } from './ligacao.js';
 import { map } from './mapa.js';
 import { announce } from './som.js';
@@ -51,7 +52,13 @@ $('resumeForm').addEventListener('submit', async (e) => {
     $('resumeNote').textContent = err instanceof TypeError ? 'Sem ligação ao servidor. Tente de novo.' : err.message;
   }
 });
-if (token.get()) ask('/api/eu').then(({ owner }) => { $('agenda').hidden = !owner; }).catch(() => {});
+if (token.get()) ask('/api/eu').then(async ({ owner }) => {
+  $('agenda').hidden = !owner;
+  if (!owner) return;
+  const look = async () => badge($('agenda'), (await ask('/api/agenda/avisos')).waiting);
+  keepLooking(look);
+  await look();
+}).catch(() => {});
 
 $('testLink').addEventListener('click', async () => {
   $('testLink').disabled = true;

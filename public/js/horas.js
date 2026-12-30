@@ -1,5 +1,5 @@
 // Escolher um dia e uma hora livres: usado ao marcar e ao mudar de hora.
-import { hour, shortDay } from './publico.js';
+import { day as dayName, hour, month, weekday } from './publico.js';
 
 const DAYS_SHOWN = 12;
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -41,7 +41,18 @@ export function hourPicker({ dayBox, days: dayList, more, hourBox, hours, zone: 
     }));
   }
   function render() {
-    dayList.replaceChildren(...days.slice(0, shown).map((d) => option('day', shortDay(d.slots[0]), '', false, () => pickDay(d))));
+    const boxes = Map.groupBy(days.slice(0, shown), (d) => month(d.slots[0]));
+    const chosen = dayList.querySelector(':checked')?.value;
+    dayList.replaceChildren(...[...boxes].flatMap(([name, list]) => {
+      const box = document.createElement('div');
+      box.className = 'choices days';
+      box.append(...list.map((d) => {
+        const l = option('day', weekday(d.slots[0]).replace('-feira', ''), dayName(d.slots[0]), d.date === chosen, () => pickDay(d));
+        l.firstChild.value = d.date;
+        return l;
+      }));
+      return [Object.assign(document.createElement('h3'), { textContent: name }), box];
+    }));
     more.hidden = days.length <= shown;
   }
   more.addEventListener('click', () => { shown += DAYS_SHOWN; render(); });

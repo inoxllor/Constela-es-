@@ -112,11 +112,17 @@ test('do horário do terapeuta à sessão marcada pelo cliente', { timeout: 9000
   await portrait(client);
   await shot(client, 'marcacao');
 
-  await host.reload();
+  await host.goto(`${site}/painel`);
+  await host.waitForSelector('#agenda .badge >> text=1');
+  assert.match(await host.title(), /^\(1\) /);
+  await shot(host, 'painel-aviso', false);
+  await host.tap('#agenda');
+  await host.waitForSelector('[data-tab=bookings] .badge >> text=1');
   await host.waitForSelector('#list >> text=Ana Silva');
   await shot(host, 'agenda-pedido', false);
   await host.tap('text=Confirmar');
   await host.waitForSelector('text=O cliente recebeu o pagamento e a ligação por email.');
+  assert.equal(await host.isVisible('.badge'), false, 'nada por responder');
   await host.tap('text=Marcar como paga');
   await host.waitForSelector('text=Confirmada, paga');
   await shot(host, 'agenda-confirmada', false);

@@ -28,16 +28,30 @@ test('a resposta certa não se adivinha por ser a mais comprida', () => {
   assert.ok(longest.length / BANK.length < 0.35, `${longest.length} em ${BANK.length}`);
 });
 
-test('teste final: 50 perguntas diferentes, cinco por módulo, com sorteio próprio', () => {
+test('teste final: 50 perguntas diferentes, quatro ou cinco por módulo, com sorteio próprio', () => {
   const [a, b] = [drawExam(), drawExam()];
   for (const exam of [a, b]) {
     assert.equal(new Set(ids(exam)).size, EXAM_SIZE);
     assert.ok(validPaper(exam));
-    for (const m of MODULES) assert.equal(exam.filter((x) => question(x.id).module === m.id).length, EXAM_SIZE / MODULES.length);
+    assert.equal(exam.length, EXAM_SIZE);
+    for (const m of MODULES) assert.ok([4, 5].includes(exam.filter((x) => question(x.id).module === m.id).length), m.id);
   }
   assert.ok(![...a, ...b].some((x) => EXTRAS.some((m) => m.id === question(x.id).module)), 'os opcionais não saem no teste');
   assert.notDeepEqual(ids(a), ids(b));
   assert.ok(ids(a).filter((id) => ids(b).includes(id)).length < 30, 'dois testes quase iguais');
+});
+
+test('o módulo dividido em dois não baralha o que já estava guardado', async () => {
+  assert.equal(new Set(ids(BANK)).size, BANK.length, 'nomes de perguntas repetidos');
+  assert.equal(question('m7-17').module, 'm7b');
+  assert.match(question('m7-17').text, /já não quer viver/);
+  assert.match(question('m7-20').text, /ficar mais em silêncio/);
+  globalThis.localStorage = { getItem: () => JSON.stringify({ quiz: { m7: { best: 8, total: 10, tries: 1 } }, audio: { m1: 5, m7: 90 }, notes: { m7: 'nota' } }), setItem() {} };
+  const { ORDER, read } = await import('../../public/js/curso-progresso.js?antigo');
+  const saved = read();
+  delete globalThis.localStorage;
+  assert.deepEqual([saved.quiz.m7b.best, saved.quiz.m7.best, saved.audio, saved.notes.m7], [8, 8, { m1: 5 }, 'nota']);
+  assert.deepEqual(ORDER, MODULES.map((m) => m.id));
 });
 
 test('ao repetir, saem primeiro as perguntas ainda não vistas', () => {
@@ -120,6 +134,7 @@ test('termos nas lições: cada um explica-se uma vez e o texto fica igual', () 
 });
 
 test('glossário e fichas: sem repetidos e com módulos que existem', () => {
+  for (const f of FICHAS) assert.ok(['Antes', 'Durante', 'Depois'].includes(f.when), f.id);
   assert.equal(new Set(TERMS.map(([t]) => t)).size, TERMS.length);
   for (const [term, text, id] of TERMS) assert.ok(text && ALL.some((m) => m.id === id), term);
   assert.equal(new Set([...FICHAS, ...ALL].map((f) => f.id)).size, FICHAS.length + ALL.length);

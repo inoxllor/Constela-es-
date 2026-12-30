@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { build } from '../../scripts/site-praticar.js';
 
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', mp3: 'audio/mpeg', txt: 'text/plain; charset=utf-8' };
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', mp3: 'audio/mpeg', png: 'image/png', jpg: 'image/jpeg', webmanifest: 'application/manifest+json', txt: 'text/plain; charset=utf-8' };
 const PREFIX = '/Constela-es-/';
 
 export const PHONE = devices['Pixel 7'];
@@ -18,7 +18,9 @@ export async function openPages(t, options = PHONE) {
   t.after(() => rm(dir, { recursive: true }));
   await build(dir);
   const missing = [];
+  let down = false;
   const server = createServer(async (req, res) => {
+    if (down) return req.socket.destroy();
     const { pathname } = new URL(req.url, 'http://x');
     try {
       assert.ok(pathname.startsWith(PREFIX));
@@ -48,5 +50,6 @@ export async function openPages(t, options = PHONE) {
     assert.deepEqual(missing.filter((p) => p !== '/favicon.ico'), []);
     assert.deepEqual(errors, []);
   };
-  return { site, page, shot, clean };
+  clean.missing = () => missing.filter((p) => p !== '/favicon.ico');
+  return { site, page, shot, clean, offline: () => { down = true; } };
 }

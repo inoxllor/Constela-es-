@@ -16,7 +16,9 @@ const format = (options) => {
 };
 export const eur = (cents) => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(cents / 100);
 export const longDate = format({ weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-export const shortDay = format({ weekday: 'short', day: 'numeric', month: 'short' });
+export const weekday = format({ weekday: 'long' });
+export const day = format({ day: 'numeric', month: 'long' });
+export const month = format({ month: 'long', year: 'numeric' });
 export const hour = format({ hour: '2-digit', minute: '2-digit' });
 
 /** Quem faz as sessões: foto, nome clínico e apresentação. */

@@ -50,6 +50,8 @@ input:not([type]), input[type='password'], input[type='email'], input[type='numb
 }
 .plain:hover:not(:disabled) { background: #e5ebe4; }
 .danger:not(.primary) { color: var(--brick); }
+.badge { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; margin-left: 0.375rem; padding: 0 0.375rem; border-radius: 0.75rem; background: #b3261e; color: #fff; font: 700 1rem/1 'Alegreya Sans', sans-serif; font-variant-numeric: lining-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .note:empty { display: none; }
 .note { color: var(--brick); }
 .help { color: var(--soft); font-size: 1rem; }

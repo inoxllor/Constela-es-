@@ -2,7 +2,7 @@
 import { fill } from './base.js';
 import { situationBody } from './base-ui.js';
 import { readField } from './leitura.js';
-import { progress, voices } from './pratica.js';
+import { clientName, progress, voices, withName } from './pratica.js';
 
 function node(tag, props = {}, ...children) {
   const n = Object.assign(document.createElement(tag), props);
@@ -16,13 +16,13 @@ const voiceRows = (list) => (list.length ? list.flatMap((v) => [node('dt', { tex
 
 const WAIT = 'Observe em silêncio. As vozes chegam quando o campo ficar parado dez segundos.';
 /** Lista de vozes. No modo silencioso, só aparece depois de uma espera. */
-function voiceBox() {
+function voiceBox(client = '') {
   const said = node('dl', { className: 'voices' });
   let shown = '';
   return {
     said,
     show(objects, quiet) {
-      const list = quiet ? null : voices(objects);
+      const list = quiet ? null : voices(objects).map((v) => (client && v.name === client ? { ...v, name: `${client} (cliente)` } : v));
       const now = JSON.stringify(list);
       if (now === shown) return;
       shown = now;
@@ -140,7 +140,7 @@ export function mountLesson(root, lesson, { onStep, onFinish }) {
 export function mountPractice(root, c, { note = '', onReveal, onFinish }) {
   let revealed = false;
   let decided = !c.decision;
-  const { said, show } = voiceBox();
+  const { said, show } = voiceBox(clientName(c));
   const goals = node('ul', { className: 'goals' });
   const step = node('div', { className: 'step' });
   const later = node('div', { className: 'step' });
@@ -264,7 +264,7 @@ export function mountPractice(root, c, { note = '', onReveal, onFinish }) {
     showQuestion() { later.scrollIntoView({ block: 'start' }); },
     /** Atualiza as vozes e os movimentos, sem tocar no que o terapeuta escreve. */
     update(objects, { quiet = false } = {}) {
-      show(objects, quiet);
+      show(withName(c, objects), quiet);
       const steps = progress(c, objects);
       const now = JSON.stringify(steps);
       if (now !== shown) {

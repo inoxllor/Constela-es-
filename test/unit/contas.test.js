@@ -150,5 +150,6 @@ test('emails e envio', async () => {
   assert.equal(url, 'https://api.brevo.com/v3/smtp/email');
   assert.equal(headers['api-key'], 'chave');
   assert.deepEqual(JSON.parse(body), { sender: { name: 'Constelações', email: 'eu@exemplo.pt' }, to: [{ email: 'ana@exemplo.pt' }], subject: 'S', textContent: 'T' });
-  await assert.rejects(mail({ to: 'ana@exemplo.pt', subject: 'S', text: 'T' }), /401/);
+  await assert.rejects(mail({ to: 'ana@exemplo.pt', subject: 'S', text: 'T', replyTo: 'terapeuta@exemplo.pt' }), /401/);
+  assert.deepEqual(JSON.parse(calls[1][1].body).replyTo, { email: 'terapeuta@exemplo.pt' });
 });

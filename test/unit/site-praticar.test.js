@@ -9,7 +9,13 @@ test('a versão de prática não leva chamada, servidor nem endereços absolutos
   const dir = await mkdtemp(join(tmpdir(), 'praticar-'));
   t.after(() => rm(dir, { recursive: true }));
   await build(dir);
-  assert.deepEqual((await readdir(dir)).sort(), ['audio', 'casos.html', 'css', 'curso.html', 'frases.html', 'guia.html', 'img', 'index.html', 'js', 'sessao.html', 'vendor']);
+  assert.deepEqual((await readdir(dir)).sort(), ['404.html', 'audio', 'casos.html', 'css', 'curso.html', 'frases.html', 'guia.html', 'img', 'index.html', 'js', 'sessao.html', 'site.webmanifest', 'sw.js', 'vendor']);
+  const { FILES, AUDIO } = new Function('self', `${await readFile(join(dir, 'sw.js'), 'utf8')}; return { FILES, AUDIO };`)({ addEventListener() {} });
+  for (const f of FILES.slice(1)) await readFile(join(dir, f));
+  assert.ok(FILES.includes('curso.html') && !FILES.some((f) => f.endsWith('.mp3')) && AUDIO['audio/m7b.mp3']);
+  const first = await readFile(join(dir, 'curso.html'), 'utf8');
+  assert.match(first, /og:image" content="https:\/\/inoxllor.github.io\/Constela-es-\/img\/partilha-pratica.jpg/);
+  assert.doesNotMatch(await readFile(join(dir, 'sessao.html'), 'utf8'), /partilha-sessoes/);
   const scripts = await readdir(join(dir, 'js'));
   assert.ok(scripts.includes('casos.js') && !scripts.includes('painel.js'));
   for (const f of [...scripts.map((f) => `js/${f}`), 'css/base.css']) {

@@ -1,5 +1,6 @@
 // Gera em site-praticar/ a versão só de prática, para o GitHub Pages: ficheiros estáticos, sem servidor.
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import m8 from '../public/js/curso-m8.js';
@@ -9,6 +10,7 @@ const PUBLIC = join(ROOT, 'public');
 const MODULES = join(ROOT, 'node_modules');
 
 const PAGES = { 'praticar.html': 'index.html', 'casos.html': 'casos.html', 'sessao.html': 'sessao.html', 'frases.html': 'frases.html', 'guia.html': 'guia.html', 'curso.html': 'curso.html' };
+const SITE = 'https://inoxllor.github.io/Constela-es-/';
 const SESSIONS = 'https://constelacoes.onrender.com/';
 // Sem servidor nem chamada: estes módulos não chegam à versão de prática.
 const REPLACED = {
@@ -24,6 +26,52 @@ const MENU = [['./', 'Início', 'praticar.html'], ['curso.html', 'Curso'], ['cas
 const menu = (name) => `<nav class="menu" aria-label="Site">${MENU.map(([href, text, from = href]) => `<a href="${href}" class="plain"${from === name ? ' aria-current="page"' : ''}>${text}</a>`).join('')}</nav>`;
 const CSP = "default-src 'self'; connect-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'self'";
 
+const mark = (bytes) => createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+
+/** O que aparece quando se partilha a ligação, e o que permite instalar o site. */
+function head(name, html) {
+  const title = /<title>([^<]+)<\/title>/.exec(html)[1].split(' · ')[0];
+  const text = /<meta name="description" content="([^"]+)"/.exec(html)?.[1] ?? 'Curso de introdução, casos inventados e um campo virtual para praticar constelações familiares.';
+  const meta = { type: 'website', locale: 'pt_PT', site_name: 'Constelações', url: `${SITE}${PAGES[name] === 'index.html' ? '' : PAGES[name]}`, title, description: text,
+    image: `${SITE}img/partilha-pratica.jpg`, 'image:width': 1200, 'image:height': 630, 'image:alt': 'Um campo com quatro representantes de uma família' };
+  return `${Object.entries(meta).map(([k, v]) => `<meta property="og:${k}" content="${v}">`).join('\n')}
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="site.webmanifest">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<script type="module" src="js/instalar.js"></script>
+</head>`;
+}
+const MANIFEST = {
+  name: 'Constelações · Aprender e praticar', short_name: 'Constelações', lang: 'pt-PT', description: 'Curso, casos e campo virtual para estudar constelações familiares.',
+  start_url: './', scope: './', display: 'standalone', background_color: '#d5ded6', theme_color: '#d5ded6',
+  icons: [{ src: 'img/icone-192.png', sizes: '192x192', type: 'image/png' }, { src: 'img/icone-512.png', sizes: '512x512', type: 'image/png' },
+    { src: 'img/icone-cheio-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
+};
+/** O GitHub Pages mostra-a em qualquer endereço errado: as ligações têm de ser completas. */
+const LOST = `<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d5ded6">
+<title>Página não encontrada · Constelações</title>
+<link rel="icon" href="${SITE}img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="${SITE}css/base.css">
+<link rel="stylesheet" href="${SITE}css/painel.css">
+</head>
+<body>
+<header class="top"><a href="${SITE}" class="brand"><img src="${SITE}img/icone.svg" alt="" width="32" height="32">Constelações</a></header>
+<main class="reading">
+  <h1>Esta página não existe</h1>
+  <p>A ligação pode estar incompleta ou ter mudado de lugar. O que guardou neste navegador continua cá.</p>
+  <p><a href="${SITE}" class="primary">Ir para o início</a></p>
+  <p class="buttons"><a href="${SITE}curso.html" class="plain">Abrir o curso</a><a href="${SITE}casos.html" class="plain">Ver os casos</a></p>
+</main>
+</body>
+</html>
+`;
+
 function swap(text, from, to) {
   if (!text.includes(from)) throw new Error(`Não encontrei: ${from}`);
   return text.replaceAll(from, to);
@@ -34,6 +82,8 @@ function page(name, html) {
     .replaceAll('href="/praticar"', 'href="./"').replaceAll('href="/guia"', 'href="guia.html"').replaceAll('href="/casos"', 'href="casos.html"')
     .replaceAll('href="/privacidade"', `href="${SESSIONS}privacidade"`);
   out = swap(out, '<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">`);
+  // As páginas podem trazer a apresentação do site das sessões: aqui vale a da prática.
+  out = swap(out.replace(/<meta (property="og:|name="twitter:)[^\n]*\n/g, ''), '</head>', head(name, html));
   if (name !== 'sessao.html') {
     if (!/<nav class="menu"/.test(out)) throw new Error(`Sem menu em ${name}`);
     out = out.replace(/<nav class="menu"[\s\S]*?<\/nav>/, menu(name));
@@ -45,6 +95,12 @@ function page(name, html) {
     <h2>Treinar a escuta</h2>
     <p class="lead">Cinco frases de clientes. Para cada uma, escolha o que respondia e veja porquê.</p>
     <p><a href="curso.html#m8/${listening}">Abrir o exercício</a></p>
+  </section>
+  <section id="offline">
+    <h2>Usar sem rede</h2>
+    <p class="lead">Depois da primeira visita, o curso, os casos e o campo abrem mesmo sem internet. O áudio guarda-se em cada módulo.</p>
+    <p><button type="button" id="install" class="primary" hidden>Instalar neste aparelho</button></p>
+    <p id="installHelp" class="help">Para ter um ícone no telemóvel, abra o menu do navegador e escolha “Instalar” ou “Adicionar ao ecrã principal”. No iPhone, a cópia instalada tem o seu próprio progresso.</p>
   </section>
   <section>
     <h2>Trabalhar com clientes</h2>
@@ -93,7 +149,20 @@ export async function build(out) {
   for (const f of ['three.module.js', 'three.core.js']) await cp(join(MODULES, 'three/build', f), join(out, 'vendor/three', f));
   await cp(join(MODULES, 'three/LICENSE'), join(out, 'vendor/three/LICENSE'));
   await cp(join(PUBLIC, 'audio'), join(out, 'audio'), { recursive: true });
-  await cp(join(PUBLIC, 'img/icone.svg'), join(out, 'img/icone.svg'));
+  for (const f of ['icone.svg', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'icone-cheio-512.png', 'partilha-pratica.jpg']) await cp(join(PUBLIC, 'img', f), join(out, 'img', f));
+  await write('404.html', LOST);
+  await write('site.webmanifest', JSON.stringify(MANIFEST));
+
+  // Tudo o que as páginas usam fica guardado no aparelho. O áudio pesa muito: só o que cada pessoa escolher.
+  const files = (await readdir(out, { recursive: true, withFileTypes: true })).filter((f) => f.isFile())
+    .map((f) => join(f.parentPath, f.name).slice(out.length).replaceAll('\\', '/').replace(/^\//, '')).sort();
+  const marks = Object.fromEntries(await Promise.all(files.map(async (f) => [f, mark(await readFile(join(out, f)))])));
+  const isAudio = (f) => f.endsWith('.mp3');
+  const kept = files.filter((f) => !isAudio(f) && !/LICENSE|partilha-|^404/.test(f));
+  await write('sw.js', `const VERSION = '${mark(JSON.stringify(marks))}';
+const FILES = ${JSON.stringify(['./', ...kept])};
+const AUDIO = ${JSON.stringify(Object.fromEntries(files.filter(isAudio).map((f) => [f, marks[f]])))};
+${await readFile(join(ROOT, 'scripts/sem-rede.js'), 'utf8')}`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) await build(join(ROOT, 'site-praticar'));

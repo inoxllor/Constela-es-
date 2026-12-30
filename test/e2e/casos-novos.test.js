@@ -97,7 +97,7 @@ test('ler, parar, silenciar e comentar', { timeout: 200000 }, async (t) => {
   assert.equal((await list()).length, 3);
 
   // Páginas novas do curso
-  for (const [hash, text] of [['e1', 'Módulo opcional 1'], ['e2', 'Módulo opcional 2'], ['pratica', 'Os três estudos'], ['fichas/avaliacao', 'Com segurança'], ['m7/7', 'Trauma: quando alguém se desliga']]) {
+  for (const [hash, text] of [['e1', 'Módulo opcional 1'], ['e2', 'Módulo opcional 2'], ['pratica', 'Os três estudos'], ['fichas/avaliacao', 'Com segurança'], ['m7b/4', 'Trauma: quando alguém se desliga']]) {
     await page.goto(`${site}curso.html#${hash}`);
     await page.waitForSelector(`#course >> text=${text} >> visible=true`);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), hash);

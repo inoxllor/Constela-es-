@@ -10,7 +10,7 @@ export default [
   ['Constelação estrutural', 'Forma que representa partes de uma decisão, equipa ou conflito em vez de familiares.', 'm1'],
   ['Dar e receber', 'Troca que mantém viva uma relação entre iguais. Entre pais e filhos, o que se recebe passa-se adiante.', 'm3'],
   ['Destino', 'Os acontecimentos marcantes de uma vida que a pessoa não escolheu. Não quer dizer que o futuro esteja escrito.', 'm3'],
-  ['Dissociação', 'Desligar-se do corpo, das emoções ou do lugar onde se está, para se proteger de algo que é demais.', 'm7'],
+  ['Dissociação', 'Desligar-se do corpo, das emoções ou do lugar onde se está, para se proteger de algo que é demais.', 'm7b'],
   ['Emaranhamento', 'Hipótese de que alguém vive sentimentos ou repete situações que pertencem a outra pessoa da família.', 'm4'],
   ['Encaminhar', 'Ajudar a pessoa a chegar ao médico, psicólogo ou serviço de que precisa.', 'm10'],
   ['Escultura familiar', 'Técnica de Virginia Satir em que as pessoas mostram, com o corpo e a distância, como vivem a família.', 'm1'],
@@ -42,7 +42,7 @@ export default [
   ['Supervisão', 'Conversa regular com um profissional mais experiente sobre os casos e sobre o próprio terapeuta.', 'm10'],
   ['Tomar', 'Receber por inteiro a vida que veio dos pais. Não obriga a aprovar o que fizeram nem a conviver com eles.', 'm5'],
   ['Transferência', 'Quando o cliente vive com quem conduz sentimentos que conhece de outra relação importante.', 'm10'],
-  ['Trauma', 'Marca de um acontecimento que ultrapassou a capacidade de lidar com ele. Pede formação própria.', 'm7'],
+  ['Trauma', 'Marca de um acontecimento que ultrapassou a capacidade de lidar com ele. Pede formação própria.', 'm7b'],
   ['Triângulo', 'Quando a tensão entre duas pessoas passa por uma terceira, muitas vezes um filho.', 'm2'],
   ['Vínculo', 'Laço criado por uma relação importante, que deixa marca mesmo depois de terminar.', 'm6'],
 ];

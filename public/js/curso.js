@@ -65,7 +65,7 @@ function hero() {
   const h1 = el('h1', { textContent: COURSE, tabIndex: -1 });
   return [h1, el('section', { className: 'hero' },
     el('div', { className: 'hero-text' }, h1,
-      el('p', { className: 'lead', textContent: `Dez módulos para ler ao seu ritmo, com exercícios no campo virtual e um quiz em cada um. No fim, um teste de ${EXAM_SIZE} perguntas. São cerca de ${MODULES.reduce((n, x) => n + minutes(x), 0)} minutos de leitura, mais os exercícios.` }), start),
+      el('p', { className: 'lead', textContent: `${MODULES.length} módulos para ler ao seu ritmo, com exercícios no campo virtual e um quiz em cada um. No fim, um teste de ${EXAM_SIZE} perguntas. São cerca de ${MODULES.reduce((n, x) => n + minutes(x), 0)} minutos de leitura, mais os exercícios.` }), start),
     el('div', { className: 'hero-field' }, field.svg, el('div', { className: 'hero-say' }, caption, move)))];
 }
 
@@ -90,7 +90,7 @@ function home() {
       el('ul', { className: 'modules' }, ...EXTRAS.map(card))),
     el('div', { className: 'pair' },
       el('section', { className: 'panel' }, el('h2', { textContent: 'Teste final' }),
-        el('p', { textContent: `${EXAM_SIZE} perguntas sorteadas de uma base de ${EXAM_BANK.length}, em partes iguais por todos os módulos. Cada teste é diferente. Passa com ${needed(EXAM_SIZE)} respostas certas.` }),
+        el('p', { textContent: `${EXAM_SIZE} perguntas sorteadas de uma base de ${EXAM_BANK.length}, repartidas por todos os módulos. Cada teste é diferente. Passa com ${needed(EXAM_SIZE)} respostas certas.` }),
         ...(last ? [el('p', { className: 'help', textContent: `Último resultado: ${last.right} em ${last.total}, a ${new Date(last.at).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}.` })] : []),
         link('#teste', exam ? 'Continuar o teste' : 'Ir para o teste final', 'primary')),
       el('section', { className: 'panel' }, el('h2', { textContent: 'Avaliação da prática' }),
@@ -205,10 +205,10 @@ function quiz(m) {
   function step(focus = true) {
     const item = items[at];
     let chosen = null;
-    const set = choices(item, null, (k) => { chosen = k; check.disabled = false; });
+    const set = choices(item, null, (k) => { chosen = k; check.disabled = false; check.textContent = 'Responder'; });
     const feedback = el('div', { className: 'feedback' });
     feedback.setAttribute('role', 'status');
-    const check = button('Responder', 'primary', () => {
+    const check = button('Escolha uma resposta', 'primary', () => {
       answers[at] = chosen;
       // Com a última resposta o quiz acabou: conta já, mesmo que a página feche antes do resultado.
       if (answers.length < items.length) keepQuiz(m.id, { items, answers });
@@ -281,7 +281,7 @@ function examIntro() {
     el('section', { className: 'panel' },
       el('p', { textContent: `${EXAM_SIZE} perguntas, quatro respostas possíveis, uma certa. Passa com ${needed(EXAM_SIZE)} certas.` }),
       bullets(['Pode saltar perguntas, voltar atrás e mudar respostas até entregar.', 'Se fechar a página, continua onde ficou, neste navegador.', 'As correções aparecem no fim. Se repetir, o sorteio muda.']),
-      el('p', { className: 'help', textContent: 'Aconselha-se a passar primeiro nos dez quizzes.' }), start),
+      el('p', { className: 'help', textContent: 'Aconselha-se a passar primeiro em todos os quizzes.' }), start),
     ...(results.length ? [el('section', {}, el('h2', { textContent: 'Resultados anteriores' }),
       el('ul', { className: 'scores' }, ...results.slice(-5).reverse().map((r) => el('li', {},
         el('span', { textContent: new Date(r.at).toLocaleString('pt-PT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }),
