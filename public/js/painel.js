@@ -1,3 +1,4 @@
+import { testRelay } from './ligacao.js';
 import { map } from './mapa.js';
 import { announce } from './som.js';
 import {
@@ -51,6 +52,16 @@ $('resumeForm').addEventListener('submit', async (e) => {
   }
 });
 if (token.get()) ask('/api/eu').then(({ owner }) => { $('agenda').hidden = !owner; }).catch(() => {});
+
+$('testLink').addEventListener('click', async () => {
+  $('testLink').disabled = true;
+  $('testNote').textContent = 'A testar. Demora até 15 segundos.';
+  try { $('testNote').textContent = await testRelay((await ask('/api/ligacao')).ice); } catch (err) {
+    if (err.status === 401) return leave();
+    $('testNote').textContent = err instanceof TypeError ? 'Sem ligação ao servidor. Tente de novo.' : err.message;
+  }
+  $('testLink').disabled = false;
+});
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
