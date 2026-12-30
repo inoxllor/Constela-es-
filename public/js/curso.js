@@ -7,11 +7,16 @@ import { listen } from './curso-audio.js';
 import { bullets, button, el, link } from './curso-dom.js';
 import { frameBox, thumb } from './curso-imagem.js';
 import { explainer } from './curso-termos.js';
+import KEYS from './curso-destaques.js';
+import { listening } from './curso-escuta.js';
+import { LISTENING } from './curso-escuta-frases.js';
 import { block, example, minutes } from './curso-licao.js';
 import { stage } from './curso-movimento.js';
-import { countSeen, keepQuiz, read, save, saveNote, saveQuiz } from './curso-progresso.js';
-import { drawExam, drawQuiz, EXAM_BANK, EXAM_SIZE, grade, isPass, PASS, question, QUIZ_SIZE, validPaper } from './curso-prova.js';
+import { nextStep, stepsOf } from './curso-percurso.js';
+import { countSeen, keepQuiz, noteReview, noteWrong, read, save, saveHeard, saveNote, saveQuiz } from './curso-progresso.js';
+import { drawExam, drawQuiz, drawReview, dueReview, EXAM_BANK, EXAM_SIZE, grade, isPass, PASS, question, QUIZ_SIZE, topicsOf, validPaper } from './curso-prova.js';
 import { PATHS } from './site.js';
+import { practice } from './store.js';
 
 const root = document.getElementById('course');
 const needed = (total) => Math.ceil(total * PASS);
@@ -69,21 +74,49 @@ function hero() {
     el('div', { className: 'hero-field' }, field.svg, el('div', { className: 'hero-say' }, caption, move)))];
 }
 
+/** Os passos de um módulo, com os já feitos assinalados. */
+const pathOf = (m) => stepsOf(m, passedQuiz(m), practice.all());
+
+/** O ponto em que está no percurso e o passo que se segue. */
+function pathPanel() {
+  const all = MODULES.map(pathOf);
+  const steps = all.flat();
+  const done = steps.filter((s) => s.done).length;
+  const next = nextStep(all, resume() ? MODULES.indexOf(resume()) : 0);
+  return el('section', { className: 'panel path' }, el('h2', { textContent: 'O seu percurso' }),
+    progress(done, steps.length, 'Passos do percurso'),
+    el('p', { textContent: `${done} de ${steps.length} passos feitos. Em cada módulo: ler, fazer o quiz e praticar com um caso.` }),
+    ...(next ? [el('p', {}, `${done ? 'A seguir' : 'Para começar'}: `, link(next.href, next.title))] : [el('p', { textContent: 'Completou o percurso. Falta o teste final, ou repetir o que quiser.' })]),
+    el('p', { className: 'help' }, 'O progresso fica só neste navegador. ', link(`${PATHS.practice}#progresso`, 'Guardar uma cópia')));
+}
+
+/** O que há para rever: agora, ou a data em que volta a haver. */
+function reviewPanel() {
+  const { review } = read();
+  const all = Object.entries(review).filter(([id]) => question(id));
+  if (!all.length) return null;
+  const now = dueReview(review).length;
+  const day = new Date(Math.min(...all.map(([, r]) => r.due))).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' });
+  return el('section', { className: 'panel' }, el('h2', { textContent: 'Rever o que errou' }),
+    el('p', { textContent: now ? `${now === 1 ? 'Há 1 pergunta pronta' : `Há ${now} perguntas prontas`} para rever hoje.` : `Tem ${all.length === 1 ? '1 pergunta' : `${all.length} perguntas`} na lista. A próxima volta a ${day}.` }),
+    link('#rever', now ? 'Rever agora' : 'Ver a lista', now ? 'primary' : 'next'));
+}
+
 function home() {
   const { quiz, exam, results } = read();
-  const passed = MODULES.filter(passedQuiz).length;
   const last = results.at(-1);
   const card = (m) => {
     const q = quiz[m.id];
     const [x, f] = m.cover;
     const body = el('div', {}, el('p', { className: 'help', textContent: `${label(m)} · ${minutes(m)} min${m.audio ? ' · com áudio' : ''}` }), el('h2', { textContent: m.title }), el('p', { textContent: m.line }));
-    if (q) body.append(el('p', { className: passedQuiz(m) ? 'done' : 'help', textContent: `Melhor quiz: ${q.best} em ${q.total}` }));
+    const steps = MODULES.includes(m) ? pathOf(m) : [];
+    if (steps.some((s) => s.done)) body.append(el('p', { className: 'marks' }, ...steps.map((s) => el('span', { className: s.done ? 'done' : '', textContent: s.done ? `${s.name}, feito` : s.name }))));
+    if (q) body.append(el('p', { className: 'help', textContent: `Melhor quiz: ${q.best} em ${q.total}` }));
     return el('li', {}, el('a', { href: `#${m.id}`, className: 'module' }, thumb(m.examples[x].frames[f][1], m.examples[x].clients), body));
   };
   const [h1, top] = hero();
   paint(COURSE, 'home', top,
-    el('div', { className: 'overall' }, progress(passed, MODULES.length, 'Quizzes passados'),
-      el('p', { className: 'help', textContent: `Quizzes passados: ${passed} de ${MODULES.length}. O progresso fica só neste navegador.` })),
+    el('div', { className: 'pair' }, pathPanel(), ...[reviewPanel()].filter(Boolean)),
     el('ol', { className: 'modules' }, ...MODULES.map(card)),
     el('section', {}, el('h2', { textContent: 'Módulos opcionais' }),
       el('p', { textContent: 'Para quem quer ir mais longe. Têm quiz, mas não entram no teste final.' }),
@@ -96,6 +129,9 @@ function home() {
       el('section', { className: 'panel' }, el('h2', { textContent: 'Avaliação da prática' }),
         el('p', { textContent: 'Saber responder não é saber conduzir. Faça três estudos no campo virtual e peça um comentário a quem o acompanha.' }),
         link('#pratica', 'Ver como se faz', 'primary')),
+      ...(!Object.keys(LISTENING).length ? [] : [el('section', { className: 'panel' }, el('h2', { textContent: 'Treinar a escuta' }),
+        el('p', { textContent: 'Frases de clientes, por tema. Escolha o que respondia e veja o efeito de cada resposta.' }),
+        link('#escuta', 'Escolher um tema', 'primary'))]),
       el('section', { className: 'panel' }, el('h2', { textContent: 'Materiais de apoio' }),
         el('p', { textContent: 'O significado das palavras do curso e folhas para estudar e praticar.' }),
         el('div', { className: 'actions' }, link('#glossario', 'Glossário', 'plain'), link('#fichas', 'Fichas para imprimir', 'plain')))),
@@ -104,11 +140,17 @@ function home() {
 }
 
 function exercises(ids, from) {
-  return el('ul', {}, ...ids.map((id) => {
+  return ids.length ? el('ul', {}, ...ids.map((id) => {
     const item = lessonById(id) ?? CASES.find((c) => c.id === id);
     return el('li', {}, link(`${PATHS.session}?curso=${from}#pratica.p.${id}`, item.title), ` ${item.line}`);
-  }));
+  })) : '';
 }
+
+/** O exercício e o caso do percurso, à frente dos outros. */
+const suggested = (m) => el('ol', { className: 'steps path-steps' }, ...pathOf(m).slice(1).map((s) => el('li', {}, el('span', {},
+  el('strong', { textContent: `${s.name}: ` }), link(s.href, s.title), s.done ? ' (feito)' : ` ${s.line}`))));
+/** Os casos do módulo que o percurso não usa. */
+const others = (m) => m.practice.filter((id) => !(MODULES.includes(m) && pathOf(m).some((s) => s.id === id)));
 
 /** Barra de leitura no topo e secção atual marcada no índice. */
 function follow(bar, targets, links) {
@@ -136,7 +178,7 @@ function lesson(m, part) {
   const stop = (key, node) => { stops.push([key, node]); return node; };
   const explain = explainer();
   let pictures = 0;
-  const sections = m.sections.map(([title, blocks], i) => el('section', {}, stop(String(i + 1), heading('h2', title)), ...blocks.map((b) => block(b, explain)),
+  const sections = m.sections.map(([title, blocks], i) => el('section', {}, stop(String(i + 1), heading('h2', title)), el('p', { className: 'key', textContent: KEYS[m.id][i] }), ...blocks.map((b, k) => block(b, explain, (right) => saveHeard(`${m.id}-${k}`, right))),
     ...m.examples.filter((x) => x.after === title).map((x) => {
       pictures += 1;
       return example(x, stop(`e${pictures}`, heading('h3', x.title)), pictures === 1);
@@ -147,7 +189,7 @@ function lesson(m, part) {
   const index = el('details', { open: wide.matches }, el('summary', { textContent: 'Neste módulo' }), el('ul', { className: 'stops' }, ...links.map((a) => el('li', {}, a))));
   const contents = el('nav', { className: 'contents' }, index);
   contents.setAttribute('aria-label', 'Neste módulo');
-  const note = el('textarea', { id: 'note', rows: 4, maxLength: 1200, value: read().notes[m.id] ?? '' });
+  const note = el('textarea', { id: 'note', rows: 4, maxLength: 2500, value: read().notes[m.id] ?? '' });
   note.addEventListener('input', () => saveNote(m.id, note.value));
   const bar = el('div', { className: 'reading-bar' });
   bar.setAttribute('aria-hidden', 'true');
@@ -158,7 +200,7 @@ function lesson(m, part) {
     ...(sound ? [sound] : []),
     el('section', { className: 'panel' }, el('h2', { textContent: 'No fim deste módulo, saberá' }), bullets(m.aims)),
     ...(m.before ? [block({ care: m.before })] : []), contents, ...sections,
-    el('section', {}, practice, exercises(m.practice, `${m.id}/${m.sections.length + 1}`)),
+    el('section', {}, practice, ...(optional ? [] : [suggested(m)]), exercises(others(m), `${m.id}/${m.sections.length + 1}`)),
     el('section', {}, el('h2', { textContent: 'Para pensar' }), el('label', { htmlFor: 'note', textContent: m.reflect }), note,
       el('p', { className: 'help noprint', textContent: 'As suas notas ficam só neste navegador e saem no resumo do módulo, para imprimir.' })),
     el('section', { className: 'panel noprint' }, el('h2', { textContent: 'Quiz do módulo' }),
@@ -195,13 +237,9 @@ const progress = (value, max, label) => {
   return bar;
 };
 
-function quiz(m) {
-  const kept = read().open[m.id];
-  const items = validPaper(kept?.items) && Array.isArray(kept.answers) && kept.answers.length < kept.items.length ? kept.items : drawQuiz(m.id, read().seenQuiz);
-  const answers = items === kept?.items ? [...kept.answers] : [];
+/** Perguntas uma a uma, com a explicação a seguir a cada resposta. onAnswer corre a cada resposta, onEnd depois da última. */
+function oneByOne(box, items, answers, onAnswer, onEnd) {
   let at = answers.length;
-  const box = el('section', { className: 'panel quiz' });
-
   function step(focus = true) {
     const item = items[at];
     let chosen = null;
@@ -210,9 +248,7 @@ function quiz(m) {
     feedback.setAttribute('role', 'status');
     const check = button('Escolha uma resposta', 'primary', () => {
       answers[at] = chosen;
-      // Com a última resposta o quiz acabou: conta já, mesmo que a página feche antes do resultado.
-      if (answers.length < items.length) keepQuiz(m.id, { items, answers });
-      else record();
+      onAnswer(item.id, chosen);
       for (const label of set.querySelectorAll('.choice')) {
         const input = label.querySelector('input');
         input.disabled = true;
@@ -223,7 +259,7 @@ function quiz(m) {
         el('p', { textContent: question(item.id).why }));
       const go = button(at + 1 < items.length ? 'Pergunta seguinte' : 'Ver o resultado', 'primary', () => {
         at += 1;
-        if (at < items.length) step(); else finish();
+        if (at < items.length) step(); else onEnd();
       });
       check.replaceWith(go);
       go.focus();
@@ -233,30 +269,87 @@ function quiz(m) {
       progress(at, items.length, 'Perguntas respondidas'), set, feedback, el('div', { className: 'actions' }, check));
     if (focus) set.querySelector('legend').focus();
   }
+  step(false);
+}
+
+/** Os temas em que falhou mais, com ligação à secção da lição. */
+function weakest(ids, title = 'Temas a rever', max = 3) {
+  const topics = topicsOf(ids).slice(0, max);
+  return el('div', { className: 'weak' }, el('h3', { textContent: title }), el('ul', {}, ...topics.map(([m, topic, n]) => el('li', {},
+    link(`#${m.id}/${topic}`, m.sections[topic - 1][0]), ` ${label(m)}, ${n === 1 ? '1 errada' : `${n} erradas`}`))));
+}
+const LATER = 'As perguntas que errou voltam daqui a dois dias, em “Rever”.';
+
+function quiz(m) {
+  const kept = read().open[m.id];
+  const items = validPaper(kept?.items) && Array.isArray(kept.answers) && kept.answers.length < kept.items.length ? kept.items : drawQuiz(m.id, read().seenQuiz);
+  const answers = items === kept?.items ? [...kept.answers] : [];
+  const box = el('section', { className: 'panel quiz' });
 
   function record() {
+    // Com a última resposta o quiz acabou: conta já, mesmo que a página feche antes do resultado.
+    if (answers.length < items.length) return keepQuiz(m.id, { items, answers });
     keepQuiz(m.id, null);
     countSeen('seenQuiz', items);
-    const { right, total } = grade(items, answers);
+    const { right, total, wrong } = grade(items, answers);
+    noteWrong(wrong.map((w) => w.id));
     saveQuiz(m.id, right, total);
   }
   function finish() {
     const r = grade(items, answers);
     const optional = EXTRAS.includes(m);
     const next = optional ? null : MODULES[MODULES.indexOf(m) + 1];
+    const todo = optional ? null : pathOf(m).find((s) => !s.done);
     const title = el('h2', { textContent: r.pass ? 'Passou neste quiz' : 'Ainda não passou neste quiz', tabIndex: -1 });
+    const [href, text] = todo ? [todo.href, `${todo.name}: ${todo.title}`] : next ? [`#${next.id}`, 'Módulo seguinte'] : optional ? ['#', 'Voltar aos módulos'] : ['#teste', 'Ir para o teste final'];
     box.replaceChildren(title, el('p', { className: 'big', textContent: `${r.right} em ${r.total}` }),
       el('p', { textContent: r.pass ? 'Pode seguir para o próximo passo ou repetir com outras perguntas.' : `São precisas ${needed(r.total)} certas. Releia o módulo e tente de novo: as perguntas mudam.` }),
-      el('div', { className: 'actions' },
-        r.pass ? link(next ? `#${next.id}` : optional ? '#' : '#teste', next ? 'Módulo seguinte' : optional ? 'Voltar aos módulos' : 'Ir para o teste final', 'primary') : link(`#${m.id}`, 'Reler o módulo', 'primary'),
+      ...(r.wrong.length ? [weakest(r.wrong.map((w) => w.id)), el('p', { className: 'help', textContent: LATER })] : []),
+      el('div', { className: 'actions' }, r.pass ? link(href, text, 'primary') : link(`#${m.id}`, 'Reler o módulo', 'primary'),
         button('Repetir o quiz', 'plain', route)),
       ...(r.wrong.length ? [el('details', { className: 'again' }, el('summary', { textContent: `Rever ${r.wrong.length === 1 ? 'a resposta errada' : `as ${r.wrong.length} respostas erradas`}` }), review(r.wrong))] : []));
     title.focus();
   }
 
   const h1 = show(`Quiz: ${m.title}`, box, el('p', {}, link(`#${m.id}`, 'Voltar ao módulo')));
-  step(false);
+  oneByOne(box, items, answers, record, finish);
   return h1;
+}
+
+/** As perguntas falhadas voltam dias depois, em rondas curtas. */
+function again() {
+  const { review: list } = read();
+  const all = Object.keys(list).filter(question);
+  const due = dueReview(list);
+  const topics = () => weakest(all, 'Onde falhou mais', 5);
+  if (!all.length) {
+    return show('Rever o que errou', el('p', { className: 'lead', textContent: 'Ainda não há nada para rever.' }),
+      el('p', { textContent: 'As perguntas que errar nos quizzes e no teste final juntam-se aqui. Voltam dois dias depois, e a seguir com intervalos maiores. À terceira resposta certa, saem da lista.' }),
+      link('#', 'Voltar aos módulos', 'primary'));
+  }
+  const start = (ids) => {
+    const items = drawReview(ids);
+    const answers = [];
+    const box = el('section', { className: 'panel quiz' });
+    const h1 = show('Rever o que errou', box);
+    oneByOne(box, items, answers, (id, chosen) => noteReview(id, chosen === 0), () => {
+      const right = answers.filter((a) => a === 0).length;
+      const left = dueReview(read().review).length;
+      const title = el('h2', { textContent: 'Revisão feita', tabIndex: -1 });
+      box.replaceChildren(title, el('p', { className: 'big', textContent: `${right} em ${items.length}` }),
+        el('p', { textContent: 'As certas voltam mais tarde, ou saem da lista se já foi a terceira vez. As erradas voltam daqui a dois dias.' }),
+        el('div', { className: 'actions' }, left ? button(`Rever mais ${Math.min(left, QUIZ_SIZE)}`, 'primary', () => start(dueReview(read().review))) : link('#', 'Voltar aos módulos', 'primary')));
+      title.focus();
+    });
+    h1.focus({ preventScroll: true });
+  };
+  const soon = Object.entries(list).filter(([id]) => question(id)).sort((a, b) => a[1].due - b[1].due).map(([id]) => id);
+  return show('Rever o que errou',
+    el('section', { className: 'panel' },
+      el('p', { textContent: due.length ? `${due.length === 1 ? 'Há 1 pergunta pronta' : `Há ${due.length} perguntas prontas`} para hoje, em ${all.length} na lista.` : `Hoje não há perguntas para rever. ${all.length === 1 ? 'Há 1' : `Há ${all.length}`} na lista, e a próxima volta a ${new Date(list[soon[0]].due).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}.` }),
+      el('p', { className: 'help', textContent: 'Esperar uns dias antes de repetir ajuda a memória. À terceira resposta certa, a pergunta sai da lista.' }),
+      due.length ? button('Começar a revisão', 'primary', () => start(due)) : button('Rever já, mesmo assim', 'plain', () => start(soon))),
+    topics());
 }
 
 /** As respostas erradas, com a certa e a explicação. No teste final, também o módulo a reler. */
@@ -267,7 +360,7 @@ function review(wrong, withModule = false) {
     return el('li', {}, el('strong', { textContent: q.text }),
       el('p', { textContent: chosen === null ? 'Ficou sem resposta.' : `Respondeu: ${q.options[chosen]}` }),
       el('p', { textContent: `Certa: ${q.options[0]}` }), el('p', { className: 'help', textContent: q.why }),
-      ...(withModule ? [el('p', {}, link(`#${q.module}`, `Reler: ${label(m)}, ${m.title}`))] : []));
+      ...(withModule ? [el('p', {}, link(`#${q.module}/${q.topic}`, `Reler: ${label(m)}, ${m.sections[q.topic - 1][0]}`))] : []));
   }));
 }
 
@@ -337,6 +430,7 @@ function exam() {
   function deliver() {
     const r = grade(items, answers);
     countSeen('seenExam', items);
+    noteWrong(r.wrong.map((w) => w.id));
     save({ exam: null, results: [...read().results, { at: Date.now(), right: r.right, total: r.total }].slice(-20) });
     result(r).focus();
   }
@@ -352,6 +446,7 @@ function result(r) {
     el('section', { className: 'panel' }, el('p', { className: 'big', textContent: `${r.right} em ${r.total}` }),
       el('p', { textContent: r.pass ? 'Parabéns. Veja em baixo o que convém rever antes de praticar com pessoas.' : `São precisas ${needed(r.total)} certas. Reveja os módulos com menos respostas certas e tente de novo.` }),
       el('div', { className: 'actions' }, link('#', 'Voltar aos módulos', 'primary'), button('Fazer outro teste', 'plain', route))),
+    ...(r.wrong.length ? [el('section', { className: 'panel' }, weakest(r.wrong.map((w) => w.id), 'Temas mais fracos', 5), el('p', { className: 'help', textContent: LATER }))] : []),
     el('section', {}, el('h2', { textContent: 'Por módulo' }),
       el('ul', { className: 'scores' }, ...Object.entries(r.byModule).filter(([, s]) => s.total).map(([id, s]) => el('li', {}, link(`#${id}`, name(id)), el('span', { textContent: `${s.right} em ${s.total}` }))))),
     ...(r.wrong.length ? [el('section', {}, el('h2', { textContent: 'O que rever' }),
@@ -389,6 +484,8 @@ function route() {
   const m = ALL.find((x) => x.id === id);
   if (id === 'pratica') return practiceReview();
   if (id === 'teste') return exam();
+  if (id === 'rever') return again();
+  if (id === 'escuta' && Object.keys(LISTENING).length) return listening(part, show);
   if (id === 'glossario') return glossary(ALL, show);
   if (id === 'fichas') return sheets(ALL, part, show);
   if (m) return part === 'quiz' ? quiz(m) : lesson(m, part);

@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CASES } from '../../public/js/casos.js';
 import { ALL, EXTRAS, MODULES } from '../../public/js/curso-modulos.js';
-import { BANK, drawExam, drawQuiz, EXAM_SIZE, grade, question, QUIZ_SIZE, validPaper } from '../../public/js/curso-prova.js';
+import { BANK, drawExam, drawQuiz, drawReview, dueReview, EXAM_SIZE, grade, question, QUIZ_SIZE, topicsOf, validPaper } from '../../public/js/curso-prova.js';
+import { THEMES } from '../../public/js/casos.js';
+import KEYS from '../../public/js/curso-destaques.js';
+import { LISTENING } from '../../public/js/curso-escuta-frases.js';
+import { nextStep, PATH, stepsOf } from '../../public/js/curso-percurso.js';
+import { merge, noteReview, noteWrong, read, save } from '../../public/js/curso-progresso.js';
+import { TOPICS } from '../../public/js/curso-temas.js';
 import { lessonById } from '../../public/js/licoes.js';
 import FICHAS from '../../public/js/curso-fichas.js';
 import TERMS from '../../public/js/curso-glossario.js';
@@ -147,4 +153,70 @@ test('o texto publicado do áudio é o do guião', async () => {
     const spoken = script.split('\n').filter((l) => /^[AB]: /.test(l)).map((l) => l.slice(3));
     assert.equal((await readFile(new URL(`../../public/${m.audio.script}`, import.meta.url), 'utf8')).trim(), spoken.join('\n'));
   }
+});
+
+test('cada pergunta aponta para uma secção, e cada secção tem uma frase a reter', () => {
+  for (const m of ALL) {
+    assert.equal(TOPICS[m.id].length, m.questions.length, m.id);
+    assert.ok(TOPICS[m.id].every((t) => Number.isInteger(t) && m.sections[t - 1]), m.id);
+    assert.equal(KEYS[m.id].length, m.sections.length, m.id);
+    assert.ok(KEYS[m.id].every((k) => k.length > 10 && k.length < 100), m.id);
+  }
+  const [[m, topic, n]] = topicsOf(['m1-0', 'm3-1', 'm3-2']);
+  assert.deepEqual([m.id, topic, n], ['m3', 2, 2]);
+});
+
+test('revisão: a errada volta dois dias depois, e sai à terceira certa', () => {
+  const day = 86400000;
+  save({ review: {} });
+  noteWrong(['m1-0', 'm1-1'], 0);
+  assert.deepEqual(dueReview(read().review, 2 * day - 1), []);
+  assert.equal(drawReview(dueReview(read().review, 2 * day)).length, 2);
+  noteReview('m1-0', true, 2 * day);
+  assert.deepEqual(read().review['m1-0'], { due: 9 * day, step: 1 });
+  noteReview('m1-0', true, 9 * day);
+  noteReview('m1-0', true, 30 * day);
+  assert.deepEqual(Object.keys(read().review), ['m1-1']);
+  noteReview('m1-1', false, 3 * day);
+  assert.deepEqual(read().review['m1-1'], { due: 5 * day, step: 0 });
+  assert.deepEqual(dueReview({ 'm1-999': { due: 0, step: 0 } }), [], 'uma pergunta que já não existe não conta');
+  save({ review: {} });
+});
+
+test('percurso: cada módulo tem um exercício e um caso que existem', () => {
+  assert.deepEqual(Object.keys(PATH), MODULES.map((m) => m.id));
+  const none = MODULES.map((m) => stepsOf(m, false, {}));
+  assert.equal(new Set(none.flat().slice().map((s) => s.name + s.id)).size, none.flat().length, 'passos repetidos');
+  assert.ok(none.flat().every((s) => s.title && s.line && s.href && !s.done));
+  assert.equal(nextStep(none).id, 'm1');
+  const some = MODULES.map((m) => stepsOf(m, m.id === 'm1', { 'licao-campo': {} }));
+  assert.equal(nextStep(some).id, 'triangulo');
+  assert.equal(nextStep(some, 1).id, 'm2');
+  assert.equal(nextStep([[{ done: true }]]), undefined);
+});
+
+test('escuta: sete frases por tema, com uma boa resposta que não está sempre no mesmo lugar', { skip: !Object.keys(LISTENING).length }, () => {
+  assert.deepEqual(Object.keys(LISTENING), Object.keys(THEMES));
+  const all = Object.values(LISTENING).flat();
+  assert.equal(new Set(all.map(([said]) => said)).size, 42);
+  for (const [theme, list] of Object.entries(LISTENING)) {
+    assert.equal(list.length, 7, theme);
+    for (const [said, ...answers] of list) {
+      assert.ok(/^“.+”$/.test(said) && answers.length === 3 && answers.every(([t, why]) => t && why), said);
+      assert.equal(answers.filter(([, , right]) => right).length, 1, said);
+    }
+    assert.equal(new Set(list.map(([, ...a]) => a.findIndex(([, , right]) => right))).size, 3, theme);
+  }
+});
+
+test('juntar o progresso de dois aparelhos não perde nada e ignora o que não reconhece', () => {
+  const own = { place: null, quiz: { m1: { best: 9, total: 10, tries: 1 } }, seenQuiz: { 'm1-0': 2 }, seenExam: {}, results: [{ at: 5, right: 40, total: 50 }], notes: { m1: 'aqui' }, audio: {}, review: { 'm1-2': { due: 9, step: 1 } }, heard: { 'pais-0': true } };
+  const file = { parts: 2, place: 'm4', quiz: { m1: { best: 7, total: 10, tries: 3 }, m2: { best: 8, total: 10, tries: 1 }, m3: { best: 80, total: 10 }, '__proto__x': { best: 1, total: 1 } }, seenQuiz: { 'm1-0': 1, lixo: 4 }, results: [{ at: 5, right: 40, total: 50 }, { at: 3, right: 20, total: 50 }, 'x'],
+    notes: { m1: 'lá', m2: 'nova', m3: 7 }, audio: { m2: 30 }, review: { 'm1-2': { due: 1, step: 0 }, 'm2-1': { due: 4, step: 99 } }, heard: { 'pais-0': false, 'casal-1': true } };
+  const out = merge(own, file);
+  assert.deepEqual(out, { place: 'm4', quiz: { m1: { best: 9, total: 10, tries: 3 }, m2: { best: 8, total: 10, tries: 1 } }, seenQuiz: { 'm1-0': 2 }, seenExam: {},
+    results: [{ at: 3, right: 20, total: 50 }, { at: 5, right: 40, total: 50 }], notes: { m1: 'aqui\n\nlá', m2: 'nova' }, audio: { m2: 30 },
+    review: { 'm1-2': { due: 9, step: 1 }, 'm2-1': { due: 4, step: 2 } }, heard: { 'pais-0': true, 'casal-1': true } });
+  assert.deepEqual(merge(out, file), out, 'abrir o mesmo ficheiro duas vezes não muda nada');
+  for (const bad of [null, [], 'x', { quiz: [], notes: null, results: {} }]) assert.deepEqual(merge(own, bad), own);
 });

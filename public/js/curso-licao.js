@@ -14,7 +14,7 @@ export function minutes(m) {
 
 const items = (list, className, tag = 'ul') => el(tag, { className }, ...list.map((t) => el('li', {}, el('span', {}, ...rich(t)))));
 /** Uma frase do cliente e três respostas possíveis. Cada toque diz o efeito dessa resposta. */
-function hear([said, ...answers]) {
+export function hear([said, ...answers], onAnswer = () => {}) {
   const why = el('p', { className: 'hear-why' });
   why.setAttribute('role', 'status');
   const options = answers.map(([text, reason, right]) => {
@@ -22,6 +22,7 @@ function hear([said, ...answers]) {
       for (const o of options) { o.classList.remove('right', 'wrong'); o.setAttribute('aria-pressed', String(o === b)); }
       b.classList.add(right ? 'right' : 'wrong');
       why.replaceChildren(el('strong', { textContent: right ? 'Boa escolha. ' : 'Experimente outra. ' }), reason);
+      onAnswer(Boolean(right));
     });
     b.setAttribute('aria-pressed', 'false');
     return b;
@@ -34,12 +35,12 @@ function hear([said, ...answers]) {
 }
 
 /** Blocos de uma secção: texto, { list }, { steps }, { avoid }, { say }, { hear } e { care }. */
-export function block(b, explain) {
+export function block(b, explain, onHear) {
   if (typeof b === 'string') return el('p', {}, ...rich(b, explain));
   if (b.steps) return items(b.steps, 'steps', 'ol');
   if (b.avoid) return items(b.avoid, 'avoid');
   if (b.say) return items(b.say, 'say');
-  if (b.hear) return hear(b.hear);
+  if (b.hear) return hear(b.hear, onHear);
   if (b.care) return el('div', { className: 'care' }, el('strong', { textContent: 'Atenção' }), el('p', {}, ...rich(b.care)));
   return bullets(b.list, explain);
 }

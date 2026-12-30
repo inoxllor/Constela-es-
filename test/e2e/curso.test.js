@@ -120,6 +120,23 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await page.click('text=Módulos');
     await page.waitForSelector('.modules >> text=Melhor quiz: 9 em 10');
 
+    // O percurso conta o quiz, e a pergunta errada volta dois dias depois
+    await page.waitForSelector('.path >> text=/1 de \\d+ passos feitos/');
+    await page.click('.subnav >> text=Rever');
+    await page.waitForSelector('text=Hoje não há perguntas para rever. Há 1 na lista');
+    await page.evaluate(() => { const c = JSON.parse(localStorage.getItem('curso')); for (const r of Object.values(c.review)) r.due -= 2 * 86400000; localStorage.setItem('curso', JSON.stringify(c)); });
+    await page.reload();
+    await page.waitForSelector('text=Há 1 pergunta pronta para hoje');
+    await shot(`curso-rever-${device}`);
+    await fits();
+    await page.click('text=Começar a revisão');
+    await page.check('.choice input[value="0"]');
+    await page.click('.actions >> text=Responder');
+    await page.click('text=Ver o resultado');
+    await page.waitForSelector('text=1 em 1');
+    await page.click('.subnav >> text=Módulos');
+    await page.waitForSelector('.path >> text=/1 de \\d+ passos feitos/');
+
     // Teste: 40 certas, 9 erradas, 1 em branco, com a página recarregada a meio
     await page.click('text=Ir para o teste final');
     await page.click('text=Começar o teste');
@@ -146,6 +163,7 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await heading('Passou no teste final');
     await page.waitForSelector('text=40 em 50');
     assert.equal(await page.locator('.review li').count(), 10);
+    await page.waitForSelector('.weak >> text=Temas mais fracos');
     await fits();
     await shot(`curso-resultado-${device}`);
 
@@ -155,6 +173,22 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await page.click('text=Começar o teste');
     const next = await page.evaluate(() => JSON.parse(localStorage.getItem('curso')).exam.items.map((x) => x.id));
     assert.equal(next.filter((id) => seen.has(question(id).text)).length, 0);
+
+    // Guardar o progresso e abri-lo noutro aparelho
+    await page.goto(site);
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('#saveProgress')]);
+    const path = await file.path();
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await page.waitForSelector('text=Experimentar o campo');
+    await page.setInputFiles('#progressFile', { name: 'outro.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+    await page.waitForSelector('#progressNote >> text=não tem o progresso');
+    await page.setInputFiles('#progressFile', path);
+    await page.waitForSelector('#progressNote >> text=quizzes feitos, 1; notas do curso, 1');
+    await fits();
+    await shot(`progresso-${device}`);
+    await page.goto(`${site}curso.html#m4`);
+    assert.equal(await page.inputValue('#note'), 'A minha avó Rosa');
     clean();
   });
 }

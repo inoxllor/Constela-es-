@@ -7,6 +7,7 @@ import { scene } from './entrada-campo.js';
 import { LESSONS } from './licoes.js';
 import { map } from './mapa.js';
 import { PATHS, PRACTICE_ONLY } from './site.js';
+import { exportProgress, importProgress } from './progresso.js';
 import { importStudy, practice, studies, token } from './store.js';
 
 if (!PRACTICE_ONLY && !token.get()) location.replace('/entrar');
@@ -36,6 +37,21 @@ document.getElementById('studyFile').addEventListener('change', async (e) => {
 });
 
 const $ = (id) => document.getElementById(id);
+$('saveProgress').addEventListener('click', () => {
+  exportProgress();
+  $('progressNote').textContent = 'O ficheiro foi para as transferências deste aparelho. Envie-o para o outro aparelho e abra-o nesta página.';
+});
+$('loadProgress').addEventListener('click', () => $('progressFile').click());
+$('progressFile').addEventListener('change', async (e) => {
+  const [file] = e.target.files;
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const n = await importProgress(file);
+    render();
+    $('progressNote').textContent = `Ficheiro aberto. Neste aparelho tem agora: quizzes feitos, ${n.quizzes}; notas do curso, ${n.notes}; casos e tutoriais, ${n.cases}; estudos, ${n.studies}.`;
+  } catch (err) { $('progressNote').textContent = err.message; }
+});
 $('useCode').addEventListener('click', () => { $('codeNote').textContent = ''; $('codeDialog').showModal(); });
 $('codeClose').addEventListener('click', () => $('codeDialog').close());
 $('codeForm').addEventListener('submit', (e) => {
@@ -50,12 +66,14 @@ $('codeForm').addEventListener('submit', (e) => {
 /** O que ficou a meio: o curso, o último estudo e o próximo caso. */
 function unfinished(done) {
   const list = [];
-  const { place, quiz } = read();
+  const { place, quiz, review } = read();
   if (PRACTICE_ONLY && place) {
     const q = quiz[place];
     const name = place.startsWith('e') ? `módulo opcional ${place.slice(1)}` : `módulo ${ORDER.indexOf(place) + 1}`;
     list.push(q && isPass(q.best, q.total) ? [PATHS.course, 'Continuar o curso'] : [`${PATHS.course}#${place}`, `Curso, ${name}`]);
   }
+  const due = PRACTICE_ONLY ? Object.values(review).filter((r) => r.due <= Date.now()).length : 0;
+  if (due) list.push([`${PATHS.course}#rever`, `Rever ${due === 1 ? '1 pergunta' : `${due} perguntas`}`]);
   const [study] = studies.all();
   if (study) list.push([`${PATHS.session}#pratica.p.${study.id}`, `Estudo: ${study.name || 'sem nome'}`]);
   const next = CASES.find((c) => !done[c.id]);
