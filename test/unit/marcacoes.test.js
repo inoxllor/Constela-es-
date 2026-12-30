@@ -304,7 +304,9 @@ test('limites e site sem marcações', async (t) => {
   const app = createApp({});
   const port = await app.listen(0);
   t.after(() => app.close());
-  assert.equal((await fetch(`http://localhost:${port}/api/servicos`, { method: 'POST', body: '{}' })).status, 503);
+  const ask = (path) => fetch(`http://localhost:${port}${path}`, { method: 'POST', body: '{}' });
+  assert.equal((await ask('/api/vagas')).status, 503);
+  assert.deepEqual(await (await ask('/api/servicos')).json(), { open: false }, 'a página inicial abre sem erros');
 });
 
 test('o email de acompanhamento por mudar atualiza-se, e o que o terapeuta escreveu fica', () => {
