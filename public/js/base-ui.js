@@ -89,13 +89,15 @@ export function mountBase(root, { onChange = () => {} } = {}) {
   function render() {
     const list = search(query.value, theme.value, phrases.all());
     const searching = !!query.value.trim();
-    results.replaceChildren(...list.map((s) => {
+    const entry = (s) => {
       const d = node('details', { open: open.has(s.id) || (searching && list.length <= 3) },
-        node('summary', {}, node('strong', { textContent: s.title }), node('span', { textContent: s.theme })),
+        node('summary', {}, node('strong', { textContent: s.title })),
         ...situationBody(s, s.own, actionsFor));
       d.addEventListener('toggle', () => (d.open ? open.add(s.id) : open.delete(s.id)));
       return d;
-    }));
+    };
+    const groups = THEMES.map((t) => [t, list.filter((s) => s.theme === t)]).filter(([, found]) => found.length);
+    results.replaceChildren(...groups.flatMap(([t, found]) => [node('h3', { className: 'theme', textContent: t }), ...found.map(entry)]));
     if (!list.length) results.append(node('p', { textContent: 'Nada encontrado. Experimente outra palavra ou outro tema.' }));
   }
   query.addEventListener('input', render);

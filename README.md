@@ -13,10 +13,10 @@ Sessões de constelação familiar à distância. Terapeuta e cliente entram na 
 
 ## Marcações
 
-A página inicial é para clientes. Em */agenda*, o terapeuta escreve o nome clínico e a apresentação, escolhe uma fotografia, e define os tipos de sessão com preço, o horário, os dias fechados, as instruções de pagamento e a identificação de quem fatura. Só depois de tudo preenchido e de ligar *Aceitar marcações no site* é que os clientes veem preços e horas.
+A página inicial é para clientes. Em */agenda*, o terapeuta escreve o nome clínico e a apresentação, escolhe uma fotografia, e define os tipos de sessão com preço, o horário, os dias fechados e os feriados em que trabalha (os outros ficam fechados: `public/js/feriados.js`), as instruções de pagamento e a identificação de quem fatura. Só depois de tudo preenchido e de ligar *Aceitar marcações no site* é que os clientes veem preços e horas.
 
 1. O cliente escolhe a sessão e uma hora livre em */marcar*. Ambos recebem um email. A base de dados impede duas marcações sobrepostas.
-2. O terapeuta confirma ou recusa em */agenda*. Ao confirmar, o cliente recebe por email a forma de pagamento e o convite para a sessão.
+2. O terapeuta confirma ou recusa em */agenda*. Ao confirmar, o cliente recebe por email a forma de pagamento e o convite para a sessão. Os dois emails levam o texto escrito em */agenda*, e quem lhes responde escreve para o email de contacto do terapeuta. Os pedidos por responder contam-se num círculo vermelho, no painel e na agenda (`public/js/avisos.js`).
 3. O terapeuta marca a sessão como paga à mão. O site não recebe dinheiro nem guarda dados de pagamento.
 4. O cliente pode ver e cancelar a marcação pela ligação que recebeu.
 
@@ -56,20 +56,22 @@ A entrada (`public/js/praticar.js`) tem o campo em movimento (`entrada-campo.js`
 
 ## Curso de introdução
 
-Só na versão do GitHub Pages, em `curso.html`: dez módulos com exemplos comentados, um quiz por módulo, um teste final, glossário e fichas para imprimir. Há mais dois módulos opcionais e uma página sobre a avaliação da prática (`#pratica`).
+Só na versão do GitHub Pages, em `curso.html`: onze módulos com exemplos comentados, um quiz por módulo, um teste final, glossário e fichas para imprimir. Há mais dois módulos opcionais e uma página sobre a avaliação da prática (`#pratica`).
 
-- **Conteúdo**: um ficheiro por módulo, `public/js/curso-m1.js` a `curso-m10.js`, com a lição, os exemplos, o resumo, os exercícios, as fontes e 20 perguntas ou mais. Os opcionais são `curso-e1.js` e `curso-e2.js`: têm quiz e áudio, mas não contam para o teste final. Numa secção, um bloco é texto ou um destes: `{ list }`, `{ steps }` (passos numerados), `{ avoid }` (a evitar), `{ say }` (frases a dizer), `{ hear }` (uma frase do cliente e três respostas para escolher) e `{ care }` (aviso). `cover` escolhe a imagem do cartão na entrada: `[exemplo, imagem]`. Em cada pergunta, a primeira resposta é a certa; a ordem é sorteada ao mostrar. Os textos são próprios.
+- **Conteúdo**: um ficheiro por módulo, `public/js/curso-m1.js` a `curso-m10.js`, com a lição, os exemplos, o resumo, os exercícios, as fontes e 20 perguntas ou mais. Os opcionais são `curso-e1.js` e `curso-e2.js`: têm quiz e áudio, mas não contam para o teste final. Numa secção, um bloco é texto ou um destes: `{ list }`, `{ steps }` (passos numerados), `{ avoid }` (a evitar), `{ say }` (frases a dizer), `{ hear }` (uma frase do cliente e três respostas para escolher) e `{ care }` (aviso). `cover` escolhe a imagem do cartão na entrada: `[exemplo, imagem]`. O módulo 7 foi dividido em dois, `curso-m7.js` e `curso-m7b.js`: `ids` guarda o nome antigo de cada pergunta e `curso-progresso.js` reconhece quem já o tinha feito. Uma pergunta nova nesses dois precisa de um nome novo em `ids`. Em cada pergunta, a primeira resposta é a certa; a ordem é sorteada ao mostrar. Os textos são próprios.
 - **Exemplos**: em `examples`, cada imagem é uma lista de `[nome, figura, x, z, olhar, postura]`. O olhar é o nome de outra figura ou um ângulo. `public/js/curso-imagem.js` desenha-as e descreve-as em palavras: homem em quadrado, mulher em círculo e quem está em `clients` a amarelo, com contorno duplo, como a pessoa em foco nos genogramas. `think` é a pergunta antes de abrir o resto do exemplo. `after` é o título da secção onde o exemplo aparece. `public/js/curso-movimento.js` leva as figuras de uma imagem à seguinte, sem animação para quem a desligou no sistema.
 - **Palavras explicadas na lição**: `public/js/curso-termos.js` diz que termos do glossário se abrem com um toque.
 - **Áudio**: cada módulo tem um guião, como `audio/m1.txt`, com uma fala por linha (`A:` pergunta, `B:` explica, `...` é uma pausa maior). `scripts/gerar-audio.py` (por exemplo, `python scripts/gerar-audio.py m1 --vozes …`) cria `public/audio/m1.mp3` e o texto que se lê no site; `audio` no módulo mostra o leitor (`public/js/curso-audio.js`). Mudou o guião, gera-se de novo. São precisos Python, ffmpeg e as vozes sintéticas de [tiny-voca-pt-pt](https://github.com/joseruimemory/tiny-voca-pt-pt) (Apache-2.0): num ambiente à parte, `pip install` dessa pasta e da sua `pronuncia-pt-0.4`, e o ficheiro `tiny-voca-pt-pt-2.1.1.pt` do Hugging Face. Em `SAY` estão os nomes que a voz diria mal.
 - **Glossário e fichas**: `public/js/curso-glossario.js` e `public/js/curso-fichas.js`. Cada ficha tem de caber numa folha A4 (o teste e2e confirma).
 - **Quiz**: 10 perguntas do módulo, com explicação a seguir a cada resposta. Passa com 7.
-- **Teste final**: 50 perguntas sorteadas da base dos dez módulos, cinco por módulo. Passa com 35. Ao repetir, saem primeiro as que o aluno ainda não viu.
+- **Teste final**: 50 perguntas sorteadas da base dos onze módulos, quatro ou cinco por módulo. Passa com 35. Ao repetir, saem primeiro as que o aluno ainda não viu.
 - **Limites**: não há inscrições nem contas. O progresso fica no navegador do aluno, e quem souber abrir os ficheiros do site consegue ver as respostas. Para inscrições e resultados fiáveis, a correção tem de passar para um servidor.
 
 ### Versão no GitHub Pages
 
 Em https://inoxllor.github.io/Constela-es-/ fica uma versão só de prática: campo livre, casos e frases, sem servidor, código de entrada, áudio ou vídeo. O processo `.github/workflows/praticar.yml` corre os testes, monta-a a partir de `public/` e publica-a a cada alteração neste ramo. Só é preciso escolher uma vez, em *Settings > Pages > Source*, a opção *GitHub Actions*.
+
+O site instala-se e abre sem rede: `scripts/sem-rede.js` guarda as páginas na primeira visita e usa-as quando a rede falha. O áudio só fica guardado se a pessoa o pedir em cada módulo. As imagens de partilha e os ícones estão em `public/img`.
 
 `npm run praticar` monta a mesma versão em `site-praticar/`, para a ver neste computador. Qualquer pessoa com o endereço pode usá-la. Os estudos ficam no navegador de cada um. Só passam para o site das sessões se alguém levar o campo num código.
 

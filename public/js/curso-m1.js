@@ -33,7 +33,7 @@ export default {
     ['Um método discutido', [
       'Em 2004, a Systemische Gesellschaft, uma associação alemã de terapia sistémica, publicou a Declaração de Potsdam. Reconhece contributos de Hellinger, mas afasta-se de frases absolutas, de gestos de submissão e de interpretações dadas como verdade única.',
       'Em Portugal, a Ordem dos Psicólogos alertou em 2022 para os riscos do método e disse que não é uma intervenção psicológica. No Brasil, o Conselho Federal de Psicologia publicou em 2023 uma nota técnica que o considera incompatível com a prática da psicologia.',
-      'Quem se forma deve conhecer estas críticas e saber responder-lhes com a sua prática. Voltamos a elas no módulo 10.',
+      'Quem se forma deve conhecer estas críticas e saber responder-lhes com a sua prática. Voltamos a elas no último módulo.',
     ]],
     ['As três gerações do método', [
       'Ajuda distinguir três formas de trabalhar, porque ainda hoje convivem.',

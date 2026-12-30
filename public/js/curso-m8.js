@@ -67,7 +67,7 @@ export default {
         'Corrigir a forma como a pessoa fala.',
         'Anotar tudo e deixar de olhar para ela.',
       ] },
-      { care: 'Se as palavras falarem em desaparecer, em ser um peso ou em acabar com tudo, não as trate como metáfora. Pergunte diretamente se a pessoa pensa em suicídio. O módulo 7 explica como.' },
+      { care: 'Se as palavras falarem em desaparecer, em ser um peso ou em acabar com tudo, não as trate como metáfora. Pergunte diretamente se a pessoa pensa em suicídio. O módulo anterior explica como.' },
     ]],
     ['Exercício: o que respondia?', [
       'Leia cada frase em voz alta. Escolha a resposta que daria e veja porquê. As outras não são todas más: algumas vêm só cedo demais.',

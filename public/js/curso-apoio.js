@@ -85,6 +85,6 @@ export function sheets(modules, id, show) {
   const rows = (items) => el('ul', { className: 'sheets' }, ...items.map(([to, title, line]) => el('li', {}, link(`#fichas/${to}`, title), el('span', { textContent: line }))));
   return show('Fichas para imprimir',
     el('p', { className: 'lead', textContent: 'Cada ficha cabe numa folha A4. Abra-a e escolha Imprimir, ou guarde-a em PDF.' }),
-    el('section', {}, el('h2', { textContent: 'Para trabalhar' }), rows(FICHAS.map((f) => [f.id, f.title, f.line]))),
+    ...['Antes', 'Durante', 'Depois'].map((when) => el('section', {}, el('h2', { textContent: `${when} da sessão`.replace('Durante da', 'Durante a') }), rows(FICHAS.filter((f) => f.when === when).map((f) => [f.id, f.title, f.line])))),
     el('section', {}, el('h2', { textContent: 'Resumos dos módulos' }), rows(modules.map((m) => [m.id, m.title, label(m)]))));
 }

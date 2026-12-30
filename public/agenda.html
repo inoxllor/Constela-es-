@@ -52,7 +52,7 @@
       <p id="photoState" role="status" class="sent" hidden></p>
       <p id="photoError" role="alert" class="note"></p>
     </div>
-    <div class="field"><label for="headline">Título da página inicial (opcional)</label><input id="headline" maxlength="160" placeholder="A sua família, vista de outro lugar"></div>
+    <div class="field"><label for="headline">Título da página inicial (opcional)</label><input id="headline" maxlength="160" placeholder="Constelações familiares à distância"></div>
     <div class="field"><label for="bio">Apresentação: formação, experiência, forma de trabalhar</label><textarea id="bio" maxlength="1500"></textarea></div>
     <div class="field"><label for="contact">Email de contacto (público, e onde recebe os pedidos)</label><input id="contact" type="email" maxlength="254"></div>
     <h2>Sessões e preços</h2>
@@ -66,9 +66,18 @@
     </div>
     <div class="field"><label for="closedDay">Dias fechados</label><div class="pair"><input id="closedDay" type="date"><button type="button" id="addClosed" class="plain">Fechar este dia</button></div></div>
     <ul id="closed" class="tags"></ul>
+    <details id="holidayBox"><summary>Feriados</summary>
+      <p class="help">Estão fechados. Escolha aqueles em que quer receber marcações, dentro do seu horário.</p>
+      <div id="holidays" class="ticks"></div>
+    </details>
     <h2>Pagamento e condições</h2>
     <div class="field"><label for="payment">Como pagar (só segue no email de confirmação)</label><textarea id="payment" maxlength="600" placeholder="MB WAY ou transferência, e até quando"></textarea></div>
     <div class="field"><label for="policy">Política de cancelamento</label><textarea id="policy" maxlength="600"></textarea></div>
+    <h2>Emails da marcação</h2>
+    <p class="help">O tipo de sessão, a data, o preço e as ligações entram sozinhos. Escreva só o resto.</p>
+    <div class="field"><label for="received">Ao receber o pedido</label><textarea id="received" maxlength="1000" rows="4" aria-describedby="receivedHelp"></textarea>
+      <p id="receivedHelp" class="help">Diga que ainda falta confirmar. Se apagar o texto, volta o de origem.</p></div>
+    <div class="field"><label for="confirmed">Ao confirmar (opcional)</label><textarea id="confirmed" maxlength="1000" rows="4" placeholder="Uma palavra sua, antes do pagamento e da ligação"></textarea></div>
     <h2>Emails para acompanhar o cliente</h2>
     <p class="help">Só seguem para sessões confirmadas. Se não quiser um deles, apague o texto.</p>
     <div class="field"><label for="prepare">Na véspera: como se preparar</label><textarea id="prepare" maxlength="1500" rows="9"></textarea></div>

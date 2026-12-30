@@ -3,7 +3,7 @@ import { connect } from './net.js';
 import { connectLocal } from './local.js';
 import { caseById, startObjects } from './casos.js';
 import { lessonById } from './licoes.js';
-import { voice } from './pratica.js';
+import { voice, withName } from './pratica.js';
 import { mountLesson, mountPractice, mountStudy } from './pratica-ui.js';
 import { appName, cleanCallUrl } from './chamada-externa.js';
 import { createChat } from './chat.js';
@@ -927,7 +927,7 @@ function renderPanel() {
   if (!obj) return;
   closeSheets();
   if (practising) {
-    const text = isQuiet() ? '' : voice(obj, field.list());
+    const text = isQuiet() ? '' : voice(obj, withName(practiceCase, field.list()));
     $('voice').hidden = !text;
     $('voice').textContent = `“${text}”`;
   }

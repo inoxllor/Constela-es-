@@ -7,7 +7,7 @@ export const EXAM_SIZE = 50;
 
 // Pergunta: { id, module, text, options, why }. options[0] é a certa; `order` diz como aparecem.
 export const BANK = ALL.flatMap((m) => m.questions.map(([text, ...rest], i) => (
-  { id: `${m.id}-${i}`, module: m.id, text, options: rest.slice(0, 4), why: rest[4] })));
+  { id: m.ids?.[i] ?? `${m.id}-${i}`, module: m.id, text, options: rest.slice(0, 4), why: rest[4] })));
 /** Só estas podem sair no teste final. */
 export const EXAM_BANK = BANK.filter((q) => MODULES.some((m) => m.id === q.module));
 const byId = new Map(BANK.map((q) => [q.id, q]));
@@ -36,9 +36,12 @@ const paper = (questions) => shuffle(questions).map((q) => ({ id: q.id, order: s
 
 export const drawQuiz = (moduleId, seen = {}) => paper(pick(BANK.filter((q) => q.module === moduleId), QUIZ_SIZE, seen));
 
-/** Cinquenta perguntas, em partes iguais por todos os módulos. */
-export const drawExam = (seen = {}) =>
-  paper(MODULES.flatMap((m) => pick(BANK.filter((q) => q.module === m.id), EXAM_SIZE / MODULES.length, seen)));
+/** Cinquenta perguntas, repartidas por todos os módulos. As que sobram da divisão vão para módulos sorteados. */
+export function drawExam(seen = {}) {
+  const each = Math.floor(EXAM_SIZE / MODULES.length);
+  const extra = new Set(shuffle(MODULES).slice(0, EXAM_SIZE % MODULES.length));
+  return paper(MODULES.flatMap((m) => pick(BANK.filter((q) => q.module === m.id), each + (extra.has(m) ? 1 : 0), seen)));
+}
 
 
 /** `answers` guarda, por posição na prova, o índice original da opção escolhida (0 é a certa). */

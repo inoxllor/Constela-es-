@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPages, PHONE } from './apoio-pages.js';
+import { ORDER } from '../../public/js/curso-progresso.js';
 import { question } from '../../public/js/curso-prova.js';
 
 const DESKTOP = { viewport: { width: 1280, height: 800 } };
@@ -14,7 +15,7 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await page.goto(site);
     await page.click('.doors >> text=Aprender');
     await heading('Curso de introdução às constelações familiares');
-    assert.equal(await page.locator('ol.modules li').count(), 10);
+    assert.equal(await page.locator('ol.modules li').count(), 11);
     assert.equal(await page.title(), 'Curso de introdução às constelações familiares');
     await fits();
     await shot(`curso-inicio-${device}`);
@@ -25,9 +26,9 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await heading('Origens e contexto');
     await page.click('.subnav >> text=Módulos');
     await page.waitForSelector('text=Continuar no módulo 1');
-    for (let i = 1; i <= 10; i++) {
-      await page.goto(`${site}curso.html#m${i}`);
-      await page.waitForSelector(`text=Módulo ${i} de 10`);
+    for (const [i, id] of ORDER.entries()) {
+      await page.goto(`${site}curso.html#${id}`);
+      await page.waitForSelector(`text=Módulo ${i + 1} de 11`);
       await fits();
       assert.doesNotMatch(await page.innerText('main'), /\*|undefined|\[object/);
     }
@@ -85,7 +86,7 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await page.goto(`${site}curso.html#fichas`);
     await heading('Fichas para imprimir');
     const list = await page.locator('.sheets a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
-    assert.equal(list.length, 20);
+    assert.equal(list.length, 21);
     for (const href of list) {
       await page.goto(`${site}curso.html${href}`);
       await page.waitForSelector('main.sheet >> text=Imprimir');
@@ -100,6 +101,7 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await page.click('text=Fazer o quiz');
     for (let i = 0; i < 10; i++) {
       await page.waitForSelector(`text=Pergunta ${i + 1} de 10`);
+      assert.ok(await page.isDisabled('.actions >> text=Escolha uma resposta'));
       await page.check(`.choice input[value="${i ? 0 : 2}"]`);
       await page.click('.actions >> text=Responder');
       await page.waitForSelector(i ? '.feedback >> text=Certo.' : '.feedback >> text=A resposta certa é');

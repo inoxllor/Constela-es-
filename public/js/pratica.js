@@ -73,5 +73,10 @@ export function voice(o, objects) {
   return 'Estou aqui, mas não vejo ninguém. Sinto pouco.';
 }
 
+/** O nome do cliente de um caso: a primeira palavra da linha que o apresenta. */
+export const clientName = (c) => /^\p{L}+/u.exec(c.line)[0];
+/** O campo como as vozes o dizem: num caso, o cliente tem nome próprio. */
+export const withName = (c, objects) => (c ? objects.map((o) => (o.label === 'Cliente' ? { ...o, label: clientName(c) } : o)) : objects);
+
 /** Todas as vozes do campo, para a lista. */
 export const voices = (objects) => objects.filter(isPerson).map((o) => ({ id: o.id, name: nameOf(o), text: voice(o, objects) }));

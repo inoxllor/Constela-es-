@@ -2,7 +2,7 @@ import { card, day } from './cartao.js';
 import { CASES } from './casos.js';
 import { practiceCode } from './codigo.js';
 import { el, link } from './curso-dom.js';
-import { isPass, read } from './curso-progresso.js';
+import { isPass, ORDER, read } from './curso-progresso.js';
 import { scene } from './entrada-campo.js';
 import { LESSONS } from './licoes.js';
 import { map } from './mapa.js';
@@ -53,7 +53,7 @@ function unfinished(done) {
   const { place, quiz } = read();
   if (PRACTICE_ONLY && place) {
     const q = quiz[place];
-    const name = place.startsWith('e') ? `módulo opcional ${place.slice(1)}` : `módulo ${place.slice(1)}`;
+    const name = place.startsWith('e') ? `módulo opcional ${place.slice(1)}` : `módulo ${ORDER.indexOf(place) + 1}`;
     list.push(q && isPass(q.best, q.total) ? [PATHS.course, 'Continuar o curso'] : [`${PATHS.course}#${place}`, `Curso, ${name}`]);
   }
   const [study] = studies.all();

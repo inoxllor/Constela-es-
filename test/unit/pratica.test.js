@@ -5,7 +5,7 @@ import { situation } from '../../public/js/base.js';
 import { readField } from '../../public/js/leitura.js';
 import { cleanObject } from '../../public/js/objects.js';
 import { connectLocal } from '../../public/js/local.js';
-import { progress, voice, voices } from '../../public/js/pratica.js';
+import { clientName, progress, voice, voices, withName } from '../../public/js/pratica.js';
 
 // Um caminho que resolve cada caso: [x, z, para quem olha, figura se for nova].
 const PATHS = {
@@ -74,6 +74,14 @@ for (const c of CASES.filter((x) => !x.dynamic)) {
     }
   });
 }
+
+test('as vozes tratam o cliente pelo nome', () => {
+  for (const c of CASES) assert.match(clientName(c), /^\p{Lu}\p{Ll}+$/u, c.id);
+  const c = CASES.find((x) => x.id === 'casal');
+  const said = voices(withName(c, solve(c))).map((v) => v.text).join(' ');
+  assert.ok(/Tiago/.test(said) && !/Cliente/.test(said), said);
+  assert.ok(progress(c, solve(c)).every((g) => g.done), 'os movimentos continuam a reconhecer Cliente');
+});
 
 test('os representantes falam conforme o lugar', () => {
   const [mae, pai, cliente] = startObjects(CASES.find((c) => c.id === 'triangulo'));

@@ -1,3 +1,5 @@
+import { badge, keepLooking } from './avisos.js';
+import { holidays } from './feriados.js';
 import { eur, longDate } from './publico.js';
 import { reducePhoto } from './foto.js';
 import { ask, hostPath, saveSession, token } from './store.js';
@@ -5,7 +7,7 @@ import { ask, hostPath, saveSession, token } from './store.js';
 const $ = (id) => document.getElementById(id);
 const DAYS = [[1, 'Segunda'], [2, 'Terça'], [3, 'Quarta'], [4, 'Quinta'], [5, 'Sexta'], [6, 'Sábado'], [0, 'Domingo']];
 const STATES = { pedido: 'Por responder', confirmada: 'Confirmada', recusada: 'Recusada', cancelada: 'Cancelada' };
-const TEXTS = ['name', 'headline', 'bio', 'contact', 'payment', 'policy', 'prepare', 'follow', 'legalName', 'nif', 'address', 'notice', 'gap'];
+const TEXTS = ['name', 'headline', 'bio', 'contact', 'payment', 'policy', 'received', 'confirmed', 'prepare', 'follow', 'legalName', 'nif', 'address', 'notice', 'gap'];
 const fullDate = (ms) => new Date(ms).toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon', dateStyle: 'long', timeStyle: 'short' });
 let closed = [];
 
@@ -81,15 +83,21 @@ function row(b) {
     ...(b.note ? [el('p', { textContent: b.note })] : []), actions);
 }
 
+let seen = '';
 async function load() {
-  const { bookings, consents } = await ask('/api/agenda');
+  const answer = await ask('/api/agenda');
+  const { bookings, consents } = answer;
+  // Sem novidades a lista fica como está, para não mudar debaixo do dedo.
+  const asks = bookings.filter((b) => b.status === 'pedido' && b.end > Date.now()).length;
+  badge(document.querySelector('[data-tab=bookings]'), asks);
+  const now = JSON.stringify([answer, asks]);
+  if (now === seen) return bookings.length;
+  seen = now;
   $('consentBox').hidden = !consents.length;
   $('consents').replaceChildren(...consents.map((c) => el('li', { textContent: `${c.name}, ${fullDate(c.at)}` })));
   const order = (b) => (b.end < Date.now() || ['recusada', 'cancelada'].includes(b.status) ? 2 : b.status === 'pedido' ? 0 : 1);
   $('list').replaceChildren(...bookings.sort((a, b) => order(a) - order(b) || (order(a) === 2 ? b.start - a.start : a.start - b.start)).map(row));
   $('none').hidden = bookings.length > 0;
-  const asks = bookings.filter((b) => order(b) === 0).length;
-  document.querySelector('[data-tab=bookings]').textContent = asks ? `Marcações (${asks} por responder)` : 'Marcações';
   return bookings.length;
 }
 
@@ -168,6 +176,17 @@ $('photoFile').addEventListener('change', () => {
 });
 $('dropPhoto').addEventListener('click', () => sendPhoto(() => null, 'Foto retirada.'));
 
+/** Os feriados dos próximos doze meses, fechados até serem escolhidos. */
+function showHolidays(open) {
+  const day = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const [from, to] = [day(Date.now()), day(Date.now() + 365 * 24 * 60 * 60 * 1000)];
+  const year = Number(from.slice(0, 4));
+  $('holidays').replaceChildren(...[...holidays(year), ...holidays(year + 1)].filter(([d]) => d >= from && d < to).map(([d, name]) => {
+    const when = new Date(`${d}T12:00:00Z`).toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    return el('label', { className: 'agree' }, el('input', { type: 'checkbox', value: d, checked: open.includes(d) }), el('span', {}, el('strong', { textContent: name }), `, ${when}`));
+  }));
+}
+
 function fill({ business: b, missing }) {
   for (const f of TEXTS) $(f).value = b[f];
   $('open').checked = b.open;
@@ -175,6 +194,7 @@ function fill({ business: b, missing }) {
   $('hours').replaceChildren(...DAYS.map((d) => dayRow(d, b.hours[d[0]])));
   closed = b.closed;
   showClosed();
+  showHolidays(b.holidaysOpen);
   $('missing').hidden = !missing.length;
   $('missing').textContent = `Para abrir as marcações, falta: ${missing.join('; ')}.`;
 }
@@ -190,6 +210,7 @@ function collect() {
   const value = (box, name) => box.querySelector(`[name=${name}]`).value;
   return {
     ...Object.fromEntries(TEXTS.map((f) => [f, $(f).value])), open: $('open').checked, closed,
+    holidaysOpen: [...$('holidays').querySelectorAll(':checked')].map((i) => i.value),
     services: [...$('services').children].map((s) => ({
       id: s.dataset.id, name: value(s, 'name'), text: value(s, 'text'), minutes: value(s, 'minutes'), cents: Math.round(Number(value(s, 'price')) * 100),
     })),
@@ -247,4 +268,4 @@ run(async () => {
   // Quem ainda não abriu as marcações começa pelas definições.
   showTab(count || !settings.missing.length ? 'bookings' : 'settings');
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('tabs').hidden) run(load); });
+keepLooking(async () => { if (!$('tabs').hidden) await load(); });

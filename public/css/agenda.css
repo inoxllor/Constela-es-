@@ -31,4 +31,5 @@
 @media (min-width: 640px) { .pair { grid-template-columns: 1fr 1fr; } }
 #addService, #addClosed { justify-self: start; margin-left: -0.875rem; }
 #consentBox { margin-top: 1.5rem; }
-#consentBox summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 500; color: var(--felt-deep); }
+.ticks { display: grid; gap: 0.75rem; padding: 0.75rem 0; }
+#holidayBox summary, #consentBox summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 500; color: var(--felt-deep); }

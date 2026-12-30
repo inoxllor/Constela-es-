@@ -1,5 +1,5 @@
-# Módulo 10. Uma fala por linha: A é a voz que pergunta, B a que explica. «...» sozinho é uma pausa maior.
-A: Olá. Este é o décimo e último módulo do curso de constelações familiares: ética, limites e evidência.
+# Módulo 11. Uma fala por linha: A é a voz que pergunta, B a que explica. «...» sozinho é uma pausa maior.
+A: Olá. Este é o último módulo do curso de constelações familiares: ética, limites e evidência.
 B: As vozes são geradas por computador, e o texto foi escrito para se ouvir, sem imagens. Se vai a conduzir, a estrada vem primeiro.
 A: Hoje perguntamos o que se pode prometer, o que não se pode, e como continuar a aprender.
 ...
