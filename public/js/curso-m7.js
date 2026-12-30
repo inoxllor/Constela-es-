@@ -6,7 +6,7 @@ export default {
   cover: [0, 2],
   audio: { src: 'audio/m7.mp3', minutes: 5, script: 'audio/m7.txt' },
   before: 'Este módulo fala de morte, suicídio e violência. Se algum tema lhe for próximo, leia devagar ou deixe-o para outro dia. Pode falar com alguém pelo 1411, a linha de prevenção do suicídio e apoio psicológico, gratuita e a qualquer hora, ou pelo SNS 24, 808 24 24 24. Numa emergência, ligue 112.',
-  aims: ['Acompanhar o luto e as perdas na gravidez sem julgar.', 'Distinguir culpa, castigo e reparação.', 'Trabalhar com sintomas sem fazer promessas de saúde.', 'Reconhecer quem se desligou por trauma e ajudar a pessoa a voltar.'],
+  aims: ['Acompanhar o luto e as perdas na gravidez sem julgar.', 'Distinguir culpa, castigo e reparação.', 'Trabalhar com sintomas sem fazer promessas de saúde.', 'Perguntar diretamente por ideias de suicídio e saber o que fazer a seguir.', 'Reconhecer quem se desligou por trauma e ajudar a pessoa a voltar.'],
   sections: [
     ['Morte e luto', [
       'Quem morre continua a fazer parte. O luto pede tempo para olhar, para sentir a falta e para voltar pouco a pouco à vida. Não tem calendário certo.',
@@ -33,6 +33,38 @@ export default {
     ]],
     ['Quando parar', [
       { care: 'Se a pessoa falar em morrer, em magoar-se ou em estar em perigo, pare a constelação e fique com ela. Em Portugal: 112 numa emergência, 1411 para a prevenção do suicídio, SNS 24 pelo 808 24 24 24, APAV pelo 116 006.' },
+    ]],
+    ['Perguntar por ideias de suicídio', [
+      'Quem pensa em morrer nem sempre o diz de frente. Pode falar em desaparecer, em ser um peso para os outros ou em já não ver saída. Pode despedir-se, dar coisas de que gostava ou ficar calmo de repente, depois de semanas muito más.',
+      'Se ouvir ou vir um destes sinais, pergunte. Perguntar não põe a ideia na cabeça de ninguém: muitas vezes alivia, porque a pessoa deixa de estar sozinha com isso. Use a palavra, com voz calma.',
+      { say: ['“Quando diz que os outros ficavam melhor sem si, está a pensar em suicídio?”', '“Já pensou como e quando? Tem alguma coisa preparada?”', '“Obrigado por me dizer. Não vou deixá-lo sozinho com isto.”'] },
+      { avoid: [
+        '“Não está a pensar em disparates, pois não?” A pergunta já traz a resposta que quer ouvir.',
+        '“Tem tanto por que viver.” Quem ouve sente que não foi ouvido.',
+        '“Fica só entre nós.” Não prometa segredo: pode ter de chamar ajuda.',
+      ] },
+      'Se a resposta for sim, ou se ficar na dúvida:',
+      { steps: [
+        'Pare a constelação e diga que a parou. Não proponha frases nem exercícios.',
+        'Escute sem discutir, sem se escandalizar e sem procurar razões na família.',
+        'Se há um plano, um meio à mão ou um momento marcado, ligue 112 e não deixe a pessoa sozinha.',
+        'Se não há, liguem os dois, antes de terminar, para o 1411, para o SNS 24 ou para quem já acompanha a pessoa.',
+        'Pergunte em quem confia e chame essa pessoa. Peça que guarde longe o que possa servir para se magoar.',
+        'À distância, não desligue. Confirme a morada e, por outro telefone, peça ajuda para lá.',
+        'Combine um contacto para o dia seguinte e cumpra-o. Leve o caso à supervisão.',
+      ] },
+      { care: 'O seu papel é perguntar, ficar e ligar a pessoa a quem sabe tratar. Avaliar o risco e acompanhar a crise cabe a profissionais de saúde. Uma pessoa em risco não se constela, nem que o peça.' },
+    ]],
+    ['Quem perdeu alguém por suicídio', [
+      'Quem fica costuma trazer perguntas sem resposta, culpa, zanga e, por vezes, alívio. Tudo isso pode existir ao mesmo tempo, e nada disso precisa de ser corrigido.',
+      { list: [
+        'Diga o nome de quem morreu e pergunte como era. A pessoa foi mais do que a forma como morreu.',
+        'Diga “morreu por suicídio”. “Cometeu” lembra um crime.',
+        'Não explique a morte: nem por lealdade, nem por um antepassado, nem por algo que alguém fez ou não fez.',
+        'Pergunte também a quem ficou se já pensou em morrer. O luto por suicídio pode aumentar esse risco.',
+      ] },
+      { say: ['“Não sei porque aconteceu. Lamento muito.”', '“Do que gostava de se lembrar hoje?”'] },
+      'Se a perda é recente, a constelação pode esperar. Ajude a pessoa a encontrar acompanhamento psicológico ou um grupo de apoio ao luto.',
     ]],
     ['Trauma: quando alguém se desliga', [
       'Um trauma é uma marca de algo que ultrapassou a capacidade de lidar com o que aconteceu. Perto dessa memória, o corpo pode acelerar, como se o perigo estivesse ali, ou desligar-se, como se já não estivesse ninguém em casa. A isto chama-se dissociação.',
@@ -69,7 +101,7 @@ export default {
       'Pode haver um luto parado quando a vida ficou organizada à volta da ausência: um quarto intacto há anos, um nome que não se diz, uma alegria que parece traição.',
       'Três frases ajudam a testar onde está a pessoa:',
       { say: ['“Fazes-me falta”', '“Tens um lugar em mim”', '“Eu fico mais um pouco”'] },
-      { care: 'Se a última não sai, não insista e pergunte com calma. Uma vontade real de morrer leva-se sempre a sério: pare a constelação e procure ajuda.' },
+      { care: 'Se a última não sai, não insista. Pergunte diretamente se a pessoa pensa em morrer. Uma vontade real de morrer leva-se sempre a sério: pare a constelação e procure ajuda.' },
       { care: 'Num suicídio na família, evite explicações. Não diga que a pessoa “seguiu” alguém. Quem fica carrega já perguntas suficientes, e a responsabilidade não é sua.' },
     ]],
     ['O que é dos pais e o que os filhos podem saber', [
@@ -120,16 +152,18 @@ export default {
     },
   ],
   sheet: {
-    keep: ['Quem morreu continua a fazer parte.', 'Olhar parado e ausência de resposta: pare e traga a pessoa de volta.', 'Reconhecer e reparar ajuda. Castigar-se não ajuda ninguém.', 'Um segredo não se anuncia a partir de uma sensação.', 'Sentido não é causa.'],
+    keep: ['Quem morreu continua a fazer parte.', 'Perguntar por suicídio não põe a ideia na cabeça.', 'Olhar parado, sem resposta: pare e traga a pessoa de volta.', 'Um segredo não se anuncia a partir de uma sensação.', 'Sentido não é causa.'],
     ask: ['Está a ser acompanhado por um médico?', 'O que falta dizer a quem partiu?', 'Isto é dos pais ou também pertence aos filhos?'],
     care: 'Se a pessoa falar em morrer ou estiver em perigo, pare e fique com ela. 112, prevenção do suicídio 1411, SNS 24 808 24 24 24, APAV 116 006.',
     task: 'Faça a sua lista de encaminhamento: um médico, dois psicólogos, a urgência mais próxima e as linhas de apoio.',
   },
-  practice: ['seguir', 'sintoma', 'trauma', 'crise', 'violencia'],
+  practice: ['seguir', 'sintoma', 'perguntar', 'trauma', 'crise', 'violencia', 'heranca'],
   reflect: 'Que tema deste módulo lhe seria mais difícil acompanhar? O que precisaria para o fazer bem, ou para saber encaminhar?',
   sources: [
     ['Bert Hellinger, Ordens do Amor, Cultrix'],
     ['Stephan Hausner, Constelações Familiares e o Caminho da Cura, Cultrix'],
+    ['Organização Mundial da Saúde, perguntas e respostas sobre suicídio (em inglês)', 'https://www.who.int/news-room/questions-and-answers/item/suicide'],
+    ['Ordem dos Psicólogos Portugueses, folheto sobre suicídio', 'https://www.ordemdospsicologos.pt/ficheiros/documentos/opp_factsheet_suicidio.pdf'],
     ['Conselho Federal de Psicologia, Nota Técnica 1/2023', 'https://site.cfp.org.br/em-nota-tecnica-sistema-conselhos-destaca-incompatibilidades-no-uso-da-constelacao-familiar-como-pratica-da-psicologia/'],
     ['SAMHSA, TIP 57: técnicas para voltar ao presente (em inglês)', 'https://www.ncbi.nlm.nih.gov/books/NBK207188/box/part1_ch4.box5/'],
   ],
@@ -163,5 +197,9 @@ export default {
     ['Um cliente conta um acidente grave em voz lisa e diz que não lhe custa nada. O que conclui?', 'Nada ainda: vai com cuidado e repara nos sinais', 'Que o trauma está resolvido', 'Que o acidente foi inventado', 'Que pode avançar depressa, porque a pessoa está preparada', 'Contar sem sentir pode ser uma forma de se proteger.'],
     ['Depois de a pessoa voltar ao presente, o que faz com o tema?', 'Não volta a ele nesse dia', 'Retoma-o logo onde ficou', 'Pede-lhe que o escreva durante a noite', 'Trata-o com outra constelação mais forte', 'Combine descanso, companhia e apoio especializado.'],
     ['Antes de colocar um sintoma, que pergunta não deve faltar?', '“Está a ser acompanhado por um médico?”', '“Quem na família merece esta doença mais do que as outras pessoas?”', '“Que mal fez para isto aparecer?”', '“Quanto pagaria para ficar curado?”', 'Sem esse cuidado, a sessão pode atrasar um diagnóstico.'],
+    ['Uma cliente diz: “Todos ficavam melhor sem mim.” O que faz?', 'Pergunta-lhe se está a pensar em suicídio', 'Lembra-lhe tudo o que ainda tem de bom na vida', 'Muda de assunto, para não lhe dar ideias', 'Coloca a família, para ela ver que faz falta', 'Perguntar de forma direta não aumenta o risco e mostra que se pode falar disso.'],
+    ['Perguntar a alguém se pensa em suicídio aumenta o risco?', 'Não, e muitas vezes alivia', 'Sim, sobretudo se for dito com essa palavra', 'Só se a pessoa for muito nova', 'Só se não houver mais ninguém na sala', 'A Organização Mundial da Saúde diz que perguntar não leva a pessoa a agir.'],
+    ['Um cliente conta que tem um plano para morrer e pede segredo. O que faz?', 'Não promete segredo, fica com ele e liga 112', 'Guarda segredo, porque a confidencialidade não tem exceções', 'Pede-lhe que assine um papel em que promete não o fazer', 'Combina falar disso na sessão seguinte', 'Um perigo grave está acima do segredo. Com um plano, a ajuda é para já.'],
+    ['Que frase é adequada a quem perdeu um irmão por suicídio?', '“Não sei porque aconteceu. Lamento muito.”', '“Ele seguiu o avô, por amor.”', '“Se tivesse reparado mais cedo, talvez se evitasse.”', '“Tem de aceitar, porque foi escolha dele.”', 'As outras explicam ou culpam. Quem fica já tem perguntas suficientes.'],
   ],
 };

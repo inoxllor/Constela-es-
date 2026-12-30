@@ -4,8 +4,8 @@ export default {
   title: 'Ética, limites e evidência',
   line: 'O que pode prometer, o que não pode, e como continuar a aprender.',
   cover: [1, 0],
-  audio: { src: 'audio/m10.mp3', minutes: 4, script: 'audio/m10.txt' },
-  aims: ['Obter um consentimento informado verdadeiro.', 'Reconhecer quando não constelar e quando encaminhar.', 'Falar com honestidade sobre o que a investigação mostra.'],
+  audio: { src: 'audio/m10.mp3', minutes: 5, script: 'audio/m10.txt' },
+  aims: ['Obter um consentimento informado verdadeiro.', 'Distinguir o que sente do que é do cliente.', 'Reconhecer quando não constelar e quando encaminhar.', 'Falar com honestidade sobre o que a investigação mostra.'],
   sections: [
     ['Consentimento informado', [
       'Antes da primeira sessão, a pessoa deve saber o que é uma constelação, o que pode sentir, quanto custa, como são guardados os dados e que pode parar quando quiser. Deve saber também que o método é discutido e que não substitui cuidados de saúde.',
@@ -20,6 +20,25 @@ export default {
         'Quando errar, diga-o e repare o que puder.',
         'Não misture papéis: evite trabalhar com amigos, familiares ou parceiros.',
       ] },
+    ]],
+    ['O que é meu e o que é do cliente', [
+      'Quem conduz também sente. Pode ter pressa, irritação, ternura ou medo, e nem sempre isso vem do campo. Há dois nomes úteis, que vêm da psicoterapia.',
+      { list: [
+        '**Transferência**: o cliente vive com quem conduz algo que já conhece de outra relação. Obedece-lhe como a um pai severo, ou espera que o salve.',
+        '**Projeção**: vemos no outro algo que é nosso. Quem perdeu a mãe cedo pode ver a falta da mãe em todos os clientes.',
+      ] },
+      'Quem conduz também responde à transferência: sente-se importante, irritado ou obrigado a ajudar. Não é uma falha. Passa a ser um problema quando não se repara nisso e se age por aí.',
+      'O corpo costuma avisar primeiro. Um aperto no peito durante uma sessão pode ser empatia, cansaço ou a sua própria história. Não o apresente como informação sobre a família do cliente.',
+      { steps: [
+        'Repare: “Estou com pressa.” “Estou a prender a respiração.”',
+        'Pergunte a si: “Isto já aqui estava antes de a pessoa chegar? De que me faz lembrar?”',
+        'Sinta os pés no chão e volte a olhar para a pessoa, e não para a sua ideia dela.',
+        'Se ajudar o cliente, pergunte-lhe: “Que efeito tem em si o que eu disse?” Não lhe conte a sua história.',
+        'Se não passar, abrande, faça uma pausa ou feche a sessão. Depois leve-o à supervisão.',
+      ] },
+      { say: ['“Esta irritação é comigo, ou já a conhece de outro lado?”', '“Parece que espera de mim uma resposta. O que acha que eu lhe diria?”'] },
+      'Empatia é sentir com a pessoa e continuar no seu lugar. Quando já não sabe onde acaba a dor dela e começa a sua, deixou de a poder ajudar.',
+      { care: 'Não use a palavra transferência para calar uma queixa. Se o cliente está zangado consigo, comece por ver se tem razão.' },
     ]],
     ['Quando não constelar', [
       { avoid: [
@@ -98,6 +117,18 @@ export default {
       lesson: 'O terapeuta ouviu, disse “não tinha base para o que afirmei e lamento”, e perguntou o que ela própria sentia sobre os pais. Dulce voltou a pendurar as fotografias. O pedido de desculpa foi claro e sem “mas”. O caso foi a supervisão.',
     },
     {
+      title: 'A pressa de Clara',
+      after: 'O que é meu e o que é do cliente',
+      story: 'Clara conduz sessões há dois anos e perdeu o pai há pouco tempo. Artur, 50 anos, vem falar da relação com o filho. Clara dá por si a colocar o pai de Artur, sem ele o pedir.',
+      clients: ['Artur'],
+      think: 'Artur falou do filho. De onde poderá vir a ideia de colocar o pai?',
+      frames: [
+        ['O campo de Clara', [['Artur', 'homem', 0, 0.4, 'Pai'], ['Pai', 'homem', 0, -1.4, 'Artur'], ['Filho', 'homem', 2.4, 1.4, 60]], 'Clara aproxima os dois e sente um nó na garganta. Artur diz: “Com o meu pai estou bem. Eu vinha falar do meu filho.”'],
+        ['O campo de Artur', [['Artur', 'homem', 0, 0.4, 'Filho'], ['Filho', 'homem', 2, 1.2, 'Artur']], 'Clara respira, sente os pés e diz: “Tem razão. Fui eu que o trouxe. Voltamos ao que pediu?” O pai sai do campo e Artur vira-se para o filho.'],
+      ],
+      lesson: 'O nó na garganta era de Clara, e não uma mensagem sobre Artur. Não lhe contou o seu luto: assumiu o desvio, voltou ao pedido e levou o resto à supervisão.',
+    },
+    {
       title: 'Saber não começar',
       after: 'Quando não constelar',
       story: 'Ivo, 25 anos, inscreve-se num grupo. Na conversa prévia conta que dorme duas horas por noite há uma semana, que tem ideias a correr e que ouve o avô falar com ele.',
@@ -111,7 +142,7 @@ export default {
   ],
   sheet: {
     keep: ['Consentimento é uma conversa, e pode ser retirado.', 'A evidência é animadora mas pouca.', 'Saber encaminhar é parte do ofício.', 'Um curso dá bases. A prática pede supervisão.'],
-    ask: ['O que prometi, mesmo sem querer?', 'Esta pessoa precisa de outra ajuda antes desta?', 'Diria isto à frente de um colega que respeito?'],
+    ask: ['Isto é meu ou é do cliente?', 'O que prometi, mesmo sem querer?', 'Esta pessoa precisa de outra ajuda antes desta?', 'Diria isto à frente de um colega que respeito?'],
     care: 'Não constele em crise psicótica, risco de suicídio, sob efeito de álcool ou drogas, nem quem vem obrigado.',
     task: 'Escreva o seu texto de consentimento em menos de dez linhas e leia-o em voz alta a alguém de fora.',
   },
@@ -150,5 +181,9 @@ export default {
     ['Que duração mínima pede a DGfS para a formação?', 'Dois anos', 'Um fim de semana', 'Dez anos', 'Um mês intensivo', 'Inclui curso, grupos de pares, observação e supervisão.'],
     ['Para que serve a supervisão?', 'Para rever o próprio trabalho com alguém experiente', 'Para vigiar os clientes entre sessões e saber se cumprem as frases', 'Para obter mais representantes', 'Para confirmar os diagnósticos', 'Ajuda a ver o que escapa e protege os clientes.'],
     ['Terminou este curso. Qual é o passo seguinte mais responsável?', 'Praticar acompanhado, observar e ter supervisão', 'Abrir logo grupos com temas de trauma, enquanto a matéria está fresca', 'Dispensar mais formação', 'Dar formação a outros consteladores', 'O curso dá bases. Conduzir pessoas pede prática acompanhada.'],
+    ['Um cliente irrita-se consigo como se irritava com o pai. Que nome se dá a isto?', 'Transferência', 'Constelação estrutural', 'Consentimento', 'Resistência ao campo e às ordens do sistema', 'Vive com quem conduz algo que já conhece de outra relação.'],
+    ['Sente um aperto no peito a meio da sessão. O que faz primeiro?', 'Pergunta a si se isso é seu', 'Diz ao cliente que alguém da família sofreu do coração', 'Coloca um representante para o aperto, sem explicar', 'Ignora, porque quem conduz não sente nada', 'Pode ser empatia, cansaço ou a sua história. Não prova nada sobre o cliente.'],
+    ['Quem perdeu o pai há pouco vê a falta do pai em todos os clientes. O que se passa?', 'Pode ser uma projeção', 'É um dom que se ganha com o luto', 'É a prova de que o campo escolhe quem conduz', 'É uma coincidência sem interesse, que não vale a pena levar à supervisão', 'Vemos no outro algo que é nosso. A supervisão ajuda a dar por isso.'],
+    ['O cliente queixa-se de que o interrompeu. O que é mais honesto?', 'Ver primeiro se tem razão', 'Explicar-lhe que é transferência', 'Lembrar-lhe que aceitou as regras no início', 'Perguntar quem, na família, também o interrompia', 'Uma queixa pode ser só uma queixa justa.'],
   ],
 };

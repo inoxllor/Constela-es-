@@ -46,7 +46,7 @@ test('praticar no GitHub Pages, no telemóvel', { timeout: 120000 }, async (t) =
   await page.tap('text=Concluir a prática');
   await page.waitForSelector('text=/Praticado a/');
   assert.equal(page.url(), `${site}casos.html`);
-  assert.match(await page.innerText('#count'), /18 casos\. Já praticou 1\./);
+  assert.match(await page.innerText('#count'), /22 casos\. Já praticou 1\./);
   await page.selectOption('#theme', { label: 'Casal' });
   assert.equal(await page.locator('#cases .case').count(), 3);
   await page.check('#todo');
@@ -55,7 +55,7 @@ test('praticar no GitHub Pages, no telemóvel', { timeout: 120000 }, async (t) =
   await page.reload();
   await page.waitForSelector('text=Não há casos com esta combinação');
   await page.tap('text=Mostrar todos os casos');
-  assert.equal(await page.locator('#cases .case').count(), 18);
+  assert.equal(await page.locator('#cases .case').count(), 22);
   await page.tap('.menu >> text=Início');
   await page.waitForSelector('#start >> text=Próximo caso: A filha que faz de ponte');
 

@@ -5,7 +5,7 @@ export default {
   line: 'Ver a família como um todo, partir de factos e observar antes de interpretar.',
   cover: [0, 1],
   audio: { src: 'audio/m2.mp3', minutes: 5, script: 'audio/m2.txt' },
-  aims: ['Explicar o que é um sistema e quem faz parte de um sistema familiar.', 'Separar factos, observações e interpretações.', 'Desenhar um genograma simples.'],
+  aims: ['Explicar o que é um sistema e quem faz parte de um sistema familiar.', 'Separar factos, observações e interpretações.', 'Desenhar um genograma simples e escolher por onde começar.'],
   sections: [
     ['A família como sistema', [
       'Um sistema é um conjunto de elementos ligados entre si. Quando um muda, os outros ajustam-se. Numa família, um silêncio, uma doença ou uma chegada tocam em todos, mesmo em quem não sabe explicar porquê.',
@@ -66,6 +66,18 @@ export default {
         'Doenças graves, acidentes, profissões que se repetem.',
       ] },
       'Diga ao cliente que não precisa de saber tudo. “Não sei” e “nunca me falaram disso” são respostas úteis. E ninguém deve ser pressionado a contar.',
+    ]],
+    ['Do mapa da família ao campo', [
+      'Um genograma cheio pode ter trinta pessoas. Um campo começa com duas ou três. Entre um e outro há uma escolha, e convém saber como a fez.',
+      { steps: [
+        'Leia a questão do cliente outra vez. É ela que escolhe, e não a história mais triste do mapa.',
+        'Marque no genograma três coisas: o que se repete, quem falta e onde está escrito “não sei”.',
+        'Pergunte ao cliente qual dessas marcas lhe parece ligada ao que trouxe.',
+        'Resuma em duas frases e peça-lhe que corrija: “Percebi que… É assim?”',
+        'Comece pelo cliente e por uma pessoa ou um tema. Deixe os outros no papel, à mão.',
+      ] },
+      { say: ['“De tudo o que desenhámos, o que é que lhe chama a atenção?”', '“Há aqui três ‘não sei’. Algum deles pesa?”'] },
+      'Repare também em si: que parte do mapa o atraiu logo? Pode ser a mais importante para o cliente, ou apenas a mais parecida com a sua família.',
     ]],
   ],
   examples: [

@@ -85,7 +85,7 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await page.goto(`${site}curso.html#fichas`);
     await heading('Fichas para imprimir');
     const list = await page.locator('.sheets a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
-    assert.equal(list.length, 19);
+    assert.equal(list.length, 20);
     for (const href of list) {
       await page.goto(`${site}curso.html${href}`);
       await page.waitForSelector('main.sheet >> text=Imprimir');

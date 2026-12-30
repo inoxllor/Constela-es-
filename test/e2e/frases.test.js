@@ -28,7 +28,7 @@ test('sugestões, consulta da base e frases próprias', { timeout: 110000 }, asy
   await host.click('#tabBase');
   await host.fill('#baseBox [type=search]', 'heranca');
   await host.waitForSelector('#baseBox >> text=Dinheiro, dívidas e heranças');
-  assert.equal(await host.locator('#baseBox details').count(), 1);
+  assert.equal(await host.locator('#baseBox details').count(), 2);
   await host.click('#baseBox >> text=Acrescentar frase');
   await host.fill('#baseBox textarea', 'Podes sair do meio. Está tudo bem.');
   await host.selectOption('#baseBox form select', 'triangulo');

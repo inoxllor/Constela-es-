@@ -213,9 +213,30 @@ export const SITUATIONS = [
     ],
   },
   {
+    id: 'naocontado', theme: FAMILY, law: 'Pertença', name: 'Irmão de quem não se fala',
+    who: { a: 'Cliente', b: 'Irmão não contado', c: 'Mãe ou pai' },
+    sees: 'Um irmão que morreu, que foi entregue ou que nasceu de outra relação também conta. Quem se julgava o primeiro pode ser o segundo.',
+    path: 'Pergunte o que se sabe dele e quem o pode contar. Coloque {b} junto dos irmãos, pela idade. Se for vivo, o campo não decide se há um encontro.',
+    phrases: [
+      ['{a}', '{b}', 'Contámos mal. Tu vieste primeiro e eu venho a seguir.'],
+      ['{c}', '{a} e {b}', 'Os dois são meus filhos.'],
+    ],
+  },
+  {
+    id: 'heranca', theme: FAMILY, law: 'Equilíbrio', name: 'Herança entre irmãos', title: '{c} entre {a} e {b}',
+    who: { a: 'Cliente', b: 'Irmão ou irmã', c: 'Herança' },
+    sees: 'Numa partilha discute-se o valor das coisas e, por vezes, o que cada um deu ou sente que não recebeu.',
+    path: 'Tire {c} do meio e ponha-os de frente. Dê um lugar a quem morreu. Pergunte o que cada um fez pela família e nunca foi dito.',
+    phrases: [
+      ['{a}', '{b}', 'Somos os dois filhos. Vejo o que tu deste e quero que vejas o que eu dei.'],
+      ['{a}', 'quem deixou a herança', 'Recebo isto como um presente teu. Não mede o que gostaste de mim.'],
+    ],
+    care: 'Partilhas, dívidas e testamentos tratam-se com um advogado, um notário ou um mediador. A constelação não diz quem tem razão.',
+  },
+  {
     id: 'repeticao', theme: FAMILY, law: 'Pertença', name: 'Repetir o destino de alguém',
     who: { a: 'Cliente', b: 'Familiar com um destino difícil' },
-    sees: 'Por lealdade, alguém pode repetir uma história antiga: um fracasso, uma solidão, uma doença.',
+    sees: 'Por lealdade, alguém pode repetir uma história antiga: um fracasso, uma solidão, um silêncio.',
     path: 'Ponha-os de frente, para que se vejam como duas pessoas. Depois afaste-os um passo.',
     phrases: [
       ['{a}', '{b}', 'Respeito a tua história. Eu sou outra pessoa e faço a minha.'],
@@ -264,6 +285,18 @@ export const SITUATIONS = [
       ['{a}', 'os pais', 'Com o que me deram, vou um pouco mais longe. Levo-vos comigo.'],
       ['{a}', '{b}', 'Estou ao serviço e aceito o que volta para mim.'],
     ],
+  },
+  {
+    id: 'paiausente', theme: WORK, law: 'Pertença', name: 'Pai ou mãe ausente e o trabalho',
+    who: { a: 'Cliente', b: 'Pai ou mãe que não esteve', c: 'Trabalho' },
+    sees: 'Há quem sinta que não pode ir longe sem o olhar de quem faltou. Pode também haver razões práticas: confirme-as primeiro.',
+    path: 'Ponha atrás de {a} quem esteve presente. {b} fica à distância que {a} escolher, ou fora do campo. Depois vire {a} para {c}.',
+    phrases: [
+      ['{a}', '{b}', 'Fizeste-me falta. Não preciso de falhar para ser teu filho.'],
+      ['{a}', 'quem o criou', 'Estiveste cá. Com isso vou em frente.'],
+      ['{a}', '{c}', 'Agora olho para ti.'],
+    ],
+    care: 'Não peça gratidão a quem foi abandonado ou maltratado, e não aproxime sem a pessoa querer.',
   },
   {
     id: 'dinheiro', theme: WORK, law: 'Equilíbrio', name: 'Dinheiro, dívidas e heranças',

@@ -4,7 +4,7 @@ import { frameBox, legend, picture } from './curso-imagem.js';
 import { stage } from './curso-movimento.js';
 
 const WORDS_PER_MINUTE = 200;
-const wordsOf = (b) => (typeof b === 'string' ? [b] : Object.values(b).flat());
+const wordsOf = (b) => (typeof b === 'string' ? [b] : Object.values(b).flat(2).filter((t) => typeof t === 'string'));
 /** Tempo de leitura da lição, com os exemplos. */
 export function minutes(m) {
   const text = [...m.sections.flatMap(([title, blocks]) => [title, ...blocks.flatMap(wordsOf)]),
@@ -13,12 +13,33 @@ export function minutes(m) {
 }
 
 const items = (list, className, tag = 'ul') => el(tag, { className }, ...list.map((t) => el('li', {}, el('span', {}, ...rich(t)))));
-/** Blocos de uma secção: texto, { list }, { steps }, { avoid }, { say } e { care }. */
+/** Uma frase do cliente e três respostas possíveis. Cada toque diz o efeito dessa resposta. */
+function hear([said, ...answers]) {
+  const why = el('p', { className: 'hear-why' });
+  why.setAttribute('role', 'status');
+  const options = answers.map(([text, reason, right]) => {
+    const b = button(text, 'choice', () => {
+      for (const o of options) { o.classList.remove('right', 'wrong'); o.setAttribute('aria-pressed', String(o === b)); }
+      b.classList.add(right ? 'right' : 'wrong');
+      why.replaceChildren(el('strong', { textContent: right ? 'Boa escolha. ' : 'Experimente outra. ' }), reason);
+    });
+    b.setAttribute('aria-pressed', 'false');
+    return b;
+  });
+  const all = el('ul', { className: 'hear-print' }, ...answers.map(([text, reason, right]) => el('li', {}, el('strong', { textContent: right ? `${text} (boa escolha) ` : `${text} ` }), reason)));
+  const box = el('div', { className: 'hear' }, el('p', { className: 'think', textContent: said }), ...options, why, all);
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', said);
+  return box;
+}
+
+/** Blocos de uma secção: texto, { list }, { steps }, { avoid }, { say }, { hear } e { care }. */
 export function block(b, explain) {
   if (typeof b === 'string') return el('p', {}, ...rich(b, explain));
   if (b.steps) return items(b.steps, 'steps', 'ol');
   if (b.avoid) return items(b.avoid, 'avoid');
   if (b.say) return items(b.say, 'say');
+  if (b.hear) return hear(b.hear);
   if (b.care) return el('div', { className: 'care' }, el('strong', { textContent: 'Atenção' }), el('p', {}, ...rich(b.care)));
   return bullets(b.list, explain);
 }

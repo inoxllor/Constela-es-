@@ -8,8 +8,16 @@ export default [
   { id: 'preparar', title: 'Preparar uma sessão', line: 'Da primeira conversa às pessoas a colocar.', parts: [
     ['Antes de aceitar', [{ check: ['A pessoa vem por vontade própria.', 'Não está em crise aguda nem sob efeito de álcool ou drogas.', 'Perguntei por acompanhamento médico ou psicológico e por medicação.', 'Expliquei o que é, o que não é, o preço e a duração.', 'Tenho um contacto próximo, se a sessão for à distância.'] }]],
     ['A questão', [{ lines: ['Nas palavras do cliente', 2] }, { lines: ['O que seria diferente se corresse bem', 1] }]],
-    ['Factos', [{ lines: ['Pais, irmãos, companheiros e filhos', 2] }, { lines: ['Mortes precoces, separações, migrações, relações anteriores', 2] }, { lines: ['Alguém de quem não se fala', 1] }]],
-    ['Por onde começo', [{ lines: ['Quem coloco primeiro e porquê', 2] }, { lines: ['O que me faria parar', 1] }]],
+    ['Factos', [{ lines: ['Pais, irmãos, companheiros e filhos', 1] }, { lines: ['Mortes precoces, separações, migrações, relações anteriores', 1] }, { lines: ['O que se repete, quem falta e o que o cliente não sabe', 2] }]],
+    ['Por onde começo', [{ lines: ['O meu resumo, em duas frases, e o que o cliente corrigiu', 1] }, { lines: ['Quem coloco primeiro e porquê', 1] }, { lines: ['O que me faria parar', 1] }]],
+  ] },
+  { id: 'semanas', title: 'As semanas depois da sessão', line: 'Para dar ao cliente: uma pergunta por semana, sem obrigação.', parts: [
+    ['', ['Não há trabalhos de casa. Se uma pergunta não lhe disser nada, salte-a. Se lhe fizer mal, pare e fale com alguém. Convém deixar passar algum tempo antes de decisões importantes.']],
+    ['Primeira semana', [{ lines: ['O que me ficou da sessão? Uma imagem, uma frase, ou nada.', 2] }]],
+    ['Segunda semana', [{ lines: ['Em que momento do dia me senti mais no meu lugar?', 2] }]],
+    ['Terceira semana', [{ lines: ['Há alguma coisa que costumo fazer pelos outros e que podia deixar com eles?', 2] }]],
+    ['Quarta semana', [{ lines: ['Que passo pequeno quero dar? Com quem posso falar dele?', 2] }]],
+    ['Se não se sentir bem', [{ list: ['Emergência: **112**', 'Prevenção do suicídio e apoio psicológico, a qualquer hora: **1411**', 'SNS 24: **808 24 24 24**'] }, { lines: ['Quem me acompanhou na sessão, e como o contacto', 1] }, 'Não altere medicação nem tratamentos por causa da sessão.']],
   ] },
   { id: 'registo', title: 'Registo de uma constelação', line: 'Dois campos para desenhar e o que se observou.', parts: [
     ['Questão e data', [{ lines: ['', 1] }]],
@@ -37,9 +45,9 @@ export default [
     ['', ['Esta folha acompanha a aprendizagem. Não é um certificado e não autoriza a trabalhar com clientes.']],
   ] },
   { id: 'reflexao', title: 'Reflexão e supervisão', line: 'Para o terapeuta preencher depois da sessão.', parts: [
-    ['O que vi', [{ lines: ['Factos e observações, sem explicações', 3] }]],
+    ['O que vi', [{ lines: ['Factos e observações, sem explicações', 2] }]],
     ['O que pensei', [{ lines: ['A minha hipótese', 2] }, { lines: ['O que a confirmou ou a fez cair', 2] }]],
-    ['O que se passou comigo', [{ lines: ['Quando tive pressa, medo ou vontade de salvar', 2] }, { lines: ['O que esta história tem de parecido com a minha', 2] }]],
+    ['O que se passou comigo', [{ lines: ['Quando tive pressa, medo ou vontade de salvar', 1] }, { lines: ['O que senti no corpo, e se já lá estava antes', 1] }, { lines: ['O que esta história tem de parecido com a minha', 1] }, { lines: ['O que o cliente pareceu esperar de mim, e o que fiz com isso', 1] }]],
     ['O que levo', [{ lines: ['Uma coisa que repetia', 1] }, { lines: ['Uma coisa que fazia de outra forma', 1] }, { lines: ['A pergunta para a supervisão', 2] }]],
   ] },
 ];

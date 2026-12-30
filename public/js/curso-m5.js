@@ -97,7 +97,7 @@ export default {
     care: 'Perante abuso ou violência, a proteção vem primeiro. Não peça a uma vítima que honre quem a agrediu.',
     task: 'Escreva três coisas que recebeu de quem cuidou de si e uma que foi buscar a outra pessoa.',
   },
-  practice: ['interrompido', 'triangulo'],
+  practice: ['interrompido', 'triangulo', 'paiausente'],
   reflect: 'Que coisa boa recebeu de cada um dos seus pais, ou de quem cuidou de si? O que ficou por receber e onde o procura hoje?',
   sources: [
     ['Bert Hellinger, Ordens do Amor, Cultrix'],
