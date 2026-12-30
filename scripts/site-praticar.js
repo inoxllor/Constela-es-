@@ -2,6 +2,7 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import m8 from '../public/js/curso-m8.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = join(ROOT, 'public');
@@ -39,7 +40,13 @@ function page(name, html) {
   }
   if (name === 'praticar.html') {
     const end = '  <p class="help">Todos os casos';
+    const listening = m8.sections.findIndex(([, blocks]) => blocks.some((b) => b.hear)) + 1;
     out = swap(out, end, `  <section>
+    <h2>Treinar a escuta</h2>
+    <p class="lead">Cinco frases de clientes. Para cada uma, escolha o que respondia e veja porquê.</p>
+    <p><a href="curso.html#m8/${listening}">Abrir o exercício</a></p>
+  </section>
+  <section>
     <h2>Trabalhar com clientes</h2>
     <p class="lead">Este site é só para aprender e praticar. As sessões com clientes, com áudio e vídeo, fazem-se noutro site.</p>
     <p><a href="${SESSIONS}">Abrir o site das sessões</a></p>

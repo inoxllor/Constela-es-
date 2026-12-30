@@ -89,7 +89,7 @@ export default {
     care: 'Os princípios ajudam a perguntar. Não servem para mandar perdoar, obedecer ou aproximar-se.',
     task: 'Escolha uma pessoa pouco falada da sua família. Escreva o nome, um facto e uma coisa que ela deu aos outros.',
   },
-  practice: ['excluido', 'amparo'],
+  practice: ['excluido', 'amparo', 'naocontado'],
   reflect: 'Na sua família, quem é lembrado e quem quase não é nomeado? O que mudaria se o nome fosse dito à mesa?',
   sources: [
     ['Bert Hellinger, Ordens do Amor, Cultrix'],

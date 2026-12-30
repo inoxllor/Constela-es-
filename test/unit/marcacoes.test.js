@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanBusiness, freeSlots, instant, missing } from '../../lib/agenda.js';
+import { cleanBusiness, EMPTY, freeSlots, instant, missing, withDefaults } from '../../lib/agenda.js';
 import { createApp } from '../../lib/app.js';
 import { openDatabase } from '../../lib/base-dados.js';
 import { createBookings, memoryBookings, postgresBookings } from '../../lib/marcacoes.js';
@@ -264,4 +264,13 @@ test('limites e site sem marcações', async (t) => {
   const port = await app.listen(0);
   t.after(() => app.close());
   assert.equal((await fetch(`http://localhost:${port}/api/servicos`, { method: 'POST', body: '{}' })).status, 503);
+});
+
+test('o email de acompanhamento por mudar atualiza-se, e o que o terapeuta escreveu fica', () => {
+  const before = EMPTY.follow.replace(/Se quiser, leve[\s\S]*?\n\nSe ficou alguma dúvida/, 'Se ficou alguma pergunta');
+  assert.match(EMPTY.follow, /- quarta:/);
+  assert.equal(withDefaults({ follow: before }).follow, EMPTY.follow);
+  assert.equal(withDefaults({ follow: 'Olá!' }).follow, 'Olá!');
+  assert.equal(withDefaults({ follow: '' }).follow, '');
+  assert.equal(withDefaults(null).follow, EMPTY.follow);
 });

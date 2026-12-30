@@ -8,7 +8,7 @@ const FORMS = {
   'Escultura familiar': 'esculturas? familiar(?:es)?', 'Lealdade invisível': 'lealdades? invisíve(?:l|is)', 'Movimento interrompido': 'movimentos? interrompidos?',
   'Movimentos da alma': 'movimentos da alma', 'Frase de solução': 'frases? de solução', 'Imagem de solução': 'imagem de solução', 'Imagem inicial': 'imagem inicial',
   'Inversão de papéis': 'inversão de papéis|parentificação', 'Consentimento informado': 'consentimento informado', Supervisão: 'supervisão', Substituição: 'substituição',
-  Âncora: 'âncoras?', Exoneração: 'exoneração', 'Amor cego': 'amor cego', 'Sair do papel': 'sair do papel', Vínculo: 'vínculos?', Trauma: 'traumas?', Dissociação: 'dissociação',
+  Âncora: 'âncoras?', Exoneração: 'exoneração', 'Amor cego': 'amor cego', 'Sair do papel': 'sair do papel', Vínculo: 'vínculos?', Trauma: 'traumas?', Dissociação: 'dissociação', Transferência: 'transferência', Projeção: 'projeç(?:ão|ões)',
 };
 const LIST = Object.entries(FORMS).map(([term, form]) => {
   const entry = TERMS.find(([t]) => t === term);

@@ -91,3 +91,9 @@ test('objetivo e duas opções abrem a sua entrada da base', () => {
   assert.equal(s.title, 'Cliente entre Opção A e Opção B');
   assert.ok(!kinds([client, o('a', 'Opção A', 'porta', 2)]).includes('escolha'));
 });
+
+test('uma herança entre irmãos abre a entrada das partilhas, e sozinha a do dinheiro', () => {
+  const me = put('Cliente', -1.5, 0, 90);
+  assert.ok(found(me, put('Irmão', 1.5, 0, -90), put('Herança', 0, 0)).includes('heranca'));
+  assert.ok(found(me, put('Herança', 0, 0)).includes('dinheiro'));
+});

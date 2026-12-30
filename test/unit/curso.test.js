@@ -81,7 +81,7 @@ test('exemplos: cada olhar tem destino e as figuras não se sobrepõem', () => {
 });
 
 test('cada exemplo aparece numa secção e cada módulo tem capa e tempo de leitura', () => {
-  const kinds = ['list', 'steps', 'avoid', 'say', 'care'];
+  const kinds = ['list', 'steps', 'avoid', 'say', 'hear', 'care'];
   for (const m of ALL) {
     const titles = m.sections.map(([title]) => title);
     assert.equal(new Set(titles).size, titles.length, m.id);
@@ -89,6 +89,7 @@ test('cada exemplo aparece numa secção e cada módulo tem capa e tempo de leit
     assert.ok(m.examples[m.cover[0]].frames[m.cover[1]], `${m.id}: capa`);
     assert.ok(minutes(m) >= 3 && minutes(m) <= 20, `${m.id}: ${minutes(m)} min`);
     for (const [title, blocks] of m.sections) for (const b of blocks) {
+      if (b.hear) assert.ok(b.hear.length === 4 && b.hear.slice(1).every(([t, why]) => t && why) && b.hear.slice(1).filter(([, , right]) => right).length === 1, b.hear[0]);
       assert.ok(typeof b === 'string' || (Object.keys(b).length === 1 && kinds.includes(Object.keys(b)[0])), `${m.id}: ${title}`);
     }
   }

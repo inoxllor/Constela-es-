@@ -16,7 +16,8 @@ const ROLES = [
   ['sintoma', /^(sintoma|doenca|dor|vicio)$/],
   ['segredo', /^segredo$/],
   ['trabalho', /^(trabalho|emprego|empresa)$/],
-  ['dinheiro', /^(dinheiro|divida|heranca)s?$/],
+  ['dinheiro', /^(dinheiro|divida)s?$/],
+  ['heranca', /^(heranca|partilha)s?$/],
   ['objetivo', /^objetivos?$/],
   ['opcao', /^opca?o(es)?$/],
 ];
@@ -132,6 +133,10 @@ export function readField(objects) {
     const b = all.find((o) => o.role === role);
     if (b) add(weight, role, { b }, speaker);
   }
+
+  const estate = all.find((o) => o.role === 'heranca');
+  const sibling = people.find((o) => o.role === 'irmao');
+  if (estate) add(43, ...(sibling ? ['heranca', { b: sibling, c: estate }] : ['dinheiro', { b: estate }]), speaker);
 
   const goal = all.find((o) => o.role === 'objetivo');
   if (goal) add(41, 'objetivo', { b: goal }, speaker);
