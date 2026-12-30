@@ -1,13 +1,14 @@
 // Sorteio e correção dos quizzes e do teste final. Sem DOM.
 import { isPass, PASS } from './curso-progresso.js';
 import { ALL, MODULES } from './curso-modulos.js';
+import { TOPICS } from './curso-temas.js';
 
 export const QUIZ_SIZE = 10;
 export const EXAM_SIZE = 50;
 
-// Pergunta: { id, module, text, options, why }. options[0] é a certa; `order` diz como aparecem.
+// Pergunta: { id, module, topic, text, options, why }. options[0] é a certa; `order` diz como aparecem; topic é a secção da lição (1, 2…).
 export const BANK = ALL.flatMap((m) => m.questions.map(([text, ...rest], i) => (
-  { id: m.ids?.[i] ?? `${m.id}-${i}`, module: m.id, text, options: rest.slice(0, 4), why: rest[4] })));
+  { id: m.ids?.[i] ?? `${m.id}-${i}`, module: m.id, topic: TOPICS[m.id][i], text, options: rest.slice(0, 4), why: rest[4] })));
 /** Só estas podem sair no teste final. */
 export const EXAM_BANK = BANK.filter((q) => MODULES.some((m) => m.id === q.module));
 const byId = new Map(BANK.map((q) => [q.id, q]));
@@ -43,6 +44,21 @@ export function drawExam(seen = {}) {
   return paper(MODULES.flatMap((m) => pick(BANK.filter((q) => q.module === m.id), each + (extra.has(m) ? 1 : 0), seen)));
 }
 
+/** As perguntas falhadas que já é altura de repetir, das mais antigas para as mais recentes. */
+export const dueReview = (review, now = Date.now()) => Object.entries(review).filter(([id, r]) => byId.has(id) && r.due <= now)
+  .sort((a, b) => a[1].due - b[1].due).map(([id]) => id);
+/** Uma ronda de revisão: até dez perguntas. */
+export const drawReview = (ids) => paper(ids.slice(0, QUIZ_SIZE).map(question));
+
+/** Secções de onde vieram estas perguntas, da que falhou mais vezes para a que falhou menos: [módulo, secção, vezes]. */
+export function topicsOf(ids) {
+  const count = new Map();
+  for (const { module, topic } of ids.map(question)) count.set(`${module}/${topic}`, (count.get(`${module}/${topic}`) ?? 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1]).map(([key, n]) => {
+    const [module, topic] = key.split('/');
+    return [ALL.find((m) => m.id === module), Number(topic), n];
+  });
+}
 
 /** `answers` guarda, por posição na prova, o índice original da opção escolhida (0 é a certa). */
 export function grade(items, answers) {

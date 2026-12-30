@@ -19,7 +19,7 @@
   <a href="/" class="brand"><img src="/img/icone.svg" alt="" width="32" height="32">Constelações</a>
   <nav class="menu" aria-label="Site"><a href="/painel" class="plain">Painel</a><a href="/praticar" class="plain" aria-current="page">Praticar</a><a href="/casos" class="plain">Casos</a><a href="/frases" class="plain">Frases</a><a href="/guia" class="plain">Guia</a></nav>
 </header>
-<main>
+<main class="entrance">
   <section class="hero">
     <div class="hero-text">
       <h1>Aprenda a ler um campo familiar</h1>
@@ -39,6 +39,7 @@
     <ul id="lessons" class="cases"></ul>
     <p><a href="/guia">Ler o guia: uma sessão do princípio ao fim</a></p>
   </section>
+  <div class="two">
   <section id="livre">
     <h2>Campo livre</h2>
     <p class="lead">Coloque quem quiser e estude as dinâmicas à medida que muda lugares e direções. Cada estudo fica guardado com as suas notas.</p>
@@ -47,6 +48,17 @@
     <p id="studyNote" class="note" role="alert"></p>
     <ul id="studies" class="cases"></ul>
   </section>
+  </div>
+  <div class="more">
+  <section id="progresso">
+    <h2>Guardar o progresso</h2>
+    <p class="lead">O que fez no curso, nos casos e nos estudos fica só neste navegador. Guarde um ficheiro para ter uma cópia ou para continuar noutro aparelho.</p>
+    <p class="actions"><button type="button" id="saveProgress" class="primary">Guardar num ficheiro</button> <button type="button" id="loadProgress" class="plain">Abrir um ficheiro guardado</button></p>
+    <input type="file" id="progressFile" accept=".json,application/json" hidden>
+    <p id="progressNote" class="said" role="status"></p>
+    <p class="help">Abrir um ficheiro junta-o ao que já aqui está, sem apagar nada. O ficheiro leva as suas notas e não está cifrado.</p>
+  </section>
+  </div>
   <p class="help">Todos os casos são inventados. Os seus estudos e notas ficam só neste navegador. Praticar aqui não substitui formação nem supervisão.</p>
 </main>
 <dialog id="codeDialog">

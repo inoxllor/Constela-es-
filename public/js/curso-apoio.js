@@ -1,6 +1,7 @@
 // Glossário e fichas para imprimir.
 import { bullets, button, el, link, rich } from './curso-dom.js';
 import FICHAS from './curso-fichas.js';
+import { thumb } from './curso-imagem.js';
 import TERMS from './curso-glossario.js';
 import { label } from './curso-modulos.js';
 import { read } from './curso-progresso.js';
@@ -62,14 +63,16 @@ function block(b) {
   return el('table', { className: Array.isArray(n) ? 'criteria' : '' }, el('thead', {}, el('tr', {}, ...heads.map((t) => el('th', { textContent: t, scope: 'col' })))),
     el('tbody', {}, ...(Array.isArray(n) ? n : Array(n).fill('')).map((first) => el('tr', {}, ...heads.map((_, i) => el('td', { textContent: i ? '' : first }))))));
 }
-const moduleSheet = (m) => ({ id: m.id, title: m.title, line: `${label(m)}: resumo`, back: [`#${m.id}`, 'Voltar ao módulo'], parts: [
+const coverOf = (m) => { const x = m.examples[m.cover[0]]; return [x.frames[m.cover[1]][1], x.clients]; };
+const artOf = (f) => [f.art, ['Cliente']];
+const moduleSheet = (m) => ({ id: m.id, cover: coverOf(m), title: m.title, line: `${label(m)}: resumo`, back: [`#${m.id}`, 'Voltar ao módulo'], parts: [
   ['A reter', [{ list: m.sheet.keep }]], ['Perguntas que ajudam', [{ list: m.sheet.ask }]], ['Cuidado', [m.sheet.care]],
   ['Exercício', [{ lines: [m.sheet.task, 6] }]], ['As minhas notas', [...(read().notes[m.id]?.trim() ? [{ note: read().notes[m.id].trim() }] : []), { lines: ['', 5] }]],
 ] });
 
 function sheet(s, show) {
   const [href, text] = s.back ?? ['#fichas', 'Voltar às fichas'];
-  const h1 = show(s.title, el('p', { className: 'lead', textContent: s.line }),
+  const h1 = show(s.title, el('div', { className: 'sheet-art' }, thumb(...(s.cover ?? artOf(s)))), el('p', { className: 'lead', textContent: s.line }),
     el('div', { className: 'actions noprint' }, button('Imprimir', 'primary', () => print()), link(href, text, 'plain')),
     ...s.parts.map(([title, blocks]) => el('section', {}, ...(title ? [el('h2', { textContent: title })] : []), ...blocks.map(block))),
     el('p', { className: 'help foot', textContent: 'Curso de introdução às constelações familiares. Material de estudo, não substitui supervisão nem cuidados de saúde.' }));
@@ -82,9 +85,9 @@ export function sheets(modules, id, show) {
   const at = modules.findIndex((m) => m.id === id);
   if (own) return sheet(own, show);
   if (at >= 0) return sheet(moduleSheet(modules[at]), show);
-  const rows = (items) => el('ul', { className: 'sheets' }, ...items.map(([to, title, line]) => el('li', {}, link(`#fichas/${to}`, title), el('span', { textContent: line }))));
+  const rows = (items) => el('ul', { className: 'sheets drawn' }, ...items.map(([to, title, line, art]) => el('li', {}, thumb(...art), el('div', {}, link(`#fichas/${to}`, title), el('span', { textContent: line })))));
   return show('Fichas para imprimir',
     el('p', { className: 'lead', textContent: 'Cada ficha cabe numa folha A4. Abra-a e escolha Imprimir, ou guarde-a em PDF.' }),
-    ...['Antes', 'Durante', 'Depois'].map((when) => el('section', {}, el('h2', { textContent: `${when} da sessão`.replace('Durante da', 'Durante a') }), rows(FICHAS.filter((f) => f.when === when).map((f) => [f.id, f.title, f.line])))),
-    el('section', {}, el('h2', { textContent: 'Resumos dos módulos' }), rows(modules.map((m) => [m.id, m.title, label(m)]))));
+    ...['Antes', 'Durante', 'Depois'].map((when) => el('section', {}, el('h2', { textContent: `${when} da sessão`.replace('Durante da', 'Durante a') }), rows(FICHAS.filter((f) => f.when === when).map((f) => [f.id, f.title, f.line, artOf(f)])))),
+    el('section', {}, el('h2', { textContent: 'Resumos dos módulos' }), rows(modules.map((m) => [m.id, m.title, label(m), coverOf(m)]))));
 }

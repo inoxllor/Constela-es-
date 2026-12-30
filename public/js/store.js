@@ -90,7 +90,8 @@ export const practice = {
   all() {
     try { return JSON.parse(localStorage.getItem(PRACTICE)) ?? {}; } catch { return {}; }
   },
-  save(id, note) { localStorage.setItem(PRACTICE, JSON.stringify({ ...this.all(), [id]: { doneAt: Date.now(), note } })); },
+  write(all) { localStorage.setItem(PRACTICE, JSON.stringify(all)); },
+  save(id, note) { this.write({ ...this.all(), [id]: { doneAt: Date.now(), note } }); },
 };
 
 const QUIET = 'silencio';
@@ -109,7 +110,7 @@ export const studies = {
       return s && { ...s, id, objects: cleanList(s.objects) };
     } catch { return null; }
   },
-  save(id, patch) { localStorage.setItem(STUDY + id, JSON.stringify({ name: '', note: '', objects: [], ...this.get(id), ...patch, savedAt: Date.now() })); },
+  save(id, patch, savedAt = Date.now()) { localStorage.setItem(STUDY + id, JSON.stringify({ name: '', note: '', objects: [], ...this.get(id), ...patch, savedAt })); },
   remove(id) { localStorage.removeItem(STUDY + id); },
   all() {
     return Object.keys(localStorage).filter((k) => k.startsWith(STUDY)).map((k) => this.get(k.slice(STUDY.length)))

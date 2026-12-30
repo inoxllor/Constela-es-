@@ -5,8 +5,14 @@
 #course { max-width: 44rem; }
 #course.home { max-width: 64rem; gap: 1.5rem; }
 #course .hero { gap: 1.25rem; }
-.overall { display: grid; gap: 0.375rem; }
-.overall p { font-size: 1rem; }
+.path .bar { margin-bottom: -0.25rem; }
+.path a, .marks + p { overflow-wrap: anywhere; }
+.marks { display: flex; flex-wrap: wrap; gap: 0 0.875rem; font-size: 1rem; color: var(--soft); }
+#course .path-steps { padding: 1.25rem; border-radius: 16px; background: var(--paper); }
+.weak { display: grid; gap: 0.5rem; }
+.sheets.drawn li { grid-template-columns: 4.5rem 1fr; gap: 0.875rem; align-items: center; }
+.sheets.drawn li > div { display: grid; }
+.sheet-art { width: 7rem; }
 .pair { display: grid; gap: 1rem; }
 .pair .panel { align-content: start; }
 .pair .actions { margin-left: -0.875rem; }
@@ -21,7 +27,7 @@
 .module:hover { background: #fff; }
 .module .help { font-variant-numeric: lining-nums; }
 #course .modules h2 { margin: 0.125rem 0 0.25rem; font-size: 1.375rem; }
-.modules .done { color: var(--felt); font-weight: 700; margin-top: 0.25rem; }
+.modules .done { color: var(--felt); font-weight: 700; }
 .modules .done::before { content: '✓ '; }
 .panel { background: var(--paper); border-radius: 16px; padding: 1.25rem; display: grid; gap: 0.875rem; justify-items: start; }
 #course .panel h2 { margin-top: 0; }
@@ -155,6 +161,7 @@
 .draw-campos svg { width: 100%; max-width: 17rem; stroke-width: 0.8; }
 .draw-folha { height: 24rem; border: 1px solid #7f938c; border-radius: 10px; }
 
+@media (max-width: 40rem) { .subnav { justify-content: space-between; gap: 0; } .subnav a { margin: 0; padding-inline: 0; } }
 @media (max-width: 359px) { .module { grid-template-columns: 4.5rem 1fr; gap: 0 0.75rem; } }
 @media (min-width: 800px) {
   #course .hero { grid-template-columns: 1fr 1.15fr; gap: 2.5rem; padding: 2.5rem; }
@@ -190,7 +197,9 @@
   .sheet td { height: 2.5rem; }
   .sheet .criteria td { height: 1.75rem; }
   .draw-folha { height: 30rem; }
-  .sheet { gap: 0.625rem; }
+  .sheet { gap: 0.625rem; position: relative; }
+  .sheet-art { position: absolute; top: 0; right: 0; width: 4.5rem; }
+  .sheet h1 { padding-right: 5.5rem; }
   .sheet h1 { font-size: 1.75rem; }
   #course.sheet h2 { font-size: 1.25rem; margin-top: 0.375rem; }
   #course.sheet section { gap: 0.375rem; }

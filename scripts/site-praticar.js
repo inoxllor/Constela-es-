@@ -89,14 +89,16 @@ function page(name, html) {
     out = out.replace(/<nav class="menu"[\s\S]*?<\/nav>/, menu(name));
   }
   if (name === 'praticar.html') {
-    const end = '  <p class="help">Todos os casos';
     const listening = m8.sections.findIndex(([, blocks]) => blocks.some((b) => b.hear)) + 1;
-    out = swap(out, end, `  <section>
+    const more = '  </div>\n  <div class="more">\n';
+    out = swap(out, more, `  <section id="escuta">
     <h2>Treinar a escuta</h2>
     <p class="lead">Cinco frases de clientes. Para cada uma, escolha o que respondia e veja porquê.</p>
     <p><a href="curso.html#m8/${listening}">Abrir o exercício</a></p>
   </section>
-  <section id="offline">
+${more}`);
+    const end = '  </div>\n  <p class="help">Todos os casos';
+    out = swap(out, end, `  <section id="offline">
     <h2>Usar sem rede</h2>
     <p class="lead">Depois da primeira visita, o curso, os casos e o campo abrem mesmo sem internet. O áudio guarda-se em cada módulo.</p>
     <p><button type="button" id="install" class="primary" hidden>Instalar neste aparelho</button></p>

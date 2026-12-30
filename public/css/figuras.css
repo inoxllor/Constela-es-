@@ -22,3 +22,5 @@
 .primary.light:hover { background: #e5ebe4; }
 .ghost { min-height: 44px; padding: 0.375rem 1rem; border: 1px solid #ffffff90; border-radius: 10px; font-weight: 500; }
 .ghost:hover { background: #ffffff1f; }
+/* A frase a reter de cada secção. */
+.key { font: 500 1.375rem/1.3 'Alegreya', serif; color: var(--felt-deep); border-left: 4px solid var(--candle); padding-left: 0.875rem; text-wrap: pretty; }
