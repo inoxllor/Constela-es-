@@ -28,7 +28,6 @@ function exercise(m, done) {
   const name = 'Exercício';
   if (id.startsWith('escuta/')) {
     const theme = id.slice(7);
-    if (!LISTENING[theme]) return null;
     const [n, total] = [heardCount(theme), LISTENING[theme].length];
     return { id, name, title: `Escuta, ${THEMES[theme].toLowerCase()}`, line: `${total} frases de clientes. Encontrou a boa resposta em ${n}.`, href: `#${id}`, done: n >= total };
   }
@@ -46,7 +45,7 @@ function exercise(m, done) {
 export function stepsOf(m, passed, done) {
   const c = caseById(PATH[m.id].case);
   return [{ id: m.id, name: 'Quiz', title: m.title, line: m.line, href: `#${m.id}`, done: passed }, exercise(m, done),
-    { id: c.id, name: 'Caso', title: c.title, line: c.line, href: play(m, c.id), done: Boolean(done[c.id]) }].filter(Boolean);
+    { id: c.id, name: 'Caso', title: c.title, line: c.line, href: play(m, c.id), done: Boolean(done[c.id]) }];
 }
 
 /** O primeiro passo por fazer, a partir do módulo onde se está; se dali em diante está tudo feito, o primeiro que ficou para trás. */

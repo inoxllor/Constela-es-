@@ -121,7 +121,7 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await page.waitForSelector('.modules >> text=Melhor quiz: 9 em 10');
 
     // O percurso conta o quiz, e a pergunta errada volta dois dias depois
-    await page.waitForSelector('.path >> text=/1 de \\d+ passos feitos/');
+    await page.waitForSelector('.path >> text=1 de 33 passos feitos');
     await page.click('.subnav >> text=Rever');
     await page.waitForSelector('text=Hoje não há perguntas para rever. Há 1 na lista');
     await page.evaluate(() => { const c = JSON.parse(localStorage.getItem('curso')); for (const r of Object.values(c.review)) r.due -= 2 * 86400000; localStorage.setItem('curso', JSON.stringify(c)); });
@@ -134,8 +134,20 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await page.click('.actions >> text=Responder');
     await page.click('text=Ver o resultado');
     await page.waitForSelector('text=1 em 1');
+    await page.click('.subnav >> text=Escuta');
+    await heading('Treinar a escuta');
+    assert.equal(await page.locator('.themes li').count(), 6);
+    await page.click('.themes >> text=Pais e filhos');
+    await page.waitForSelector('text=Boa resposta encontrada em 0 de 7');
+    for (let i = 0; i < 7; i++) {
+      const card = page.locator('.hear').nth(i);
+      for (let k = 0; k < 3 && !await card.locator('.right').count(); k++) await card.locator('.choice').nth(k).click();
+    }
+    await page.waitForSelector('text=Boa resposta encontrada em 7 de 7');
+    await shot(`curso-escuta-${device}`);
+    await fits();
     await page.click('.subnav >> text=Módulos');
-    await page.waitForSelector('.path >> text=/1 de \\d+ passos feitos/');
+    await page.waitForSelector('.path >> text=2 de 33 passos feitos');
 
     // Teste: 40 certas, 9 erradas, 1 em branco, com a página recarregada a meio
     await page.click('text=Ir para o teste final');

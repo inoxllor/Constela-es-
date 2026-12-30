@@ -186,7 +186,7 @@ test('revisão: a errada volta dois dias depois, e sai à terceira certa', () =>
 test('percurso: cada módulo tem um exercício e um caso que existem', () => {
   assert.deepEqual(Object.keys(PATH), MODULES.map((m) => m.id));
   const none = MODULES.map((m) => stepsOf(m, false, {}));
-  assert.equal(new Set(none.flat().slice().map((s) => s.name + s.id)).size, none.flat().length, 'passos repetidos');
+  assert.equal(new Set(none.flat().slice().map((s) => s.name + s.id)).size, 33, 'passos repetidos');
   assert.ok(none.flat().every((s) => s.title && s.line && s.href && !s.done));
   assert.equal(nextStep(none).id, 'm1');
   const some = MODULES.map((m) => stepsOf(m, m.id === 'm1', { 'licao-campo': {} }));
@@ -195,7 +195,7 @@ test('percurso: cada módulo tem um exercício e um caso que existem', () => {
   assert.equal(nextStep([[{ done: true }]]), undefined);
 });
 
-test('escuta: sete frases por tema, com uma boa resposta que não está sempre no mesmo lugar', { skip: !Object.keys(LISTENING).length }, () => {
+test('escuta: sete frases por tema, com uma boa resposta que não está sempre no mesmo lugar', () => {
   assert.deepEqual(Object.keys(LISTENING), Object.keys(THEMES));
   const all = Object.values(LISTENING).flat();
   assert.equal(new Set(all.map(([said]) => said)).size, 42);

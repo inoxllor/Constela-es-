@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import m8 from '../public/js/curso-m8.js';
+import { LISTENING } from '../public/js/curso-escuta-frases.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = join(ROOT, 'public');
@@ -89,12 +89,11 @@ function page(name, html) {
     out = out.replace(/<nav class="menu"[\s\S]*?<\/nav>/, menu(name));
   }
   if (name === 'praticar.html') {
-    const listening = m8.sections.findIndex(([, blocks]) => blocks.some((b) => b.hear)) + 1;
     const more = '  </div>\n  <div class="more">\n';
     out = swap(out, more, `  <section id="escuta">
     <h2>Treinar a escuta</h2>
-    <p class="lead">Cinco frases de clientes. Para cada uma, escolha o que respondia e veja porquê.</p>
-    <p><a href="curso.html#m8/${listening}">Abrir o exercício</a></p>
+    <p class="lead">${Object.values(LISTENING).flat().length} frases de clientes, em ${Object.keys(LISTENING).length} temas. Para cada uma, escolha o que respondia e veja porquê.</p>
+    <p><a href="curso.html#escuta">Escolher um tema</a></p>
   </section>
 ${more}`);
     const end = '  </div>\n  <p class="help">Todos os casos';

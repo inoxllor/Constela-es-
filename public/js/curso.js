@@ -9,7 +9,6 @@ import { frameBox, thumb } from './curso-imagem.js';
 import { explainer } from './curso-termos.js';
 import KEYS from './curso-destaques.js';
 import { listening } from './curso-escuta.js';
-import { LISTENING } from './curso-escuta-frases.js';
 import { block, example, minutes } from './curso-licao.js';
 import { stage } from './curso-movimento.js';
 import { nextStep, stepsOf } from './curso-percurso.js';
@@ -85,7 +84,7 @@ function pathPanel() {
   const next = nextStep(all, resume() ? MODULES.indexOf(resume()) : 0);
   return el('section', { className: 'panel path' }, el('h2', { textContent: 'O seu percurso' }),
     progress(done, steps.length, 'Passos do percurso'),
-    el('p', { textContent: `${done} de ${steps.length} passos feitos. Em cada módulo: ler, fazer o quiz e praticar com um caso.` }),
+    el('p', { textContent: `${done} de ${steps.length} passos feitos. Em cada módulo: ler e fazer o quiz, um exercício e um caso.` }),
     ...(next ? [el('p', {}, `${done ? 'A seguir' : 'Para começar'}: `, link(next.href, next.title))] : [el('p', { textContent: 'Completou o percurso. Falta o teste final, ou repetir o que quiser.' })]),
     el('p', { className: 'help' }, 'O progresso fica só neste navegador. ', link(`${PATHS.practice}#progresso`, 'Guardar uma cópia')));
 }
@@ -129,9 +128,9 @@ function home() {
       el('section', { className: 'panel' }, el('h2', { textContent: 'Avaliação da prática' }),
         el('p', { textContent: 'Saber responder não é saber conduzir. Faça três estudos no campo virtual e peça um comentário a quem o acompanha.' }),
         link('#pratica', 'Ver como se faz', 'primary')),
-      ...(!Object.keys(LISTENING).length ? [] : [el('section', { className: 'panel' }, el('h2', { textContent: 'Treinar a escuta' }),
+      el('section', { className: 'panel' }, el('h2', { textContent: 'Treinar a escuta' }),
         el('p', { textContent: 'Frases de clientes, por tema. Escolha o que respondia e veja o efeito de cada resposta.' }),
-        link('#escuta', 'Escolher um tema', 'primary'))]),
+        link('#escuta', 'Escolher um tema', 'primary')),
       el('section', { className: 'panel' }, el('h2', { textContent: 'Materiais de apoio' }),
         el('p', { textContent: 'O significado das palavras do curso e folhas para estudar e praticar.' }),
         el('div', { className: 'actions' }, link('#glossario', 'Glossário', 'plain'), link('#fichas', 'Fichas para imprimir', 'plain')))),
@@ -485,7 +484,7 @@ function route() {
   if (id === 'pratica') return practiceReview();
   if (id === 'teste') return exam();
   if (id === 'rever') return again();
-  if (id === 'escuta' && Object.keys(LISTENING).length) return listening(part, show);
+  if (id === 'escuta') return listening(part, show);
   if (id === 'glossario') return glossary(ALL, show);
   if (id === 'fichas') return sheets(ALL, part, show);
   if (m) return part === 'quiz' ? quiz(m) : lesson(m, part);
