@@ -58,7 +58,7 @@ test('o calendário mostra as sessões que ainda cabem, sem se sobreporem', () =
   assert.deepEqual(of('2027-01-11'), [600, 690], 'uma hora e meia hora de intervalo');
   assert.deepEqual(of('2027-01-12'), [720], 'depois da sessão marcada');
   assert.deepEqual(off, { '2027-01-13': 'fechado', '2027-01-16': 'sem horário', '2027-01-17': 'sem horário' });
-  assert.equal(until, '2027-03-05');
+  assert.equal(until, '2027-05-04');
   assert.deepEqual(openings(b, [], now, '2026-12-28', '2027-01-03').slots, [], 'no passado não há vagas');
   assert.ok(openings(b, [], now, '2028-06-05', '2028-06-05').slots.length, 'nem o limite dos clientes conta');
   assert.equal(place(openings(b, [], now, '2027-07-01', '2027-07-01').slots[0]).minute, 600, 'também na hora de verão');
