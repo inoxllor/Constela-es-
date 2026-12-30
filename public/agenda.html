@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/css/inicio.css">
 <link rel="stylesheet" href="/css/comercial.css">
 <link rel="stylesheet" href="/css/agenda.css">
+<link rel="stylesheet" href="/css/agenda-calendario.css">
 <script type="module" src="/js/agenda.js"></script>
 </head>
 <body>
@@ -26,8 +27,17 @@
   </div>
   <section id="bookings" hidden>
     <h2>Marcações</h2>
-    <ul id="list" class="bookings"></ul>
-    <p id="none" class="help">Ainda não há marcações.</p>
+    <div id="views" class="views" role="group" aria-label="Ver as marcações por">
+      <button type="button" data-view="list" aria-pressed="true">Lista</button>
+      <button type="button" data-view="week" aria-pressed="false">Semana</button>
+      <button type="button" data-view="month" aria-pressed="false">Mês</button>
+      <button type="button" data-view="year" aria-pressed="false">Ano</button>
+    </div>
+    <div id="asList">
+      <ul id="list" class="bookings"></ul>
+      <p id="none" class="help">Ainda não há marcações.</p>
+    </div>
+    <div id="asCalendar" hidden></div>
     <details id="consentBox" hidden>
       <summary>Consentimentos registados</summary>
       <p class="help">Quem deu consentimento ao entrar numa sessão, e quando. Apagam-se sozinhos ao fim de 12 meses, tal como as marcações.</p>

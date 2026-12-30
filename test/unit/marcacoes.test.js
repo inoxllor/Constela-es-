@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanBusiness, EMPTY, freeSlots, instant, missing, withDefaults } from '../../lib/agenda.js';
+import { cleanBusiness, EMPTY, freeSlots, instant, missing, openings, withDefaults } from '../../lib/agenda.js';
 import { holidays } from '../../public/js/feriados.js';
+import { days, place, range } from '../../public/js/agenda-calendario.js';
 import { createApp } from '../../lib/app.js';
 import { openDatabase } from '../../lib/base-dados.js';
 import { createBookings, memoryBookings, postgresBookings } from '../../lib/marcacoes.js';
@@ -46,6 +47,29 @@ test('nos feriados não há horas, a não ser que o terapeuta os abra', () => {
   assert.ok(dates({ holidaysOpen: ['2027-01-01', 'x'] }).includes('2027-01-01'));
   assert.ok(!dates({ holidaysOpen: ['2027-01-01'], closed: ['2027-01-01'] }).includes('2027-01-01'), 'um dia fechado à mão fica fechado');
   assert.deepEqual(withDefaults({ closed: [] }).holidaysOpen, [], 'definições antigas também servem');
+});
+
+test('o calendário mostra as sessões que ainda cabem, sem se sobreporem', () => {
+  const b = cleanBusiness({ ...BUSINESS, closed: ['2027-01-13'] });
+  const now = Date.parse('2027-01-04T08:00:00Z');
+  const taken = instant('2027-01-12', 630);
+  const { slots, off, until } = openings(b, [[taken, taken + 1.5 * HOUR]], now, '2027-01-11', '2027-01-17');
+  const of = (date) => slots.map(place).filter((s) => s.date === date).map((s) => s.minute);
+  assert.deepEqual(of('2027-01-11'), [600, 690], 'uma hora e meia hora de intervalo');
+  assert.deepEqual(of('2027-01-12'), [720], 'depois da sessão marcada');
+  assert.deepEqual(off, { '2027-01-13': 'fechado', '2027-01-16': 'sem horário', '2027-01-17': 'sem horário' });
+  assert.equal(until, '2027-03-05');
+  assert.deepEqual(openings(b, [], now, '2026-12-28', '2027-01-03').slots, [], 'no passado não há vagas');
+  assert.ok(openings(b, [], now, '2028-06-05', '2028-06-05').slots.length, 'nem o limite dos clientes conta');
+  assert.equal(place(openings(b, [], now, '2027-07-01', '2027-07-01').slots[0]).minute, 600, 'também na hora de verão');
+  assert.deepEqual(openings(cleanBusiness({}), [], now, '2027-01-11', '2027-01-11').slots, [], 'sem definições');
+});
+
+test('a semana começa na segunda, e o mês e o ano estão inteiros', () => {
+  assert.deepEqual(range('week', '2026-01-01'), ['2025-12-29', '2026-01-04']);
+  assert.deepEqual(range('week', '2027-03-28'), ['2027-03-22', '2027-03-28']);
+  assert.deepEqual(range('month', '2028-02-10'), ['2028-02-01', '2028-02-29']);
+  assert.equal(days(range('year', '2028-02-10')).length, 366);
 });
 
 test('o que o terapeuta escreve é validado', () => {
@@ -128,6 +152,10 @@ const flow = async (t, store) => {
   assert.equal((await post('/api/agenda')).status, 401);
   assert.equal((await post('/api/agenda/avisos')).status, 401);
   assert.equal((await post('/api/agenda/avisos', { token })).waiting, 1);
+  const span = { from: '2027-01-01', to: '2027-12-31' };
+  assert.equal((await post('/api/agenda/vagas', span)).status, 401);
+  assert.equal((await post('/api/agenda/vagas', { token, ...span })).status, 200);
+  for (const bad of [{}, { from: '2027-02-01', to: '2027-01-01' }, { from: '2027-01-01', to: '2029-01-01' }, { from: 'x', to: 'y' }]) assert.equal((await post('/api/agenda/vagas', { token, ...bad })).status, 400);
   let { bookings: [b] } = await post('/api/agenda', { token });
   assert.deepEqual([b.name, b.status, b.session], ['Ana Silva', 'pedido', null]);
   const act = (id, action) => post('/api/agenda/acao', { token, id, action });

@@ -1,0 +1,64 @@
+.views { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-top: 0.75rem; padding: 4px; background: #bccac0; border-radius: 12px; }
+.views button { min-height: 44px; border-radius: 9px; font-weight: 700; color: var(--felt-deep); }
+.views [aria-pressed='true'] { background: var(--paper); color: var(--ink); }
+#asCalendar { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+#asCalendar > * { min-width: 0; }
+#asCalendar[aria-busy] > :nth-child(3) { opacity: 0.55; }
+#asCalendar small { font-size: 0.8125rem; line-height: 1.15; color: var(--soft); }
+.turn { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; text-align: center; }
+.period { margin: 0; font: 500 1.5rem/1.2 'Alegreya', serif; }
+.step { min-height: 48px; padding: 0; font-size: 2rem; line-height: 1; }
+.under { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.key { display: flex; flex-wrap: wrap; gap: 0 0.75rem; }
+.key span { display: inline-flex; align-items: center; gap: 0.3125rem; }
+.key i { width: 0.875rem; height: 0.875rem; border-radius: 4px; }
+#asCalendar .c { background: var(--felt); color: #fff; }
+#asCalendar .p { background: var(--candle); color: var(--ink); }
+.key .f, .ev.f { background: #f7f8f499; border: 1.5px dashed #6d827b; }
+.today b, .dots .today { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+.week { --row: 3.5rem; display: grid; grid-template-columns: 2.5rem repeat(7, minmax(0, 1fr)); gap: 0.25rem 3px; font-variant-numeric: lining-nums tabular-nums; }
+.head { min-height: 48px; padding: 0; border-radius: 10px; font-size: 0.9375rem; line-height: 1.15; color: var(--soft); }
+.head b { display: block; font-size: 1.25rem; color: var(--ink); }
+.head:hover, .cell:hover, .year button:hover { box-shadow: inset 0 0 0 2px #7f938c; }
+.head.today { background: var(--paper); }
+.hours, .lane { position: relative; height: calc(var(--hours) * var(--row)); }
+.hours span { position: absolute; top: calc(var(--at) * var(--row)); right: 0.25rem; font-size: 0.8125rem; line-height: 1; color: var(--soft); }
+.lane { background: repeating-linear-gradient(#9fb0a6 0 1px, transparent 1px var(--row)); }
+.lane.off { background-color: #c8d2ca; border-radius: 6px; }
+.ev { position: absolute; inset: calc(var(--at) * var(--row) + 2px) 0 auto; height: calc(var(--long) * var(--row) - 3px); min-height: 1.5rem; padding: 0.25rem 0.1875rem; border-radius: 7px; overflow: hidden; text-align: left; font-size: 0.8125rem; line-height: 1.1; font-weight: 700; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+/* Um nome comprido corta-se; lê-se inteiro ao tocar. */
+.who { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: normal; }
+.ev.f { font-weight: 400; color: var(--soft); }
+
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; font-variant-numeric: lining-nums tabular-nums; }
+.letter { text-align: center; font-size: 0.9375rem; color: var(--soft); }
+.cell { min-height: 5.25rem; padding: 0.25rem; border-radius: 8px; background: var(--paper); text-align: left; font-size: 0.8125rem; line-height: 1.15; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+.cell b { font-size: 1rem; }
+.cell.off { background: #c8d2ca; }
+.chip { padding: 2px 3px; border-radius: 5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.year { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.year button { padding: 0.375rem 0.25rem; border-radius: 10px; text-align: left; display: grid; gap: 0.25rem; align-content: start; }
+.dots { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; font-size: 0.6875rem; line-height: 1rem; text-align: center; color: var(--soft); font-variant-numeric: lining-nums; }
+.dots span { border-radius: 4px; }
+.dots .f { background: var(--paper); }
+.picked { scroll-margin: 1rem; display: grid; gap: 0.5rem; justify-items: start; }
+.picked h3 { margin: 0; outline: none; }
+.picked > h3 { font: 500 1.375rem/1.2 'Alegreya', serif; }
+.picked .bookings { margin: 0; width: 100%; }
+
+@media (min-width: 640px) {
+  .week { grid-template-columns: 3.25rem repeat(7, minmax(0, 1fr)); gap: 0.25rem 5px; }
+  .ev, .cell, .hours span, #asCalendar small { font-size: 0.9375rem; }
+  .ev { padding: 0.25rem 0.5rem; }
+  .month { gap: 5px; }
+  .cell { min-height: 6.5rem; padding: 0.375rem 0.5rem; }
+  .year { gap: 1rem; }
+  .year button { padding: 0.625rem; }
+  .dots { font-size: 0.8125rem; line-height: 1.25rem; }
+}
+@media (max-width: 639px) {
+  /* No telemóvel a hora fica por cima do nome, para caberem os dois. */
+  .chip span { display: block; font-weight: 400; }
+}
