@@ -2,6 +2,7 @@
 import { day as dayName, hour, month, weekday } from './publico.js';
 
 const DAYS_SHOWN = 12;
+const DAYS_MORE = 30;
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const lisbonHour = (ms) => Number(hour(ms).slice(0, 2));
 const PARTS = [['Manhã', 0, 12], ['Tarde', 12, 18], ['Noite', 18, 24]];
@@ -55,7 +56,7 @@ export function hourPicker({ dayBox, days: dayList, more, hourBox, hours, zone: 
     }));
     more.hidden = days.length <= shown;
   }
-  more.addEventListener('click', () => { shown += DAYS_SHOWN; render(); });
+  more.addEventListener('click', () => { shown += DAYS_MORE; render(); });
 
   return {
     show(next) {
