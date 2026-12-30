@@ -316,7 +316,15 @@ test('do pedido à confirmação e ao cancelamento', (t) => flow(t, memoryBookin
 test('as marcações numa base Postgres', { skip: !process.env.TEST_DATABASE_URL }, async (t) => {
   const pool = await openDatabase(process.env.TEST_DATABASE_URL);
   t.after(() => pool.end());
-  await pool.query('drop table if exists marcacoes, negocio, consentimentos, foto_terapeuta');
+  await pool.query('drop table if exists marcacoes, negocio, consentimentos, foto_terapeuta, texto_privacidade');
+  const store = postgresBookings(pool);
+  assert.equal(await store.privacy(), null);
+  for (const page of [{ text: 'Um', at: 1000 }, { text: 'Dois', at: 2000 }]) {
+    await store.setPrivacy(page);
+    assert.deepEqual(await store.privacy(), page);
+  }
+  await store.setPrivacy(null);
+  assert.equal(await store.privacy(), null);
   await flow(t, postgresBookings(pool));
   await portrait(t, postgresBookings(pool));
   await moving(postgresBookings(pool));

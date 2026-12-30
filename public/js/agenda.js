@@ -2,6 +2,7 @@ import { badge, keepLooking } from './avisos.js';
 import { calendar } from './agenda-calendario.js';
 import { holidays } from './feriados.js';
 import { eur, longDate } from './publico.js';
+import { mountPrivacy } from './agenda-privacidade.js';
 import { reducePhoto } from './foto.js';
 import { ask, hostPath, saveSession, token } from './store.js';
 
@@ -283,5 +284,6 @@ run(async () => {
   showPhoto(settings.photo);
   // Quem ainda não abriu as marcações começa pelas definições.
   showTab(count || !settings.missing.length ? 'bookings' : 'settings');
+  await mountPrivacy(leave);
 });
 keepLooking(async () => { if (!$('tabs').hidden) await load(); });

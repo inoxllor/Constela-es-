@@ -24,6 +24,7 @@
   <div id="tabs" class="choice" role="group" aria-label="O que mostrar" hidden>
     <button type="button" data-tab="bookings">Marcações</button>
     <button type="button" data-tab="settings">Definições</button>
+    <button type="button" data-tab="privacy">Privacidade</button>
   </div>
   <section id="bookings" hidden>
     <h2>Marcações</h2>
@@ -103,6 +104,33 @@
       <button id="save" class="primary">Atualizar definições</button>
     </div>
   </form>
+  <form id="privacy" novalidate hidden>
+    <h2>Página de privacidade</h2>
+    <p>É o texto que os clientes leem em <a href="/privacidade" target="_blank">Privacidade</a>. Toque numa secção para a mudar.</p>
+    <p class="help">O seu nome e contacto entram sozinhos no início da página, a partir das Definições. A data muda quando guarda.</p>
+    <div id="privacyParts"></div>
+    <button type="button" id="privacyAdd" class="plain">Acrescentar uma secção</button>
+    <details class="howto"><summary>Listas, negrito e ligações</summary>
+      <ul>
+        <li>Para uma lista, comece cada linha com um traço e um espaço: <code>- texto</code></li>
+        <li>Para negrito, ponha dois asteriscos de cada lado: <code>**texto**</code></li>
+        <li>Para uma ligação: <code>[texto](https://endereço)</code></li>
+      </ul>
+    </details>
+    <button type="button" id="privacyRestore" class="plain danger" hidden>Repor o texto de origem</button>
+    <div class="savebar">
+      <p id="privacyState" role="status"></p>
+      <button id="privacySave" class="primary">Guardar o texto</button>
+    </div>
+  </form>
+  <template id="privacySection">
+    <details class="part">
+      <summary></summary>
+      <label><span>Título</span><input maxlength="120"></label>
+      <label><span>Texto</span><textarea rows="8"></textarea></label>
+      <button type="button" class="plain danger">Retirar esta secção</button>
+    </details>
+  </template>
 </main>
 </body>
 </html>
