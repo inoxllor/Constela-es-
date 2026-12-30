@@ -15,6 +15,7 @@
 .bookings .asks { background: #fbe3b3; }
 .bookings h3 { margin: 0; font: 500 1.375rem/1.2 'Alegreya', serif; }
 .bookings .buttons { margin-top: 0.5rem; }
+main.narrow .bookings .buttons:has(> .primary:first-child) { margin-left: 0; }
 .rows { display: grid; gap: 0.75rem; }
 .service { background: var(--paper); border-radius: 14px; padding: 0.875rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
 .service label { display: grid; gap: 0.125rem; font-weight: 700; }

@@ -17,6 +17,7 @@ A página inicial é para clientes. Em */agenda*, o terapeuta escreve o nome cl�
 
 1. O cliente escolhe a sessão e uma hora livre em */marcar*. Ambos recebem um email. A base de dados impede duas marcações sobrepostas.
 2. O terapeuta confirma ou recusa em */agenda*. Ao confirmar, o cliente recebe por email a forma de pagamento e o convite para a sessão. Os dois emails levam o texto escrito em */agenda*, e quem lhes responde escreve para o email de contacto do terapeuta. Os pedidos por responder contam-se num círculo vermelho, no painel e na agenda (`public/js/avisos.js`).
+   As marcações veem-se em lista ou num calendário por semana, mês e ano, desde 2026, com as vagas que sobram (`public/js/agenda-calendario.js`). Uma vaga é uma sessão do tipo mais curto que ainda cabe, com o intervalo; os clientes só marcam até 60 dias.
 3. O terapeuta marca a sessão como paga à mão. O site não recebe dinheiro nem guarda dados de pagamento.
 4. O cliente pode ver e cancelar a marcação pela ligação que recebeu.
 

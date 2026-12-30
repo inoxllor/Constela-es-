@@ -120,6 +120,29 @@ test('do horário do terapeuta à sessão marcada pelo cliente', { timeout: 9000
   await host.waitForSelector('[data-tab=bookings] .badge >> text=1');
   await host.waitForSelector('#list >> text=Ana Silva');
   await shot(host, 'agenda-pedido', false);
+  // O calendário: a marcação aparece nas três vistas, e responde-se a partir dele
+  await host.tap('[data-view=year]');
+  const asked = host.locator('.year button[aria-label*="por responder"]');
+  await host.waitForSelector('.year');
+  // Perto do fim do ano, a marcação já é do ano seguinte
+  if (!await asked.count()) await host.tap('[aria-label=Seguinte]');
+  await asked.waitFor();
+  assert.equal(await host.locator('.year button').count(), 12);
+  await asked.tap();
+  await host.tap('.cell[aria-label*="por responder"]');
+  await host.waitForSelector('.picked >> text=Ana Silva');
+  await host.tap('text=Ver esta semana');
+  await host.tap('.ev.p');
+  await host.waitForSelector('.picked >> text=Confirmar');
+  assert.ok(await host.locator('.ev.f').count(), 'vagas à vista');
+  assert.ok(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await shot(host, 'agenda-semana');
+  await host.tap('[data-view=year]');
+  await host.waitForSelector('.year');
+  while (await host.innerText('.period') !== '2026') await host.tap('[aria-label=Anterior]');
+  await host.waitForSelector('#asCalendar:not([aria-busy])');
+  assert.ok(await host.isDisabled('[aria-label=Anterior]'), 'começa em 2026');
+  await host.tap('[data-view=list]');
   await host.tap('text=Confirmar');
   await host.waitForSelector('text=O cliente recebeu o pagamento e a ligação por email.');
   assert.equal(await host.isVisible('.badge'), false, 'nada por responder');

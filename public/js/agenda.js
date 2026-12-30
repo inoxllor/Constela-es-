@@ -1,4 +1,5 @@
 import { badge, keepLooking } from './avisos.js';
+import { calendar } from './agenda-calendario.js';
 import { holidays } from './feriados.js';
 import { eur, longDate } from './publico.js';
 import { reducePhoto } from './foto.js';
@@ -83,6 +84,19 @@ function row(b) {
     ...(b.note ? [el('p', { textContent: b.note })] : []), actions);
 }
 
+const planner = calendar($('asCalendar'), {
+  slots: (from, to) => ask('/api/agenda/vagas', { from, to }), row,
+  failed: (err) => run(() => { throw err; }),
+});
+function showView(view) {
+  for (const b of $('views').children) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+  $('asList').hidden = view !== 'list';
+  $('asCalendar').hidden = view === 'list';
+  if (view !== 'list') planner.show(view);
+}
+planner.onview = showView;
+for (const b of $('views').children) b.addEventListener('click', () => { say(''); showView(b.dataset.view); });
+
 let seen = '';
 async function load() {
   const answer = await ask('/api/agenda');
@@ -98,6 +112,7 @@ async function load() {
   const order = (b) => (b.end < Date.now() || ['recusada', 'cancelada'].includes(b.status) ? 2 : b.status === 'pedido' ? 0 : 1);
   $('list').replaceChildren(...bookings.sort((a, b) => order(a) - order(b) || (order(a) === 2 ? b.start - a.start : a.start - b.start)).map(row));
   $('none').hidden = bookings.length > 0;
+  planner.update(bookings);
   return bookings.length;
 }
 
@@ -248,6 +263,7 @@ $('settings').addEventListener('submit', async (e) => {
     // Quem continuou a escrever enquanto se guardava não perde o que escreveu.
     if (JSON.stringify(collect()) === sent) {
       show(settings);
+      planner.update();
       saveState(`Guardado. As marcações estão ${settings.business.open ? 'abertas no site' : 'fechadas'}.`);
     } else {
       saved = sent;
