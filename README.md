@@ -141,6 +141,15 @@ O plano gratuito do Render adormece após 15 minutos sem visitas e demora cerca 
 
 O servidor guarda as sessões em memória, por isso deve correr numa única instância.
 
+## Canal do YouTube
+
+Dois automatismos no GitHub, grátis porque o repositório é público. Tudo o que escrevem fica público, por isso nunca levam dados de clientes ou de sessões.
+
+- **Resumo semanal** (`resumo-youtube.yml`, sem IA): às segundas de manhã abre uma issue com as visualizações e o que mudou, e fecha a anterior. Sem chave lê o feed público, com os 15 vídeos mais recentes. Com o segredo opcional `YOUTUBE_API_KEY` conta também os comentários e os vídeos mais antigos.
+- **Rascunhos** (`rascunho-gemini.yml`): em **Actions > Rascunho com o Gemini > Run workflow**, escrever o tema. O rascunho chega numa issue, por rever; nada é publicado. Precisa do segredo `GEMINI_API_KEY`.
+
+O GitHub desliga as tarefas marcadas ao fim de 60 dias sem alterações no repositório. Voltam a ligar-se no separador **Actions**.
+
 ## Privacidade
 
 - O áudio e o vídeo vão cifrados entre os dois aparelhos (WebRTC). Quando passam por um servidor TURN, este só vê dados cifrados. Nada é gravado.

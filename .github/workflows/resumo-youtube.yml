@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: node scripts/youtube-resumo.js ${{ github.event_name == 'push' && '--ensaio' || '' }}
+      - run: node scripts/youtube-resumo.js
         env:
           GITHUB_TOKEN: ${{ github.token }}
           # Opcional: junta os comentários e os vídeos mais antigos.

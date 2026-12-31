@@ -2,7 +2,8 @@
 // No plano gratuito a Google usa o que se escreve: só temas públicos, nunca dados de clientes ou de sessões.
 import { pathToFileURL } from 'node:url';
 
-const MODELS = ['gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+// Se um modelo já não existir ou não tiver quota gratuita, tenta o seguinte.
+const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
 const NOTICE = 'As vozes são geradas por computador e o exemplo é inventado. Este vídeo é informativo. Não substitui apoio médico ou psicológico.';
 const COURSE = 'https://inoxllor.github.io/Constela-es-/curso.html';
 const RULES = `Escreves rascunhos para "O Lugar de Cada Um", canal educativo sobre constelação familiar, com um olhar sereno que mostra também as críticas ao método.
