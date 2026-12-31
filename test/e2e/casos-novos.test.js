@@ -32,7 +32,7 @@ test('ler, parar, silenciar e comentar', { timeout: 200000 }, async (t) => {
 
   // O trauma aparece a meio, quando o movimento é feito
   await page.click('text=O olhar que se apaga');
-  await box('Cliente vira-se para o medo');
+  await box('Filipa vira-se para o medo');
   await page.click('#hintsClose');
   await page.waitForSelector('#caseBox', { state: 'hidden' });
   const id = (await list()).find((o) => o.label === 'Cliente').id;

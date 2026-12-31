@@ -15,6 +15,7 @@
 .sheet-art { width: 7rem; }
 .pair { display: grid; gap: 1rem; }
 .pair .panel { align-content: start; }
+.pair > :only-child { grid-column: 1 / -1; }
 .pair .actions { margin-left: -0.875rem; }
 .notice { border-top: 1px solid var(--line); padding-top: 1rem; max-width: 44rem; }
 #course section { display: grid; gap: 0.75rem; }
@@ -120,6 +121,9 @@
 .player-bar input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; border: 3px solid #fff; background: var(--felt); }
 @media (min-width: 640px) { .player-bar { grid-template-columns: auto auto auto 1fr auto; } .player-bar input { grid-column: 4; grid-row: 1; } }
 .listen .note:empty { display: none; }
+.listen { gap: 0.5rem; }
+.extras { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.extras [open] { flex-basis: 100%; }
 .listen .actions { margin-left: -0.875rem; }
 .transcript summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--felt-deep); }
 .transcript div { display: grid; gap: 0.625rem; }

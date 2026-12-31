@@ -88,26 +88,31 @@ function page(name, html) {
     if (!/<nav class="menu"/.test(out)) throw new Error(`Sem menu em ${name}`);
     out = out.replace(/<nav class="menu"[\s\S]*?<\/nav>/, menu(name));
   }
+  if (name === 'guia.html') {
+    // Quem só pratica não tem painel, convites nem grupo.
+    out = out.replace(/ *<(li|p)([^>]*) data-sessoes>.*\n/g, '');
+    out = swap(out, 'Um guia para o terapeuta que vai trabalhar à distância. É uma ordem possível: adapte-a à sua formação e a cada pessoa.',
+      `Como decorre uma sessão à distância, para saber o que está a treinar. Para usar o site das sessões com clientes, leia o <a href="${SESSIONS}guia">guia completo</a>.`);
+  }
   if (name === 'praticar.html') {
-    const more = '  </div>\n  <div class="more">\n';
-    out = swap(out, more, `  <section id="escuta">
-    <h2>Treinar a escuta</h2>
-    <p class="lead">${Object.values(LISTENING).flat().length} frases de clientes, em ${Object.keys(LISTENING).length} temas. Para cada uma, escolha o que respondia e veja porquê.</p>
-    <p><a href="curso.html#escuta">Escolher um tema</a></p>
-  </section>
-${more}`);
+    // Só aqui: no site das sessões, a prática é para terapeutas com conta.
+    const go = '<div id="start">';
+    out = swap(out, go, `<p class="free">Gratuito e sem conta.</p>\n      ${go}`);
+    const doors = '  </ul>\n  <section id="tutorial">';
+    out = swap(out, doors, `    <li><a href="curso.html#escuta"><strong>Escutar</strong><span>${Object.values(LISTENING).flat().length} frases de clientes, em ${Object.keys(LISTENING).length} temas. Escolha o que respondia e veja porquê.</span></a></li>
+${doors}`);
     const end = '  </div>\n  <p class="help">Todos os casos';
-    out = swap(out, end, `  <section id="offline">
-    <h2>Usar sem rede</h2>
+    out = swap(out, end, `  <details id="offline">
+    <summary>Usar sem rede</summary>
     <p class="lead">Depois da primeira visita, o curso, os casos e o campo abrem mesmo sem internet. O áudio guarda-se em cada módulo.</p>
     <p><button type="button" id="install" class="primary" hidden>Instalar neste aparelho</button></p>
     <p id="installHelp" class="help">Para ter um ícone no telemóvel, abra o menu do navegador e escolha “Instalar” ou “Adicionar ao ecrã principal”. No iPhone, a cópia instalada tem o seu próprio progresso.</p>
-  </section>
-  <section>
-    <h2>Trabalhar com clientes</h2>
+  </details>
+  <details>
+    <summary>Trabalhar com clientes</summary>
     <p class="lead">Este site é só para aprender e praticar. As sessões com clientes, com áudio e vídeo, fazem-se noutro site.</p>
     <p><a href="${SESSIONS}">Abrir o site das sessões</a></p>
-  </section>
+  </details>
 ${end}`);
   }
   if (/(href|src)="\//.test(out)) throw new Error(`Endereço absoluto em ${name}`);
@@ -150,7 +155,7 @@ export async function build(out) {
   for (const f of ['three.module.js', 'three.core.js']) await cp(join(MODULES, 'three/build', f), join(out, 'vendor/three', f));
   await cp(join(MODULES, 'three/LICENSE'), join(out, 'vendor/three/LICENSE'));
   await cp(join(PUBLIC, 'audio'), join(out, 'audio'), { recursive: true });
-  for (const f of ['icone.svg', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'icone-cheio-512.png', 'partilha-pratica.jpg']) await cp(join(PUBLIC, 'img', f), join(out, 'img', f));
+  for (const f of ['icone.svg', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'icone-cheio-512.png', 'partilha-pratica.jpg', 'entrada-1.jpg', 'entrada-2.jpg', 'entrada-3.jpg']) await cp(join(PUBLIC, 'img', f), join(out, 'img', f));
   await write('404.html', LOST);
   await write('site.webmanifest', JSON.stringify(MANIFEST));
 

@@ -23,14 +23,15 @@
   <section class="hero">
     <div class="hero-text">
       <h1>Aprenda a ler um campo familiar</h1>
-      <p class="lead">Para quem estuda constelações familiares e para terapeutas que querem praticar sem cliente.</p>
+      <p class="lead">Numa constelação familiar, cada pessoa da família ganha um lugar no espaço. Aqui aprende a olhar para essa imagem e treina com casos inventados, sem cliente.</p>
       <div id="start"><a id="first" class="primary light" href="#tutorial">Experimentar o campo</a></div>
     </div>
-    <div class="hero-field" id="scene"></div>
+    <div class="hero-field" id="scene">
+      <div class="hero-shots" role="img"><img src="/img/entrada-1.jpg" alt="" width="1200" height="900" fetchpriority="high"></div>
+    </div>
   </section>
   <ul class="doors" aria-label="Caminhos">
     <li><a id="learn" href="#"><strong>Aprender</strong><span>Um curso de introdução com onze módulos, para ler ou ouvir ao seu ritmo.</span></a></li>
-    <li><a href="#tutorial"><strong>Experimentar</strong><span>Um tutorial no campo virtual. Cinco minutos chegam para começar.</span></a></li>
     <li><a href="/casos"><strong>Praticar</strong><span id="caseCount">Casos inventados, em que os representantes dizem o que sentem.</span></a></li>
   </ul>
   <section id="tutorial">
@@ -50,14 +51,14 @@
   </section>
   </div>
   <div class="more">
-  <section id="progresso">
-    <h2>Guardar o progresso</h2>
+  <details id="progresso">
+    <summary>Guardar o progresso</summary>
     <p class="lead">O que fez no curso, nos casos e nos estudos fica só neste navegador. Guarde um ficheiro para ter uma cópia ou para continuar noutro aparelho.</p>
     <p class="actions"><button type="button" id="saveProgress" class="primary">Guardar num ficheiro</button> <button type="button" id="loadProgress" class="plain">Abrir um ficheiro guardado</button></p>
     <input type="file" id="progressFile" accept=".json,application/json" hidden>
     <p id="progressNote" class="said" role="status"></p>
     <p class="help">Abrir um ficheiro junta-o ao que já aqui está, sem apagar nada. O ficheiro leva as suas notas e não está cifrado.</p>
-  </section>
+  </details>
   </div>
   <p class="help">Todos os casos são inventados. Os seus estudos e notas ficam só neste navegador. Praticar aqui não substitui formação nem supervisão.</p>
 </main>

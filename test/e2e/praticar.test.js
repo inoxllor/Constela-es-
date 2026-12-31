@@ -6,14 +6,14 @@ test('praticar sozinho: caso guiado e campo livre', { timeout: 110000 }, async (
   const { host, base, errors, shot, objects, until, put } = await startSession(t, { alone: true });
   const sockets = [];
   host.on('websocket', (ws) => sockets.push(ws.url()));
-  const pick = async (label) => {
+  const pick = async (label, shown = label) => {
     const at = await host.evaluate((l) => {
       const f = window.__sessao.field;
       return f.screenPosition(f.list().find((o) => o.label === l).id, 0.6);
     }, label);
     await host.mouse.click(at.x, at.y);
     await host.waitForSelector('#panel:not([hidden])');
-    assert.equal(await host.inputValue('#label'), label);
+    assert.equal(await host.inputValue('#label'), shown);
   };
 
   await host.goto(`${base}/painel`);
@@ -37,15 +37,15 @@ test('praticar sozinho: caso guiado e campo livre', { timeout: 110000 }, async (
   assert.equal(await host.locator('.goals .done').count(), 0);
 
   // Virar os dois um para o outro muda o que dizem
-  for (const label of ['Cliente', 'Companheiro']) {
-    await pick(label);
+  for (const [label, shown] of [['Cliente', 'Tiago'], ['Companheiro']]) {
+    await pick(label, shown);
     const before = await host.innerText('#voice');
     for (let i = 0; i < 12; i++) await host.click('#turnRight');
     if (label === 'Companheiro') assert.notEqual(await host.innerText('#voice'), before);
     await host.keyboard.press('Escape');
   }
   await until(host, () => document.querySelectorAll('.goals .done').length === 2);
-  assert.match(await host.innerText('.voices'), /Companheiro olha para mim/);
+  assert.match(await host.innerText('.voices'), /O companheiro olha para mim/);
   await shot(host, 'caso-feito-computador');
 
   await host.click('#more');

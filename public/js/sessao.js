@@ -3,7 +3,7 @@ import { connect } from './net.js';
 import { connectLocal } from './local.js';
 import { caseById, startObjects } from './casos.js';
 import { lessonById } from './licoes.js';
-import { voice, withName } from './pratica.js';
+import { named, voice, withName } from './pratica.js';
 import { mountLesson, mountPractice, mountStudy } from './pratica-ui.js';
 import { appName, cleanCallUrl } from './chamada-externa.js';
 import { createChat } from './chat.js';
@@ -25,6 +25,10 @@ const [sessionId, roleCode, key] = location.hash.slice(1).split('.');
 const practising = sessionId === 'pratica' && roleCode === 'p';
 const lesson = practising ? lessonById(key) : null;
 const practiceCase = practising ? lesson ?? caseById(key) : null;
+// Num caso, o cliente aparece com o nome próprio. Uma lição não tem cliente com nome.
+const namedCase = lesson ? null : practiceCase;
+const withNames = (list) => withName(namedCase, list);
+const labelOf = (o) => withNames([o])[0].label;
 const role = practising ? 'host' : { t: 'host', c: 'guest', g: 'group' }[roleCode];
 const isHost = role === 'host';
 const inGroup = role === 'group';
@@ -230,6 +234,7 @@ async function enter() {
       onChange: sendPatch,
       onPlace: place,
       onLookEnd: renderView,
+      labelOf,
     });
     measure();
     addEventListener('resize', measure);
@@ -927,11 +932,11 @@ function renderPanel() {
   if (!obj) return;
   closeSheets();
   if (practising) {
-    const text = isQuiet() ? '' : voice(obj, withName(practiceCase, field.list()));
+    const text = isQuiet() ? '' : voice(obj, withNames(field.list()));
     $('voice').hidden = !text;
     $('voice').textContent = `“${text}”`;
   }
-  if (document.activeElement !== $('label')) $('label').value = obj.label;
+  if (document.activeElement !== $('label')) $('label').value = labelOf(obj);
   $('label').placeholder = KINDS[obj.kind].name;
   const point = compass(obj.a);
   $('heading').textContent = point.short;
@@ -953,7 +958,7 @@ function renderView() {
   if (isHost) renderHints();
   if (id) {
     const o = field.get(id);
-    $('lookText').textContent = `Está a ver a partir de ${o.label || KINDS[o.kind].name}. Arraste para olhar à volta.`;
+    $('lookText').textContent = `Está a ver a partir de ${labelOf(o) || KINDS[o.kind].name}. Arraste para olhar à volta.`;
   }
   renderPanel();
 }
@@ -1006,7 +1011,7 @@ $('tabBase').addEventListener('click', () => showTab('base'));
 
 function renderHints() {
   if (!isHost || !field) return;
-  const hints = readField(field.list());
+  const hints = named(namedCase, readField(field.list()));
   $('hintsOpen').hidden = !$('hints').hidden || !!field.looking();
   const silent = quietMode.get();
   $('hintAsk').hidden = !silent || hintsAsked;
@@ -1251,11 +1256,11 @@ function renderCompare() {
     const figure = document.createElement('figure');
     const caption = document.createElement('figcaption');
     caption.textContent = title;
-    figure.append(caption, map(list, { names: true }));
+    figure.append(caption, map(list, { names: true, labelOf }));
     return figure;
   }));
   const list = document.createElement('ul');
-  const found = changes(first, now);
+  const found = changes(withNames(first), withNames(now));
   list.append(...(found.length ? found : ['Nada mudou desde a imagem inicial.']).map((text) => Object.assign(document.createElement('li'), { textContent: text })));
   $('compareChanges').append(list);
 }
@@ -1266,7 +1271,7 @@ $('markFirst').addEventListener('click', () => {
   renderCompare();
 });
 $('compareSave').addEventListener('click', async () => {
-  download(await comparePng(first, field.list()), `inicial-e-atual-${new Date().toISOString().slice(0, 10)}.png`);
+  download(await comparePng(first, field.list(), labelOf), `inicial-e-atual-${new Date().toISOString().slice(0, 10)}.png`);
 });
 $('importFile').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', async () => {

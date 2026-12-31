@@ -85,7 +85,16 @@ const first = document.getElementById('first');
 first.href = `${PATHS.session}#pratica.p.${LESSONS[0].id}`;
 document.getElementById('learn').href = PATHS.course;
 document.getElementById('caseCount').textContent = `${CASES.length} casos inventados, em que os representantes dizem o que sentem.`;
-document.getElementById('scene').append(...scene());
+scene(document.getElementById('scene'));
+/** O curso liga a "Guardar o progresso", que está recolhido. */
+const openTarget = () => {
+  const box = document.getElementById(location.hash.slice(1));
+  if (box?.tagName !== 'DETAILS') return;
+  box.open = true;
+  box.scrollIntoView();
+};
+addEventListener('hashchange', openTarget);
+openTarget();
 
 function render() {
   document.getElementById('studies').replaceChildren(...studies.all().map(studyCard));

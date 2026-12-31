@@ -125,7 +125,7 @@ const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
  * callbacks, o que a pessoa fez.
  */
 export function createField(canvas, {
-  interactive = true, pace = 12, canMove = () => true, onSelect = () => {}, onChange = () => {}, onPlace = () => {}, onLookEnd = () => {}, onRelease = () => {},
+  interactive = true, pace = 12, canMove = () => true, onSelect = () => {}, onChange = () => {}, onPlace = () => {}, onLookEnd = () => {}, onRelease = () => {}, labelOf = (o) => o.label,
 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
   renderer.shadowMap.enabled = true;
@@ -263,7 +263,7 @@ export function createField(canvas, {
       if (client && !it.mark) it.root.add(it.mark = clientMark(obj.kind));
       if (it.label) { scene.remove(it.label); disposeTree(it.label); it.label = null; }
       if (obj.label) {
-        const { map, ratio } = labelTexture(obj.label);
+        const { map, ratio } = labelTexture(labelOf(obj));
         it.label = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false }));
         it.label.userData.ratio = ratio;
         it.label.renderOrder = 10;

@@ -24,7 +24,7 @@ export function changes(first, now) {
 }
 
 /** As duas imagens numa só, em PNG. */
-export async function comparePng(first, now) {
+export async function comparePng(first, now, labelOf) {
   const canvas = document.createElement('canvas');
   canvas.width = 2 * SIZE + 60;
   canvas.height = SIZE + TOP + 20;
@@ -37,7 +37,7 @@ export async function comparePng(first, now) {
   for (const [i, [title, objects]] of [['Imagem inicial', first], ['Imagem atual', now]].entries()) {
     const x = 20 + i * (SIZE + 20);
     ctx.fillText(title, x + SIZE / 2, 60);
-    const svg = map(objects, { names: true });
+    const svg = map(objects, { names: true, labelOf });
     svg.setAttribute('width', SIZE);
     svg.setAttribute('height', SIZE);
     const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
