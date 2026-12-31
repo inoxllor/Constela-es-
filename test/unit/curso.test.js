@@ -220,3 +220,12 @@ test('juntar o progresso de dois aparelhos não perde nada e ignora o que não r
   assert.deepEqual(merge(out, file), out, 'abrir o mesmo ficheiro duas vezes não muda nada');
   for (const bad of [null, [], 'x', { quiz: [], notes: null, results: {} }]) assert.deepEqual(merge(own, bad), own);
 });
+
+test('os vídeos apontam para módulos que existem', async () => {
+  const { VIDEOS } = await import('../../public/js/curso-videos.js');
+  const { ALL } = await import('../../public/js/curso-modulos.js');
+  for (const [id, list] of Object.entries(VIDEOS)) {
+    assert.ok(ALL.some((m) => m.id === id), id);
+    for (const [video] of list) assert.match(video, /^[\w-]{11}$/);
+  }
+});

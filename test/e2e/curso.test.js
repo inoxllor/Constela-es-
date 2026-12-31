@@ -19,6 +19,9 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     assert.equal(await page.title(), 'Curso de introdução às constelações familiares');
     await fits();
     await shot(`curso-inicio-${device}`);
+    assert.match(await page.getAttribute('text=Ver os vídeos no YouTube', 'href'), /^https:\/\/www\.youtube\.com\/playlist\?list=/);
+    if (process.env.SHOTS) await page.locator('text=Ver os vídeos no YouTube').scrollIntoViewIfNeeded();
+    await shot(`curso-videos-${device}`);
     await page.click('.hero >> text=Ver o movimento');
     await page.waitForSelector('.hero >> text=Marta vira-se');
     await shot(`curso-inicio-movido-${device}`);
@@ -35,6 +38,9 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await page.goto(`${site}curso.html#m3`);
     await heading('As ordens do amor');
     await shot(`curso-modulo-${device}`);
+    assert.equal(await page.getAttribute('text=Ordens do amor: regra ou pergunta?', 'href'), 'https://www.youtube.com/watch?v=Zj_wUcLWOgE');
+    if (process.env.SHOTS) await page.locator('.panel', { hasText: 'Ver em vídeo' }).scrollIntoViewIfNeeded();
+    await shot(`curso-video-${device}`);
 
     // Índice, exemplos junto da secção que ilustram e figuras em movimento
     if (device === 'telemovel') await page.click('.contents summary');
