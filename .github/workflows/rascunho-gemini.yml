@@ -12,6 +12,9 @@ on:
         type: choice
         options: [curto, longo]
         default: curto
+  # Ensaio, só até juntar.
+  push:
+    branches: [claude/project-thread-flmeku]
 
 permissions:
   contents: read
@@ -32,5 +35,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TEMA: ${{ inputs.tema }}
-          FORMATO: ${{ inputs.formato }}
+          TEMA: ${{ inputs.tema || 'O irmão mais velho que ficou com o papel do pai depois da separação' }}
+          FORMATO: ${{ inputs.formato || 'curto' }}
