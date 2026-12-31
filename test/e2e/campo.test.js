@@ -16,7 +16,7 @@ test('os dois colocam, movem, rodam e mudam os representantes', { timeout: 12000
   // O cliente move a mãe com o dedo e o terapeuta vê
   const mae = (await objects(guest)).find((o) => o.label === 'Mãe');
   await guest.waitForTimeout(600);
-  let p = await at(guest, mae.id);
+  const p = await at(guest, mae.id);
   await guest.mouse.move(p.x, p.y);
   await guest.mouse.down();
   await guest.mouse.move(p.x + 50, p.y + 25, { steps: 8 });

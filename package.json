@@ -8,6 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "lint": "biome lint . --error-on-warnings",
     "start": "node server.js",
     "codigo": "node scripts/novo-codigo.js",
     "praticar": "node scripts/site-praticar.js",
@@ -20,5 +21,10 @@
     "pg": "^8.23.1",
     "three": "^0.188.0",
     "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.11",
+    "playwright": "^1.66.1"
   }
 }
