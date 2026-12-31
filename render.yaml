@@ -19,3 +19,6 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
+      # Rascunhos de vídeos com o Gemini gratuito (opcional).
+      - key: GEMINI_API_KEY
+        sync: false

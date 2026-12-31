@@ -143,10 +143,8 @@ O servidor guarda as sessões em memória, por isso deve correr numa única inst
 
 ## Canal do YouTube
 
-Dois automatismos no GitHub, grátis porque o repositório é público. Tudo o que escrevem fica público, por isso nunca levam dados de clientes ou de sessões.
-
-- **Resumo semanal** (`resumo-youtube.yml`, sem IA): às segundas de manhã abre uma issue com as visualizações e o que mudou, e fecha a anterior. Sem chave lê o feed público, com os 15 vídeos mais recentes. Com o segredo opcional `YOUTUBE_API_KEY` conta também os comentários e os vídeos mais antigos.
-- **Rascunhos** (`rascunho-gemini.yml`): em **Actions > Rascunho com o Gemini > Run workflow**, escrever o tema. O rascunho chega numa issue, por rever; nada é publicado. Precisa do segredo `GEMINI_API_KEY`.
+- **Resumo semanal** (`resumo-youtube.yml`, no GitHub, sem IA): às segundas de manhã abre uma issue com as visualizações e o que mudou, e fecha a anterior. As issues são públicas, por isso leva só totais. Sem chave lê o feed público, com os 15 vídeos mais recentes. Com o segredo opcional `YOUTUBE_API_KEY` conta também os comentários e os vídeos mais antigos.
+- **Rascunhos** (`/rascunhos`, a partir do painel, só para o dono): escreve-se um tema e o Gemini gratuito devolve título, guião, descrição e legenda, para rever. Nada é publicado. Liga-se com `GEMINI_API_KEY` no Render. A Google usa o que se escreve no plano gratuito, por isso nunca leva dados de clientes ou de sessões.
 
 O GitHub desliga as tarefas marcadas ao fim de 60 dias sem alterações no repositório. Voltam a ligar-se no separador **Actions**.
 
