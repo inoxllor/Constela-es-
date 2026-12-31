@@ -52,8 +52,9 @@ $('resumeForm').addEventListener('submit', async (e) => {
     $('resumeNote').textContent = err instanceof TypeError ? 'Sem ligação ao servidor. Tente de novo.' : err.message;
   }
 });
-if (token.get()) ask('/api/eu').then(async ({ owner, bookings }) => {
+if (token.get()) ask('/api/eu').then(async ({ owner, bookings, drafts }) => {
   $('agenda').hidden = !owner;
+  $('drafts').hidden = !owner || !drafts;
   if (!owner || !bookings) return;
   const look = async () => badge($('agenda'), (await ask('/api/agenda/avisos')).waiting);
   keepLooking(look);
