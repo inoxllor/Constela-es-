@@ -26,6 +26,8 @@ export const PATHS = { panel: './', session: 'sessao.html', practice: './', case
 const MENU = [['./', 'Início', 'praticar.html'], ['curso.html', 'Curso'], ['casos.html', 'Casos'], ['frases.html', 'Frases'], ['guia.html', 'Guia']];
 /** O mesmo menu em todas as páginas, com a página atual marcada. */
 const menu = (name) => `<nav class="menu" aria-label="Site">${MENU.map(([href, text, from = href]) => `<a href="${href}" class="plain"${from === name ? ' aria-current="page"' : ''}>${text}</a>`).join('')}</nav>`;
+// Prova ao Google Search Console de que o site é do dono do repositório. É pública e tem de continuar no site.
+const GOOGLE = 'googleedf170944d6acc1e.html';
 const CSP = "default-src 'self'; connect-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'self'";
 
 const mark = (bytes) => createHash('sha256').update(bytes).digest('hex').slice(0, 16);
@@ -162,6 +164,7 @@ export async function build(out) {
   await cp(join(PUBLIC, 'audio'), join(out, 'audio'), { recursive: true });
   for (const f of ['icone.svg', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'icone-cheio-512.png', 'partilha-pratica.jpg', 'entrada-1.jpg', 'entrada-2.jpg', 'entrada-3.jpg']) await cp(join(PUBLIC, 'img', f), join(out, 'img', f));
   await write('404.html', LOST);
+  await write(GOOGLE, `google-site-verification: ${GOOGLE}`);
   await write('site.webmanifest', JSON.stringify(MANIFEST));
 
   // Tudo o que as páginas usam fica guardado no aparelho. O áudio pesa muito: só o que cada pessoa escolher.
@@ -169,7 +172,7 @@ export async function build(out) {
     .map((f) => join(f.parentPath, f.name).slice(out.length).replaceAll('\\', '/').replace(/^\//, '')).sort();
   const marks = Object.fromEntries(await Promise.all(files.map(async (f) => [f, mark(await readFile(join(out, f)))])));
   const isAudio = (f) => f.endsWith('.mp3');
-  const kept = files.filter((f) => !isAudio(f) && !/LICENSE|partilha-|^404/.test(f));
+  const kept = files.filter((f) => !isAudio(f) && !/LICENSE|partilha-|^404|^google/.test(f));
   await write('sw.js', `const VERSION = '${mark(JSON.stringify(marks))}';
 const FILES = ${JSON.stringify(['./', ...kept])};
 const AUDIO = ${JSON.stringify(Object.fromEntries(files.filter(isAudio).map((f) => [f, marks[f]])))};
