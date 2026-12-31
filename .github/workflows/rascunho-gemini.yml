@@ -31,6 +31,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - run: 'echo "secrets_GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY != '''' }} vars_GEMINI_API_KEY=${{ vars.GEMINI_API_KEY != '''' }} secrets_GEMINI_API=${{ secrets.GEMINI_API != '''' }} secrets_GEMINI_KEY=${{ secrets.GEMINI_KEY != '''' }} secrets_GEMINI=${{ secrets.GEMINI != '''' }} secrets_GOOGLE_API_KEY=${{ secrets.GOOGLE_API_KEY != '''' }} secrets_API_KEY=${{ secrets.API_KEY != '''' }} secrets_NAME=${{ secrets.NAME != '''' }} secrets_GEMINI_APIKEY=${{ secrets.GEMINI_APIKEY != '''' }} secrets_GEMINI_API_KEY_=${{ secrets.GEMINI_API_KEY_ != '''' }}"'
       - run: node scripts/gemini-rascunho.js
         env:
           GITHUB_TOKEN: ${{ github.token }}
