@@ -14,6 +14,7 @@ import { stage } from './curso-movimento.js';
 import { nextStep, stepsOf } from './curso-percurso.js';
 import { countSeen, keepQuiz, noteReview, noteWrong, read, save, saveHeard, saveNote, saveQuiz } from './curso-progresso.js';
 import { drawExam, drawQuiz, drawReview, dueReview, EXAM_BANK, EXAM_SIZE, grade, isPass, PASS, question, QUIZ_SIZE, topicsOf, validPaper } from './curso-prova.js';
+import { allVideos, moduleVideos } from './curso-videos.js';
 import { PATHS } from './site.js';
 import { practice } from './store.js';
 
@@ -133,7 +134,8 @@ function home() {
         link('#escuta', 'Escolher um tema', 'primary')),
       el('section', { className: 'panel' }, el('h2', { textContent: 'Materiais de apoio' }),
         el('p', { textContent: 'O significado das palavras do curso e folhas para estudar e praticar.' }),
-        el('div', { className: 'actions' }, link('#glossario', 'Glossário', 'plain'), link('#fichas', 'Fichas para imprimir', 'plain')))),
+        el('div', { className: 'actions' }, link('#glossario', 'Glossário', 'plain'), link('#fichas', 'Fichas para imprimir', 'plain'))),
+      allVideos()),
     el('p', { className: 'notice', textContent: 'Este curso dá bases teóricas. Não confere um título profissional e não substitui prática acompanhada nem supervisão. A constelação familiar não substitui cuidados médicos ou psicológicos.' }));
   return h1;
 }
@@ -200,6 +202,7 @@ function lesson(m, part) {
     el('section', { className: 'panel' }, el('h2', { textContent: 'No fim deste módulo, saberá' }), bullets(m.aims)),
     ...(m.before ? [block({ care: m.before })] : []), contents, ...sections,
     el('section', {}, practice, ...(optional ? [] : [suggested(m)]), exercises(others(m), `${m.id}/${m.sections.length + 1}`)),
+    ...[moduleVideos(m.id)].filter(Boolean),
     el('section', {}, el('h2', { textContent: 'Para pensar' }), el('label', { htmlFor: 'note', textContent: m.reflect }), note,
       el('p', { className: 'help noprint', textContent: 'As suas notas ficam só neste navegador e saem no resumo do módulo, para imprimir.' })),
     el('section', { className: 'panel noprint' }, el('h2', { textContent: 'Quiz do módulo' }),
