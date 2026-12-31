@@ -1,0 +1,28 @@
+# Todas as segundas de manhã, abre uma issue com as visualizações do canal. Sem IA.
+name: Resumo semanal do YouTube
+
+on:
+  schedule:
+    - cron: '23 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  resumo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/youtube-resumo.js
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # Opcional: junta os comentários e os vídeos mais antigos.
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
