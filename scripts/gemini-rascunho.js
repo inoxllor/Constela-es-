@@ -64,10 +64,10 @@ async function main() {
   let draft; let used;
   for (const model of MODELS) {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(request(topic, format)), signal: AbortSignal.timeout(120_000),
-    });
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(request(topic, format)), signal: AbortSignal.timeout(100_000),
+    }).catch((e) => ({ ok: false, status: 503, why: e.name }));
     if (!res.ok) {
-      console.log(`${model}: erro ${res.status}`);
+      console.log(`${model}: erro ${res.why ?? res.status}`);
       if ([404, 429, 500, 503].includes(res.status)) continue;
       throw new Error(`O Gemini recusou o pedido (${res.status}). Com 400 ou 403, a chave pode estar errada.`);
     }
