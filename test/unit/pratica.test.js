@@ -5,7 +5,7 @@ import { situation } from '../../public/js/base.js';
 import { readField } from '../../public/js/leitura.js';
 import { cleanObject } from '../../public/js/objects.js';
 import { connectLocal } from '../../public/js/local.js';
-import { clientName, progress, voice, voices, withName } from '../../public/js/pratica.js';
+import { clientName, named, progress, voice, voices, withName } from '../../public/js/pratica.js';
 
 // Um caminho que resolve cada caso: [x, z, para quem olha, figura se for nova].
 const PATHS = {
@@ -81,6 +81,14 @@ test('as vozes tratam o cliente pelo nome', () => {
   const said = voices(withName(c, solve(c))).map((v) => v.text).join(' ');
   assert.ok(/Tiago/.test(said) && !/Cliente/.test(said), said);
   assert.ok(progress(c, solve(c)).every((g) => g.done), 'os movimentos continuam a reconhecer Cliente');
+});
+
+test('nos textos de um caso, o cliente tem nome e a família leva artigo', () => {
+  const c = CASES.find((x) => x.id === 'triangulo');
+  assert.equal(named(c, c).goals[0][0], 'Inês sai do meio dos pais');
+  const [mae, pai, ines] = withName(c, startObjects(c));
+  assert.equal(voice(ines, [mae, pai, ines]), 'Tenho a mãe de um lado e o pai do outro. Quase não me consigo mexer.');
+  assert.match(voice(mae, [mae, { ...ines, x: mae.x, z: mae.z + 2, a: Math.PI }]), /Inês/);
 });
 
 test('os representantes falam conforme o lugar', () => {

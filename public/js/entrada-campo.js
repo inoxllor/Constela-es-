@@ -1,25 +1,30 @@
-// O campo que se move na entrada: três imagens de uma família inventada.
+// O campo da entrada: três imagens de uma família inventada, tal como aparece no campo 3D.
 import { button, el } from './curso-dom.js';
-import { frameBox } from './curso-imagem.js';
-import { stage } from './curso-movimento.js';
 
-const SCENE = {
-  clients: ['Rui'],
-  frames: [
-    ['Todos olham para o mesmo lugar, e não está lá ninguém.', [['Pai', 'homem', -0.6, -1.2, 72], ['Mãe', 'mulher', -2.1, -0.6, 78], ['Rui', 'homem', -1.1, 0.9, 118]]],
-    ['Aparece a avó, de quem não se falava.', [['Pai', 'homem', -0.6, -1.2, 'Avó'], ['Mãe', 'mulher', -2.1, -0.6, 'Avó'], ['Rui', 'homem', -1.1, 0.9, 'Avó'], ['Avó', 'mulher', 2, -0.7, 'Pai']]],
-    ['A avó tem um lugar, e Rui pode olhar para a frente.', [['Pai', 'homem', 0.2, -0.9, 'Rui'], ['Mãe', 'mulher', -1.4, -0.8, 'Rui'], ['Rui', 'homem', -0.6, 0.9, 0], ['Avó', 'mulher', 1.5, -1.4, 'Pai']]],
-  ],
-};
+const SHOTS = [
+  ['Todos olham para o mesmo lugar, e não está lá ninguém.', 'Um campo com três bonecos: a mãe, o pai e Rui. Olham os três para a direita.'],
+  ['Aparece a avó, de quem não se falava.', 'A avó está agora à direita, no lugar para onde os três olhavam.'],
+  ['A avó tem um lugar, e Rui pode olhar para a frente.', 'Os pais olham para Rui, a avó está ao lado do pai, e Rui olha para a frente.'],
+];
 const PAUSE = 5000;
 
-export function scene() {
-  const field = stage(SCENE, frameBox(SCENE.frames));
-  const caption = el('p', { textContent: SCENE.frames[0][0] });
+/** box já traz a primeira imagem, para aparecer logo. As outras vêm a seguir. */
+export function scene(box) {
+  const view = box.querySelector('.hero-shots');
+  const first = view.querySelector('img');
+  const images = [first, ...SHOTS.slice(1).map((_, i) => el('img', { alt: '', width: first.width, height: first.height, src: first.src.replace('entrada-1', `entrada-${i + 2}`) }))];
+  view.replaceChildren(...images);
+  const caption = el('p');
   let at = 0;
   let timer = 0;
-  const show = (i) => { at = i; field.go(at); caption.textContent = SCENE.frames[at][0]; };
-  const next = () => show((at + 1) % SCENE.frames.length);
+  const show = (i) => {
+    at = i;
+    images.forEach((img, n) => { img.classList.toggle('on', n === at); });
+    const [text, seen] = SHOTS[at];
+    caption.textContent = text;
+    view.setAttribute('aria-label', seen);
+  };
+  const next = () => show((at + 1) % SHOTS.length);
   const toggle = button('', 'ghost', () => (timer ? pause() : play()));
   // Enquanto anda sozinho, a legenda não interrompe quem usa leitor de ecrã.
   function play() {
@@ -31,10 +36,8 @@ export function scene() {
     timer = 0;
     toggle.textContent = 'Ver o movimento';
   }
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    caption.setAttribute('role', 'status');
-    return [field.svg, el('div', { className: 'hero-say' }, caption, button('Imagem seguinte', 'ghost', next))];
-  }
-  play();
-  return [field.svg, el('div', { className: 'hero-say' }, caption, toggle)];
+  show(0);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (calm) caption.setAttribute('role', 'status'); else play();
+  box.append(el('div', { className: 'hero-say' }, caption, calm ? button('Imagem seguinte', 'ghost', next) : toggle));
 }

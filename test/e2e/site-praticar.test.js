@@ -37,8 +37,14 @@ test('praticar no GitHub Pages, no telemóvel', { timeout: 120000 }, async (t) =
   await page.goto(site);
   await page.tap('text=Ler o guia');
   await page.waitForSelector('text=Receber o cliente');
+  assert.equal(await page.getByText('Autorizar').count(), 0, 'o guia da prática não fala de convites');
   await page.tap('.menu >> text=Casos');
   await page.tap('text=Costas com costas');
+  await page.waitForFunction(() => window.__sessao?.field.list().length === 2);
+  await page.evaluate(() => window.__sessao.field.select(window.__sessao.field.list().find((o) => o.label === 'Cliente').id));
+  assert.equal(await page.inputValue('#label'), 'Tiago', 'a figura tem o nome do caso');
+  await page.evaluate(() => window.__sessao.field.select(null));
+  if (await page.isVisible('#hintsOpen')) await page.tap('#hintsOpen');
   await page.tap('.option >> text=O casal não se vê');
   await page.waitForSelector('text=É essa a leitura proposta.');
   for (const id of ['#videos', '#lobby', '.dock [data-media=audio]', '.dock [data-media=video]']) assert.equal(await page.isVisible(id), false, id);

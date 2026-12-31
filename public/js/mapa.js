@@ -14,7 +14,7 @@ const SIZE = { homem: 0.38, menino: 0.3, menina: 0.33, bebe: 0.27, pessoa: 0.38 
 export const MAP_RADIUS = FIELD_RADIUS + 0.55;
 
 /** Miniatura do campo, visto de cima. Com nomes, serve para comparar imagens. */
-export function map(objects, { names = false } = {}) {
+export function map(objects, { names = false, labelOf = (o) => o.label } = {}) {
   const r = MAP_RADIUS;
   const svg = make('svg', { viewBox: `${-r} ${-r} ${2 * r} ${2 * r}`, class: 'map', 'aria-hidden': 'true' });
   svg.append(make('circle', { r, fill: '#2f5552' }));
@@ -35,7 +35,7 @@ export function map(objects, { names = false } = {}) {
       svg.append(make('text', {
         x: Math.max(-2.7, Math.min(2.7, o.x)), y: o.z + (o.z > 3 ? -0.65 : 0.98), 'text-anchor': 'middle', 'font-size': 0.46, 'font-family': 'Alegreya Sans, sans-serif', 'font-weight': 700,
         fill: '#fff', stroke: '#213f3d', 'stroke-width': 0.12, 'paint-order': 'stroke',
-      }, o.label || KINDS[o.kind].name));
+      }, labelOf(o) || KINDS[o.kind].name));
     }
   }
   return svg;

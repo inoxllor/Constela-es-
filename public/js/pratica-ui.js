@@ -2,7 +2,7 @@
 import { fill } from './base.js';
 import { situationBody } from './base-ui.js';
 import { readField } from './leitura.js';
-import { clientName, progress, voices, withName } from './pratica.js';
+import { clientName, named, progress, voices, withName } from './pratica.js';
 
 function node(tag, props = {}, ...children) {
   const n = Object.assign(document.createElement(tag), props);
@@ -137,7 +137,8 @@ export function mountLesson(root, lesson, { onStep, onFinish }) {
  * Um caso. Há três formas de o ler: uma dinâmica proposta (dynamic), várias leituras
  * possíveis (readings) ou uma decisão do terapeuta (decision), à partida ou a meio (after).
  */
-export function mountPractice(root, c, { note = '', onReveal, onFinish }) {
+export function mountPractice(root, plain, { note = '', onReveal, onFinish }) {
+  const c = { ...named(plain, plain), people: plain.people };
   let revealed = false;
   let decided = !c.decision;
   const { said, show } = voiceBox(clientName(c));
@@ -182,7 +183,7 @@ export function mountPractice(root, c, { note = '', onReveal, onFinish }) {
 
   function reveal(right) {
     revealed = true;
-    const s = fill(c.dynamic, NAMES[c.dynamic]);
+    const s = fill(c.dynamic, named(c, NAMES[c.dynamic]));
     const title = heading(s.title);
     step.replaceChildren(
       ...(right ? [node('p', { className: 'right', textContent: 'É essa a leitura proposta.' })] : []),

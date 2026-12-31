@@ -192,8 +192,8 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     const next = await page.evaluate(() => JSON.parse(localStorage.getItem('curso')).exam.items.map((x) => x.id));
     assert.equal(next.filter((id) => seen.has(question(id).text)).length, 0);
 
-    // Guardar o progresso e abri-lo noutro aparelho
-    await page.goto(site);
+    // Guardar o progresso e abri-lo noutro aparelho. A ligação do curso abre a parte recolhida.
+    await page.goto(`${site}#progresso`);
     const [file] = await Promise.all([page.waitForEvent('download'), page.click('#saveProgress')]);
     const path = await file.path();
     await page.evaluate(() => localStorage.clear());

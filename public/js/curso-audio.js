@@ -124,7 +124,7 @@ export function listen(m, signal) {
   const controls = el('div', { className: 'player-bar' }, round('Recuar 15 segundos', BACK, 'skip', () => jump(-15)), play, round('Avançar 30 segundos', AHEAD, 'skip', () => jump(30)), line, time);
   const keep = keeper(src);
   return el('section', { className: 'panel listen noprint' }, el('h2', { textContent: 'Ouvir este módulo' }),
-    el('p', { textContent: `Uma conversa de ${minutes} minutos, feita para ouvir sem olhar para o ecrã. As vozes são geradas por computador.` }), audio, controls, status,
-    el('div', { className: 'actions' }, speed, ...(keep ? [keep] : []), Object.assign(link(src, 'Descarregar o ficheiro', 'plain'), { download: `Constelacoes ${m.id}.mp3` })),
-    transcript(script));
+    el('p', { textContent: `Conversa de ${minutes} minutos, com vozes geradas por computador.` }), audio, controls, status,
+    // Recolhido, para a lição começar mais perto do topo no telemóvel.
+    el('div', { className: 'extras' }, transcript(script), el('details', { className: 'transcript' }, el('summary', { textContent: 'Mais opções' }), el('div', { className: 'actions' }, speed, ...(keep ? [keep] : []), Object.assign(link(src, 'Descarregar o ficheiro', 'plain'), { download: `Constelacoes ${m.id}.mp3` })))));
 }
