@@ -16,7 +16,7 @@ test('os dois colocam, movem, rodam e mudam os representantes', { timeout: 12000
   // O cliente move a mãe com o dedo e o terapeuta vê
   const mae = (await objects(guest)).find((o) => o.label === 'Mãe');
   await guest.waitForTimeout(600);
-  let p = await at(guest, mae.id);
+  const p = await at(guest, mae.id);
   await guest.mouse.move(p.x, p.y);
   await guest.mouse.down();
   await guest.mouse.move(p.x + 50, p.y + 25, { steps: 8 });
@@ -26,7 +26,14 @@ test('os dois colocam, movem, rodam e mudam os representantes', { timeout: 12000
   assert.deepEqual(await objects(host), await objects(guest));
   await shot(guest, 'painel-telemovel');
 
-  // Rodar pelo punho, no telemóvel
+  // Rodar pelo punho, no telemóvel. Ao escolher a figura, o painel abre e o campo encolhe: espera que pare.
+  for (let last, calm = 0, i = 0; calm < 4 && i < 60; i++) {
+    const { x, y } = await at(guest, mae.id);
+    const now = `${Math.round(x)},${Math.round(y)}`;
+    calm = now === last ? calm + 1 : 0;
+    last = now;
+    await guest.waitForTimeout(200);
+  }
   const before = (await objects(guest)).find((o) => o.id === mae.id);
   const grip = await guest.evaluate((id) => {
     const f = window.__sessao.field;

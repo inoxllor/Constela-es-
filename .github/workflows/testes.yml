@@ -1,0 +1,145 @@
+# Corre em cada PR. O job «testes» junta tudo: é esse que se escolhe como obrigatório, se o ramo for protegido.
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: [claude/project-thread-wxlus9]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unidades:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: teste
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - name: Testes unitários
+        if: always()
+        run: npm test
+        env:
+          # Base descartável, só durante esta execução.
+          TEST_DATABASE_URL: postgres://postgres:teste@localhost:5432/postgres
+      - name: Vulnerabilidades conhecidas
+        if: always()
+        run: npm audit --audit-level=high
+
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: mkdir -p capturas
+      # Um ficheiro de cada vez: o campo 3D é desenhado sem placa gráfica e cada sessão abre dois navegadores.
+      - name: Testes no navegador
+        run: node --test --test-concurrency=1 test/e2e/*.test.js
+        env:
+          # As capturas só servem à auditoria visual, que não corre nos PRs.
+          SHOTS: ${{ github.event_name != 'pull_request' && 'capturas' || '' }}
+      - uses: actions/upload-artifact@v7
+        if: always() && github.event_name != 'pull_request'
+        with:
+          name: capturas
+          path: capturas/
+          retention-days: 7
+
+  testes:
+    needs: [unidades, navegador]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          UNIDADES: ${{ needs.unidades.result }}
+          NAVEGADOR: ${{ needs.navegador.result }}
+        run: |
+          echo "Unidades: $UNIDADES · Navegador: $NAVEGADOR"
+          [ "$UNIDADES" = success ] && [ "$NAVEGADOR" = success ]
+
+  # Consultiva. Só em ramos deste repositório, porque os PRs de fora e do Dependabot não recebem segredos.
+  revisao_ia:
+    needs: [unidades, navegador]
+    if: >-
+      always() && github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Recolher os resultados dos testes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELATORIO: ${{ runner.temp }}/ci.txt
+        run: |
+          gh run view "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --json jobs > jobs.json
+          jq -r '.jobs[] | select(.conclusion != "" and .conclusion != null) | "\(.name): \(.conclusion)"' jobs.json > "$RELATORIO"
+          for id in $(jq -r '.jobs[] | select(.conclusion == "failure") | .databaseId' jobs.json); do
+            gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$id/logs" | tail -c 20000 >> "$RELATORIO" || true
+          done
+      - name: Revisão pelo Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMERO: ${{ github.event.pull_request.number }}
+          CI_SHA: ${{ github.event.pull_request.head.sha }}
+          CI_RESULT_FILE: ${{ runner.temp }}/ci.txt
+        run: node scripts/revisao-ia.js
+
+  # Consultiva: o Gemini olha para o campo 3D depois de cada integração. O relatório fica no resumo da execução.
+  auditoria_visual:
+    needs: navegador
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          name: capturas
+          path: capturas
+      - run: node scripts/auditoria-visual.js capturas
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

@@ -165,9 +165,14 @@ O GitHub desliga as tarefas marcadas ao fim de 60 dias sem alterações no repos
 ## Testes
 
 ```
+npm run lint       # análise do código (Biome)
 npm test           # servidor e regras da sessão
-npm run test:e2e   # dois navegadores reais; requer o Playwright instalado
+npm run test:e2e   # dois navegadores reais e acessibilidade; antes, uma vez: npx playwright install chromium
 ```
+
+No GitHub, `testes.yml` corre tudo em cada PR, com uma base Postgres descartável. `lighthouse.yml` mede a versão de prática no telemóvel e só informa.
+
+Com o segredo opcional `GEMINI_API_KEY` (*Settings > Secrets and variables > Actions*), o Gemini comenta cada PR depois dos testes e, depois de cada integração, vê as capturas do campo 3D e escreve no resumo da execução. Só aconselha. Os testes usam apenas nomes inventados.
 
 ## Estrutura
 

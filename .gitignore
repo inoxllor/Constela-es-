@@ -2,3 +2,6 @@ node_modules/
 .env
 *.log
 site-praticar/
+lighthouse-relatorios/
+.lighthouseci/
+capturas/
