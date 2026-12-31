@@ -12,6 +12,8 @@ const MODULES = join(ROOT, 'node_modules');
 const PAGES = { 'praticar.html': 'index.html', 'casos.html': 'casos.html', 'sessao.html': 'sessao.html', 'frases.html': 'frases.html', 'guia.html': 'guia.html', 'curso.html': 'curso.html' };
 const SITE = 'https://inoxllor.github.io/Constela-es-/';
 const SESSIONS = 'https://constelacoes.onrender.com/';
+// Os vídeos de O Lugar de Cada Um, o autor do site.
+const CHANNEL = 'https://www.youtube.com/playlist?list=PLKBg8QlYtCy4';
 // Sem servidor nem chamada: estes módulos não chegam à versão de prática.
 const REPLACED = {
   'site.js': `export const PRACTICE_ONLY = true;
@@ -35,6 +37,7 @@ function head(name, html) {
   const meta = { type: 'website', locale: 'pt_PT', site_name: 'Constelações', url: `${SITE}${PAGES[name] === 'index.html' ? '' : PAGES[name]}`, title, description: text,
     image: `${SITE}img/partilha-pratica.jpg`, 'image:width': 1200, 'image:height': 630, 'image:alt': 'Um campo com quatro representantes de uma família' };
   return `${Object.entries(meta).map(([k, v]) => `<meta property="og:${k}" content="${v}">`).join('\n')}
+<meta name="author" content="O Lugar de Cada Um">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="site.webmanifest">
 <link rel="apple-touch-icon" href="img/icone-180.png">
@@ -85,6 +88,8 @@ function page(name, html) {
   // As páginas podem trazer a apresentação do site das sessões: aqui vale a da prática.
   out = swap(out.replace(/<meta (property="og:|name="twitter:)[^\n]*\n/g, ''), '</head>', head(name, html));
   if (name !== 'sessao.html') {
+    // Aqui as páginas são públicas e podem aparecer nas pesquisas. No site das sessões pedem conta.
+    out = out.replace('<meta name="robots" content="noindex">\n', '');
     if (!/<nav class="menu"/.test(out)) throw new Error(`Sem menu em ${name}`);
     out = out.replace(/<nav class="menu"[\s\S]*?<\/nav>/, menu(name));
   }
@@ -97,7 +102,7 @@ function page(name, html) {
   if (name === 'praticar.html') {
     // Só aqui: no site das sessões, a prática é para terapeutas com conta.
     const go = '<div id="start">';
-    out = swap(out, go, `<p class="free">Gratuito e sem conta.</p>\n      ${go}`);
+    out = swap(out, go, `<p class="free">Gratuito e sem conta. Por <a href="${CHANNEL}" rel="noopener">O Lugar de Cada Um</a>.</p>\n      ${go}`);
     const doors = '  </ul>\n  <section id="tutorial">';
     out = swap(out, doors, `    <li><a href="curso.html#escuta"><strong>Escutar</strong><span>${Object.values(LISTENING).flat().length} frases de clientes, em ${Object.keys(LISTENING).length} temas. Escolha o que respondia e veja porquê.</span></a></li>
 ${doors}`);
