@@ -16,6 +16,10 @@ test('a versão de prática não leva chamada, servidor nem endereços absolutos
   const first = await readFile(join(dir, 'curso.html'), 'utf8');
   assert.match(first, /og:image" content="https:\/\/inoxllor.github.io\/Constela-es-\/img\/partilha-pratica.jpg/);
   assert.doesNotMatch(await readFile(join(dir, 'sessao.html'), 'utf8'), /partilha-sessoes/);
+  // As páginas públicas podem aparecer nas pesquisas; o campo e a página de erro não
+  for (const f of ['index.html', 'curso.html', 'casos.html', 'frases.html', 'guia.html']) assert.doesNotMatch(await readFile(join(dir, f), 'utf8'), /noindex/, f);
+  for (const f of ['sessao.html', '404.html']) assert.match(await readFile(join(dir, f), 'utf8'), /noindex/, f);
+  assert.match(await readFile(join(dir, 'index.html'), 'utf8'), /Por <a href="[^"]+" rel="noopener">O Lugar de Cada Um<\/a>/);
   const scripts = await readdir(join(dir, 'js'));
   assert.ok(scripts.includes('casos.js') && !scripts.includes('painel.js'));
   for (const f of [...scripts.map((f) => `js/${f}`), 'css/base.css']) {
