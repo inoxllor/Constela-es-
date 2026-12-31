@@ -16,7 +16,7 @@
     "test:e2e": "node --test test/e2e/*.test.js"
   },
   "dependencies": {
-    "@fontsource/alegreya": "^5.3.1",
+    "@fontsource/alegreya": "^6.0.1",
     "@fontsource/alegreya-sans": "^6.0.1",
     "pg": "^8.23.1",
     "three": "^0.188.0",
