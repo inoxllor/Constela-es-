@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { isDeepStrictEqual } from 'node:util';
 import { startSession } from './apoio.js';
 
 test('expulsar, pausar, exportar, importar e continuar', { timeout: 120000 }, async (t) => {
@@ -11,7 +12,14 @@ test('expulsar, pausar, exportar, importar e continuar', { timeout: 120000 }, as
   await host.keyboard.press('Escape');
   await put(host, 'Pai', 800, 380, 90, -30);
   await host.keyboard.press('Escape');
-  const saved = await objects(host);
+  // O servidor arredonda as posições: só depois de os dois terem o mesmo é que se guarda para comparar.
+  let saved;
+  for (let i = 0; i < 50; i++) {
+    saved = await objects(guest);
+    if (saved.length === 2 && isDeepStrictEqual(saved, await objects(host))) break;
+    await host.waitForTimeout(100);
+  }
+  assert.deepEqual(await objects(host), saved);
 
   // Expulsar: sai logo e, para voltar, tem de pedir
   await host.click('#more');
