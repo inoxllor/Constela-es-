@@ -31,10 +31,14 @@ test('rede que cai sem avisar', { timeout: 120000 }, async (t) => {
   dead = true;
   const since = Date.now();
   await put(guest, 'Pai', 150, 450);
+  // O aviso ao terapeuta dura poucos segundos e pode sair antes de o cliente saber: espera-se pelos dois ao mesmo tempo.
+  const left = host.waitForSelector('text=Ana saiu da sessão', { timeout: 40000 });
+  left.catch(() => {});
   await guest.waitForSelector('#offline:not([hidden])', { timeout: 20000 });
   const seen = Date.now() - since;
-  assert.ok(seen < 16000, `o cliente soube em ${seen} ms`);
-  await host.waitForSelector('text=Ana saiu da sessão', { timeout: 20000 });
+  // No pior caso, 4 s até ao próximo sinal e 12 s até se notar o silêncio (net.js). O resto é folga para máquinas lentas.
+  assert.ok(seen < 18000, `o cliente soube em ${seen} ms`);
+  await left;
   assert.equal(await guest.isDisabled('#add'), true);
   dead = false;
   await guest.waitForSelector('text=O que moveu sem rede não chegou', { timeout: 25000 });
