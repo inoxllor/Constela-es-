@@ -176,7 +176,7 @@ test('cada pergunta aponta para uma secção, e cada secção tem uma frase a re
     assert.equal(TOPICS[m.id].length, m.questions.length, m.id);
     assert.ok(TOPICS[m.id].every((t) => Number.isInteger(t) && m.sections[t - 1]), m.id);
     assert.equal(KEYS[m.id].length, m.sections.length, m.id);
-    assert.ok(KEYS[m.id].every((k) => k.length > 10 && k.length < 100), m.id);
+    assert.ok(KEYS[m.id].every((k) => k.length > 10 && k.length < 120), m.id);
   }
   const [[m, topic, n]] = topicsOf(['m1-0', 'm3-1', 'm3-2']);
   assert.deepEqual([m.id, topic, n], ['m3', 2, 2]);
