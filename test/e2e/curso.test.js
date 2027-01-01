@@ -35,6 +35,12 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
       await fits();
       assert.doesNotMatch(await page.innerText('main'), /\*|undefined|\[object/);
     }
+    // Cada estudo citado tem a referência logo a seguir, com a ligação para o artigo
+    await page.goto(`${site}curso.html#m10/5`);
+    await page.waitForSelector('.study >> text=Family Process, 60(2), 409–423');
+    assert.deepEqual(await page.locator('.study a').evaluateAll((list) => list.map((a) => new URL(a.href).host)), ['pure.rug.nl', 'pubmed.ncbi.nlm.nih.gov']);
+    await fits();
+    await shot(`curso-estudos-${device}`);
     await page.goto(`${site}curso.html#m3`);
     await heading('As ordens do amor');
     await shot(`curso-modulo-${device}`);

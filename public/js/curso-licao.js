@@ -1,5 +1,6 @@
 // As peças de uma lição: texto, frases a dizer, avisos, passos e exemplos com imagens.
 import { bullets, button, el, rich } from './curso-dom.js';
+import { reference } from './curso-estudos.js';
 import { frameBox, legend, picture } from './curso-imagem.js';
 import { stage } from './curso-movimento.js';
 
@@ -34,13 +35,14 @@ export function hear([said, ...answers], onAnswer = () => {}) {
   return box;
 }
 
-/** Blocos de uma secção: texto, { list }, { steps }, { avoid }, { say }, { hear } e { care }. */
+/** Blocos de uma secção: texto, { list }, { steps }, { avoid }, { say }, { hear }, { study } e { care }. */
 export function block(b, explain, onHear) {
   if (typeof b === 'string') return el('p', {}, ...rich(b, explain));
   if (b.steps) return items(b.steps, 'steps', 'ol');
   if (b.avoid) return items(b.avoid, 'avoid');
   if (b.say) return items(b.say, 'say');
   if (b.hear) return hear(b.hear, onHear);
+  if (b.study) return reference(b.study);
   if (b.care) return el('div', { className: 'care' }, el('strong', { textContent: 'Atenção' }), el('p', {}, ...rich(b.care)));
   return bullets(b.list, explain);
 }
