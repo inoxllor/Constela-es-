@@ -15,7 +15,10 @@ export const VIDEOS = {
     ['h47RlcBZYII', 'Quando os filhos cuidam dos pais', '2 min 2 s'],
     ['WygpPsOMraQ', 'Mãe e filha: o movimento interrompido', '1 min 56 s'],
   ],
-  m6: [['gXZjQuOUE3M', 'Casal distante: quando já não olham um para o outro', '1 min 52 s']],
+  m6: [
+    ['gXZjQuOUE3M', 'Casal distante: quando já não olham um para o outro', '1 min 52 s'],
+    ['xovztpSmEeY', 'Ex, enteada e novo casal: quem veio antes?', '1 min 40 s'],
+  ],
   m7: [UNCLE],
   m10: [['A1jYIU0Ls_8', 'Constelação familiar funciona?', '1 min 50 s']],
 };
