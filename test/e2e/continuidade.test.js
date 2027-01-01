@@ -33,7 +33,8 @@ test('rede que cai sem avisar', { timeout: 120000 }, async (t) => {
   await put(guest, 'Pai', 150, 450);
   await guest.waitForSelector('#offline:not([hidden])', { timeout: 20000 });
   const seen = Date.now() - since;
-  assert.ok(seen < 16000, `o cliente soube em ${seen} ms`);
+  // No pior caso, 4 s até ao próximo sinal e 12 s até se notar o silêncio (net.js). O resto é folga para máquinas lentas.
+  assert.ok(seen < 18000, `o cliente soube em ${seen} ms`);
   await host.waitForSelector('text=Ana saiu da sessão', { timeout: 20000 });
   assert.equal(await guest.isDisabled('#add'), true);
   dead = false;
