@@ -1,5 +1,6 @@
 // Glossário e fichas para imprimir.
 import { bullets, button, el, link, rich } from './curso-dom.js';
+import { reference } from './curso-estudos.js';
 import FICHAS from './curso-fichas.js';
 import { thumb } from './curso-imagem.js';
 import TERMS from './curso-glossario.js';
@@ -55,6 +56,7 @@ const lines = (label, n) => el('div', { className: 'lines' }, ...(label ? [el('p
 function block(b) {
   if (typeof b === 'string') return el('p', {}, ...rich(b));
   if (b.list) return bullets(b.list);
+  if (b.study) return reference(b.study);
   if (b.note) return el('p', { className: 'own-note', textContent: b.note });
   if (b.check) return el('ul', { className: 'checks' }, ...b.check.map((t) => el('li', { textContent: t })));
   if (b.lines) return lines(...b.lines);

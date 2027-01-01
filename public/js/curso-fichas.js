@@ -1,4 +1,4 @@
-// Fichas para imprimir. when diz em que momento servem: Antes, Durante ou Depois da sessão. art é a imagem do campo que a ilustra. Blocos: texto, { list }, { check }, { lines: [pergunta, linhas] }, { table: [colunas, linhas ou textos da primeira coluna] }, { draw }.
+// Fichas para imprimir. when diz em que momento servem: Antes, Durante ou Depois da sessão. art é a imagem do campo que a ilustra. Blocos: texto, { list }, { check }, { lines: [pergunta, linhas] }, { table: [colunas, linhas ou textos da primeira coluna] }, { draw }, { study }.
 export default [
   { id: 'genograma', art: [['Avó', 'mulher', -1, -1.2, 0], ['Avô', 'homem', 1, -1.2, 0], ['Mãe', 'mulher', 0, 0, 0], ['Cliente', 'mulher', 0, 1.2, 0]], when: 'Antes', title: 'Genograma', line: 'Três gerações, com os símbolos e um espaço para desenhar.', parts: [
     ['Símbolos', [{ draw: 'simbolos' }]],
@@ -27,7 +27,7 @@ export default [
     ['', ['Use iniciais ou um código em vez do nome. Guarde esta folha em lugar fechado.']],
   ] },
   { id: 'consentimento', art: [['Terapeuta', 'pessoa', -1, 0, 90], ['Cliente', 'mulher', 1, 0, 270]], when: 'Antes', title: 'Consentimento informado', line: 'Um modelo para adaptar e ler com o cliente.', parts: [
-    ['O que vai acontecer', ['A constelação familiar é um trabalho de observação com representantes ou figuras. Não é um ato médico nem psicológico, e não substitui tratamentos. Os estudos sobre o método são poucos e não garantem resultados.', 'Podem surgir emoções fortes durante a sessão e nos dias seguintes.']],
+    ['O que vai acontecer', ['A constelação familiar é um trabalho de observação com representantes ou figuras. Não é um ato médico nem psicológico, e não substitui tratamentos. Os estudos sobre o método são poucos e não garantem resultados.', { study: 'revisao' }, 'Podem surgir emoções fortes durante a sessão e nos dias seguintes.']],
     ['Compreendi que', [{ check: ['posso parar a qualquer momento, sem explicar;', 'não devo alterar medicação nem tratamentos por causa da sessão;', 'nenhum encontro fica gravado sem a minha autorização escrita;', 'o que se passa aqui é confidencial, exceto perante perigo grave para alguém ou obrigação legal;', 'posso pedir para ver, corrigir ou apagar os meus dados.'] }]],
     ['Dados úteis', [{ lines: ['Acompanhamento de saúde atual, se quiser indicar', 1] }, { lines: ['Contacto de uma pessoa próxima', 1] }, { lines: ['Preço e duração combinados', 1] }]],
     ['Assinaturas', [{ table: [['Cliente', 'Quem conduz', 'Data'], 1] }, 'Modelo para estudo. Antes de o usar com clientes, peça a um jurista que o adapte à sua atividade.']],

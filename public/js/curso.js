@@ -1,4 +1,5 @@
 // Curso de introdução: lista de módulos, lição, quiz e teste final, numa só página.
+import { ASKED, reference } from './curso-estudos.js';
 import { CASES } from './casos.js';
 import { lessonById } from './licoes.js';
 import { ALL, EXTRAS, label, MODULES } from './curso-modulos.js';
@@ -233,6 +234,8 @@ function choices(item, chosen, onChoose) {
   }
   return set;
 }
+/** A referência do estudo de que a pergunta fala, se falar de algum. */
+const cited = (id) => (ASKED[id] ? [reference(ASKED[id])] : []);
 const progress = (value, max, label) => {
   const bar = el('progress', { className: 'bar', value, max });
   bar.setAttribute('aria-label', label);
@@ -258,7 +261,7 @@ function oneByOne(box, items, answers, onAnswer, onEnd) {
         else if (input.checked) label.classList.add('wrong');
       }
       feedback.append(el('strong', { textContent: chosen === 0 ? 'Certo.' : `A resposta certa é: ${question(item.id).options[0]}` }),
-        el('p', { textContent: question(item.id).why }));
+        el('p', { textContent: question(item.id).why }), ...cited(item.id));
       const go = button(at + 1 < items.length ? 'Pergunta seguinte' : 'Ver o resultado', 'primary', () => {
         at += 1;
         if (at < items.length) step(); else onEnd();
@@ -361,7 +364,7 @@ function review(wrong, withModule = false) {
     const m = ALL.find((x) => x.id === q.module);
     return el('li', {}, el('strong', { textContent: q.text }),
       el('p', { textContent: chosen === null ? 'Ficou sem resposta.' : `Respondeu: ${q.options[chosen]}` }),
-      el('p', { textContent: `Certa: ${q.options[0]}` }), el('p', { className: 'help', textContent: q.why }),
+      el('p', { textContent: `Certa: ${q.options[0]}` }), el('p', { className: 'help', textContent: q.why }), ...cited(id),
       ...(withModule ? [el('p', {}, link(`#${q.module}/${q.topic}`, `Reler: ${label(m)}, ${m.sections[q.topic - 1][0]}`))] : []));
   }));
 }

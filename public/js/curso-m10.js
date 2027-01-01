@@ -1,4 +1,6 @@
 // Módulo do curso. Em cada pergunta: enunciado, resposta certa, três erradas, explicação.
+import { STUDIES } from './curso-estudos.js';
+
 export default {
   id: 'm10',
   title: 'Ética, limites e evidência',
@@ -52,7 +54,9 @@ export default {
     ]],
     ['O que diz a investigação', [
       'Uma revisão de 2021, publicada na revista *Family Process*, encontrou doze estudos, com 568 participantes. Nove mostraram melhorias. Os autores escrevem que a quantidade e a qualidade da evidência são baixas. Nos estudos que procuraram efeitos negativos, alguns relataram-nos em 5 a 8% das pessoas.',
+      { study: 'revisao' },
       'Um ensaio aleatorizado alemão de 2013, com 208 adultos da população geral, encontrou melhorias aos quatro meses, em comparação com uma lista de espera. Uma lista de espera não permite saber se o efeito se deve à constelação ou à atenção e ao grupo.',
+      { study: 'ensaio' },
       'Uma forma honesta de o dizer:',
       { say: ['“Há estudos com resultados animadores, mas são poucos. Não está provado que funcione melhor do que outras abordagens, nem que trate doenças.”'] },
     ]],
@@ -149,8 +153,8 @@ export default {
   practice: ['trabalho'],
   reflect: 'Escreva, em cinco frases, o que diria a um novo cliente antes da primeira sessão. Inclua um limite e uma dúvida honesta.',
   sources: [
-    ['Konkolÿ Thege e outros, revisão sistemática, Family Process, 2021 (em inglês)', 'https://pure.rug.nl/ws/portalfiles/portal/177231226/famp.12636.pdf'],
-    ['Weinhold e outros, ensaio aleatorizado, 2013 (em inglês)', 'https://pubmed.ncbi.nlm.nih.gov/24251855/'],
+    [STUDIES.revisao.text, STUDIES.revisao.url],
+    [STUDIES.ensaio.text, STUDIES.ensaio.url],
     ['Alerta da Ordem dos Psicólogos, Diário de Notícias, 2022', 'https://www.dn.pt/sociedade/constelacoes-familiares-ordem-dos-psicologos-alerta-para-riscos-15353193.html'],
     ['Conselho Federal de Psicologia, Nota Técnica 1/2023', 'https://site.cfp.org.br/em-nota-tecnica-sistema-conselhos-destaca-incompatibilidades-no-uso-da-constelacao-familiar-como-pratica-da-psicologia/'],
     ['Código de ética da ISCA (em inglês)', 'https://isca-network.org/about/code-of-ethics/'],

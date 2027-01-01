@@ -26,7 +26,8 @@
 .modules, .review, .scores { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
 .module { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0 1rem; height: 100%; align-items: start; padding: 0.75rem; border-radius: 16px; background: var(--paper); color: inherit; text-decoration: none; transition: background 0.15s; }
 .module:hover { background: #fff; }
-.module .help { font-variant-numeric: lining-nums; }
+.study { overflow-wrap: anywhere; }
+.module .help, .study { font-variant-numeric: lining-nums; }
 #course .modules h2 { margin: 0.125rem 0 0.25rem; font-size: 1.375rem; }
 .modules .done { color: var(--felt); font-weight: 700; }
 .modules .done::before { content: '✓ '; }

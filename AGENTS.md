@@ -15,6 +15,7 @@ O ramo principal chama-se `claude/project-thread-wxlus9`. Não há `main`.
 - Mudou o texto do consentimento em `public/sessao.html`: mudar também `CONSENT` em `public/js/shared.js`.
 - Página ou módulo novo na versão de prática: confirmar que `scripts/site-praticar.js` o inclui e que não chama o servidor.
 - Curso: em cada pergunta, a primeira resposta é a certa. Mudou um guião em `audio/`: o áudio tem de ser gerado de novo.
+- Estudo citado leva sempre a referência completa e a ligação para o artigo, junto ao texto: `{ study }`, com os dados em `public/js/curso-estudos.js`. Confirmar a referência na fonte.
 - Os textos do curso, dos casos e das frases são próprios: não copiar de livros nem de outros sites.
 - Nunca escrever chaves ou códigos no repositório. `acesso.json` guarda só a impressão do código.
 - Funcionalidade nova leva teste: `test/unit` para regras, `test/e2e` para o que se vê.

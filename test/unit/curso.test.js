@@ -13,6 +13,7 @@ import { lessonById } from '../../public/js/licoes.js';
 import FICHAS from '../../public/js/curso-fichas.js';
 import TERMS from '../../public/js/curso-glossario.js';
 import { describe, readFrame } from '../../public/js/curso-imagem.js';
+import { ASKED, STUDIES } from '../../public/js/curso-estudos.js';
 import { minutes } from '../../public/js/curso-licao.js';
 import { between, turn } from '../../public/js/curso-movimento.js';
 import { split } from '../../public/js/curso-termos.js';
@@ -101,7 +102,7 @@ test('exemplos: cada olhar tem destino e as figuras não se sobrepõem', () => {
 });
 
 test('cada exemplo aparece numa secção e cada módulo tem capa e tempo de leitura', () => {
-  const kinds = ['list', 'steps', 'avoid', 'say', 'hear', 'care'];
+  const kinds = ['list', 'steps', 'avoid', 'say', 'hear', 'care', 'study'];
   for (const m of ALL) {
     const titles = m.sections.map(([title]) => title);
     assert.equal(new Set(titles).size, titles.length, m.id);
@@ -113,6 +114,21 @@ test('cada exemplo aparece numa secção e cada módulo tem capa e tempo de leit
       assert.ok(typeof b === 'string' || (Object.keys(b).length === 1 && kinds.includes(Object.keys(b)[0])), `${m.id}: ${title}`);
     }
   }
+});
+
+test('quem fala de um estudo mostra a referência a seguir', () => {
+  const speaks = (b) => typeof b === 'string' && /\bestudos?,|ensaio aleatorizado|Os estudos sobre o método/i.test(b);
+  let found = 0;
+  const groups = [...ALL.flatMap((m) => m.sections), ...FICHAS.flatMap((f) => f.parts)];
+  for (const [title, blocks] of groups) for (const [i, b] of blocks.entries()) {
+    if (speaks(b)) { found += 1; assert.ok(STUDIES[blocks[i + 1]?.study], `${title}: falta a referência`); }
+    if (b.study) assert.ok(STUDIES[b.study], `${title}: ${b.study}`);
+  }
+  assert.equal(found, 3);
+  for (const s of Object.values(STUDIES)) assert.ok(/\(\d{4}\)/.test(s.text) && s.url.startsWith('https://') && s.open, s.text);
+  // Uma pergunta que se refere a um estudo concreto também a mostra, e as posições não podem trocar.
+  for (const q of BANK) if (/revisão de 2021|dessa revisão|nessa revisão|ensaio alemão|lista de espera\?|estudos animadores/i.test(`${q.text} ${q.options[0]}`)) assert.ok(STUDIES[ASKED[q.id]], q.text);
+  for (const id of Object.keys(ASKED)) assert.match(`${question(id).text} ${question(id).options[0]}`, /revisão|ensaio|espera|estudos/);
 });
 
 test('movimento: roda pelo lado mais curto, e quem entra aparece no seu lugar', () => {
