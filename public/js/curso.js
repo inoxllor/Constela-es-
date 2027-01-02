@@ -5,6 +5,7 @@ import { lessonById } from './licoes.js';
 import { ALL, EXTRAS, label, MODULES } from './curso-modulos.js';
 import { glossary, sheets } from './curso-apoio.js';
 import { listen } from './curso-audio.js';
+import { certificate } from './curso-certificado.js';
 import { bullets, button, el, link } from './curso-dom.js';
 import { frameBox, thumb } from './curso-imagem.js';
 import { explainer } from './curso-termos.js';
@@ -14,7 +15,7 @@ import { block, example, minutes } from './curso-licao.js';
 import { stage } from './curso-movimento.js';
 import { nextStep, stepsOf } from './curso-percurso.js';
 import { countSeen, keepQuiz, noteReview, noteWrong, read, save, saveHeard, saveNote, saveQuiz } from './curso-progresso.js';
-import { drawExam, drawQuiz, drawReview, dueReview, EXAM_BANK, EXAM_SIZE, grade, isPass, PASS, question, QUIZ_SIZE, topicsOf, validPaper } from './curso-prova.js';
+import { bestPass, drawExam, drawQuiz, drawReview, dueReview, EXAM_BANK, EXAM_SIZE, grade, isPass, PASS, question, QUIZ_SIZE, topicsOf, validPaper } from './curso-prova.js';
 import { allVideos, moduleVideos } from './curso-videos.js';
 import { PATHS } from './site.js';
 import { practice } from './store.js';
@@ -124,9 +125,10 @@ function home() {
       el('ul', { className: 'modules' }, ...EXTRAS.map(card))),
     el('div', { className: 'pair' },
       el('section', { className: 'panel' }, el('h2', { textContent: 'Teste final' }),
-        el('p', { textContent: `${EXAM_SIZE} perguntas sorteadas de uma base de ${EXAM_BANK.length}, repartidas por todos os módulos. Cada teste é diferente. Passa com ${needed(EXAM_SIZE)} respostas certas.` }),
+        el('p', { textContent: `${EXAM_SIZE} perguntas sorteadas de uma base de ${EXAM_BANK.length}, repartidas por todos os módulos. Cada teste é diferente. Passa com ${needed(EXAM_SIZE)} respostas certas e recebe um certificado de participação.` }),
         ...(last ? [el('p', { className: 'help', textContent: `Último resultado: ${last.right} em ${last.total}, a ${new Date(last.at).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}.` })] : []),
-        link('#teste', exam ? 'Continuar o teste' : 'Ir para o teste final', 'primary')),
+        el('div', { className: 'actions' }, link('#teste', exam ? 'Continuar o teste' : 'Ir para o teste final', 'primary'),
+          ...(bestPass(results) ? [link('#certificado', 'Ver o certificado', 'plain')] : []))),
       el('section', { className: 'panel' }, el('h2', { textContent: 'Avaliação da prática' }),
         el('p', { textContent: 'Saber responder não é saber conduzir. Faça três estudos no campo virtual e peça um comentário a quem o acompanha.' }),
         link('#pratica', 'Ver como se faz', 'primary')),
@@ -377,13 +379,14 @@ function examIntro() {
   });
   return show('Teste final',
     el('section', { className: 'panel' },
-      el('p', { textContent: `${EXAM_SIZE} perguntas, quatro respostas possíveis, uma certa. Passa com ${needed(EXAM_SIZE)} certas.` }),
+      el('p', { textContent: `${EXAM_SIZE} perguntas, quatro respostas possíveis, uma certa. Passa com ${needed(EXAM_SIZE)} certas e recebe um certificado de participação.` }),
       bullets(['Pode saltar perguntas, voltar atrás e mudar respostas até entregar.', 'Se fechar a página, continua onde ficou, neste navegador.', 'As correções aparecem no fim. Se repetir, o sorteio muda.']),
       el('p', { className: 'help', textContent: 'Aconselha-se a passar primeiro em todos os quizzes.' }), start),
     ...(results.length ? [el('section', {}, el('h2', { textContent: 'Resultados anteriores' }),
       el('ul', { className: 'scores' }, ...results.slice(-5).reverse().map((r) => el('li', {},
         el('span', { textContent: new Date(r.at).toLocaleString('pt-PT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }),
-        el('span', { textContent: `${r.right} em ${r.total}${isPass(r.right, r.total) ? ', passou' : ''}` })))))] : []));
+        el('span', { textContent: `${r.right} em ${r.total}${isPass(r.right, r.total) ? ', passou' : ''}` }))))),
+      ...(bestPass(results) ? [el('p', {}, link('#certificado', 'Ver o certificado'))] : [])] : []));
 }
 
 function exam() {
@@ -450,7 +453,7 @@ function result(r) {
   return show(r.pass ? 'Passou no teste final' : 'Ainda não passou no teste',
     el('section', { className: 'panel' }, el('p', { className: 'big', textContent: `${r.right} em ${r.total}` }),
       el('p', { textContent: r.pass ? 'Parabéns. Veja em baixo o que convém rever antes de praticar com pessoas.' : `São precisas ${needed(r.total)} certas. Reveja os módulos com menos respostas certas e tente de novo.` }),
-      el('div', { className: 'actions' }, link('#', 'Voltar aos módulos', 'primary'), button('Fazer outro teste', 'plain', route))),
+      el('div', { className: 'actions' }, ...(r.pass ? [link('#certificado', 'Obter o certificado', 'primary')] : []), link('#', 'Voltar aos módulos', r.pass ? 'plain' : 'primary'), button('Fazer outro teste', 'plain', route))),
     ...(r.wrong.length ? [el('section', { className: 'panel' }, weakest(r.wrong.map((w) => w.id), 'Temas mais fracos', 5), el('p', { className: 'help', textContent: LATER }))] : []),
     el('section', {}, el('h2', { textContent: 'Por módulo' }),
       el('ul', { className: 'scores' }, ...Object.entries(r.byModule).filter(([, s]) => s.total).map(([id, s]) => el('li', {}, link(`#${id}`, name(id)), el('span', { textContent: `${s.right} em ${s.total}` }))))),
@@ -489,6 +492,7 @@ function route() {
   const m = ALL.find((x) => x.id === id);
   if (id === 'pratica') return practiceReview();
   if (id === 'teste') return exam();
+  if (id === 'certificado') return certificate(show);
   if (id === 'rever') return again();
   if (id === 'escuta') return listening(part, show);
   if (id === 'glossario') return glossary(ALL, show);

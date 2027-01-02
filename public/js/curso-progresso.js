@@ -14,7 +14,7 @@ function split(saved) {
   return { ...saved, quiz, audio, parts: 2 };
 }
 
-const EMPTY = { parts: 2, place: null, quiz: {}, seenQuiz: {}, seenExam: {}, exam: null, results: [], open: {}, notes: {}, audio: {}, review: {}, heard: {} };
+const EMPTY = { parts: 2, place: null, quiz: {}, seenQuiz: {}, seenExam: {}, exam: null, results: [], open: {}, notes: {}, audio: {}, review: {}, heard: {}, name: '' };
 let memory = null;
 
 export function read() {
