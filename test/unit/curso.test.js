@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CASES } from '../../public/js/casos.js';
 import { ALL, EXTRAS, MODULES } from '../../public/js/curso-modulos.js';
-import { BANK, drawExam, drawQuiz, drawReview, dueReview, EXAM_SIZE, grade, question, QUIZ_SIZE, topicsOf, validPaper } from '../../public/js/curso-prova.js';
+import { PROGRAMME } from '../../public/js/curso-certificado.js';
+import { BANK, bestPass, drawExam, drawQuiz, drawReview, dueReview, EXAM_SIZE, grade, mark, question, QUIZ_SIZE, topicsOf, validPaper } from '../../public/js/curso-prova.js';
 import { THEMES } from '../../public/js/casos.js';
 import KEYS from '../../public/js/curso-destaques.js';
 import { LISTENING } from '../../public/js/curso-escuta-frases.js';
@@ -244,4 +245,12 @@ test('os vídeos apontam para módulos que existem', async () => {
     assert.ok(ALL.some((m) => m.id === id), id);
     for (const [video] of list) assert.match(video, /^[\w-]{11}$/);
   }
+});
+
+test('certificado: só com o teste final passado, com a melhor nota', () => {
+  assert.equal(bestPass([]), undefined);
+  assert.equal(bestPass([{ at: 1, right: 34, total: 50 }, { at: 2, right: 1, total: 1 }]), undefined);
+  assert.equal(bestPass([{ at: 1, right: 35, total: 50 }, { at: 2, right: 42, total: 50 }, { at: 3, right: 42, total: 50 }, { at: 4, right: 20, total: 50 }]).at, 2);
+  assert.deepEqual([35, 42, 50].map((right) => mark({ right, total: 50 })), ['14', '16,8', '20']);
+  assert.deepEqual(Object.keys(PROGRAMME), MODULES.map((m) => m.id));
 });

@@ -166,6 +166,31 @@
 .draw-campos svg { width: 100%; max-width: 17rem; stroke-width: 0.8; }
 .draw-folha { height: 24rem; border: 1px solid #7f938c; border-radius: 10px; }
 
+.cert { container-type: inline-size; display: grid; gap: 1rem; padding: clamp(1.25rem, 6vw, 3.5rem); background: #fff; font-variant-numeric: lining-nums; overflow-wrap: anywhere; }
+.cert header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+#course .cert h2 { max-width: 8em; margin: 0; font-size: clamp(1.625rem, 6vw, 2.375rem); }
+.cert-circle { width: clamp(6rem, 24vw, 10.5rem); height: auto; margin: -0.75rem -0.5rem 0 0; fill: #fff; stroke: var(--felt); stroke-width: 0.3; }
+.cert-circle .ring { fill: none; stroke: #b9c6bd; stroke-width: 0.25; stroke-dasharray: 1.2 1.6; }
+.cert-circle .student { fill: var(--candle); stroke: var(--ink); }
+.cert-circle .outer { fill: #fff; }
+.cert-name { font: 500 clamp(1.625rem, 6vw, 2.125rem)/1.1 'Alegreya', serif; text-wrap: balance; }
+.cert-name.missing { color: var(--soft); }
+.cert-facts { display: grid; gap: 0.75rem; margin: 0.5rem 0; padding: 0.75rem 0; border-block: 2px solid var(--felt); }
+.cert-facts dt, .cert-list span, .cert footer p { color: var(--soft); }
+.cert-facts dd { margin: 0; font-weight: 700; }
+.cert-list { list-style: none; counter-reset: programme; margin: 0; padding: 0; }
+.cert-list li { counter-increment: programme; display: grid; grid-template-columns: 2rem 1fr; padding: 0.5rem 0; border-bottom: 1px solid var(--line); line-height: 1.3; }
+.cert-list li::before { content: counter(programme); color: var(--soft); }
+.cert-list strong { font-weight: 500; }
+.cert-list span { grid-column: 2; }
+.cert footer { margin-top: 1.5rem; }
+.cert footer p { font-size: 1rem; line-height: 1.35; }
+@container (min-width: 32rem) {
+  .cert-facts { grid-template-columns: repeat(3, 1fr); }
+  .cert-list li { grid-template-columns: 2rem 1.25fr 1fr; }
+  .cert-list span { grid-column: auto; }
+}
+
 @media (max-width: 40rem) { .subnav { justify-content: space-between; gap: 0; } .subnav a { margin: 0; padding-inline: 0; } }
 @media (max-width: 359px) { .module { grid-template-columns: 4.5rem 1fr; gap: 0 0.75rem; } }
 @media (min-width: 800px) {
@@ -208,4 +233,11 @@
   .sheet h1 { font-size: 1.75rem; }
   #course.sheet h2 { font-size: 1.25rem; margin-top: 0.375rem; }
   #course.sheet section { gap: 0.375rem; }
+  .cert { min-height: 267mm; grid-template-rows: repeat(6, auto) 1fr; padding: 4mm; }
+  #course .cert h2 { font-size: 28pt; }
+  .cert-name { font-size: 25pt; }
+  .cert-circle { width: 44mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .cert-list li { padding: 2.2mm 0; }
+  .cert footer { align-self: end; margin-top: 0; }
+  .cert footer p { font-size: 9.5pt; }
 }

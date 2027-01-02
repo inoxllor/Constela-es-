@@ -191,8 +191,33 @@ for (const [device, options] of [['telemovel', PHONE], ['computador', DESKTOP]])
     await fits();
     await shot(`curso-resultado-${device}`);
 
+    // Certificado: pede o nome, mostra a nota e cabe numa folha
+    await page.evaluate(() => { window.print = () => { window.printed = true; }; });
+    await page.click('text=Obter o certificado');
+    await heading('O seu certificado');
+    await page.click('text=Imprimir ou guardar em PDF');
+    await page.waitForSelector('text=Escreva primeiro o nome.');
+    assert.equal(await page.evaluate(() => window.printed), undefined);
+    await page.fill('#certName', 'Inês Marques Teixeira');
+    await page.click('text=Imprimir ou guardar em PDF');
+    assert.equal(await page.evaluate(() => window.printed), true);
+    assert.equal(await page.innerText('.cert-name'), 'Inês Marques Teixeira');
+    await page.waitForSelector('.cert >> text=16 valores em 20');
+    assert.equal(await page.locator('.cert-list li').count(), 11);
+    await fits();
+    await shot(`curso-certificado-${device}`);
+    for (const name of ['Maria da Conceição de Vasconcelos e Albuquerque Bettencourt de Mendonça Figueira', 'Inês Marques Teixeira']) {
+      await page.fill('#certName', name);
+      const pdf = await page.pdf({ preferCSSPageSize: true, ...(process.env.SHOTS && { path: `${process.env.SHOTS}/certificado-${device}.pdf` }) });
+      assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g).length, 1, 'o certificado não cabe numa folha');
+    }
+    await page.goBack();
+    await heading('Teste final');
+    await page.click('text=Ver o certificado');
+    assert.equal(await page.inputValue('#certName'), 'Inês Marques Teixeira');
+    await page.goBack();
+
     // Repetir: o sorteio traz perguntas que ainda não saíram
-    await page.click('text=Fazer outro teste');
     await page.waitForSelector('text=Resultados anteriores');
     await page.click('text=Começar o teste');
     const next = await page.evaluate(() => JSON.parse(localStorage.getItem('curso')).exam.items.map((x) => x.id));

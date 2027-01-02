@@ -74,6 +74,12 @@ export function grade(items, answers) {
   return { right, total: items.length, pass: isPass(right, items.length), byModule, wrong };
 }
 
+/** O melhor teste final em que passou; entre iguais, o primeiro. Sem nenhum, undefined. */
+export const bestPass = (results) => results.filter((r) => r.total === EXAM_SIZE && isPass(r.right, r.total))
+  .reduce((best, r) => (!best || r.right > best.right ? r : best), undefined);
+/** A nota de 0 a 20, como se escreve em português: "16,8". */
+export const mark = ({ right, total }) => ((right * 20) / total).toLocaleString('pt-PT', { maximumFractionDigits: 1 });
+
 /** Uma prova guardada só serve se todas as perguntas ainda existirem. */
 export const validPaper = (items) => Array.isArray(items) && items.length > 0
   && items.every((x) => byId.has(x?.id) && Array.isArray(x.order) && [...x.order].sort().join() === '0,1,2,3');
