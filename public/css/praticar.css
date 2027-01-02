@@ -46,6 +46,7 @@ main section > h2 { font-size: 1.625rem; }
 .filters .tick input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--felt); }
 @media (min-width: 800px) {
   .doors { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .doors:has(> :nth-child(4)) { grid-template-columns: 1fr 1fr; }
   .filters { gap: 0.75rem; }
 }
 @media (min-width: 800px) { .hero { grid-template-columns: 1fr 1.15fr; gap: 2.5rem; padding: 2.5rem; } }
@@ -67,6 +68,7 @@ main section > h2 { font-size: 1.625rem; }
   .entrance h1 { font-size: 3.75rem; }
   .entrance .hero .lead { font-size: 1.25rem; }
   .entrance .doors { gap: 1rem; }
+  .entrance .doors:has(> :nth-child(4)) { grid-template-columns: repeat(4, 1fr); }
   #tutorial .cases { gap: 1rem; }
   .two:has(> :nth-child(2)) { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; align-items: start; }
   .two > section, .two > #livre { margin-top: 0; }

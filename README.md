@@ -53,7 +53,7 @@ Em `/praticar`, o terapeuta treina sozinho, sem chamada e sem convite:
 
 Os representantes dizem o que sentem em cada lugar. São vozes simuladas por regras simples (`public/js/pratica.js`), não uma previsão. Os casos estão em `public/js/casos.js`. Depois de a página abrir, tudo corre no navegador; estudos e notas ficam só nele.
 
-A entrada (`public/js/praticar.js`) tem o campo em movimento (`entrada-campo.js`), três caminhos e o que ficou a meio. Os casos têm página própria, `/casos`, com filtros por tema (`theme`) e nível. As miniaturas usam os símbolos do curso (`curso-imagem.js`).
+A entrada (`public/js/praticar.js`) tem o campo em movimento (`entrada-campo.js`), os caminhos (o campo livre primeiro) e o que ficou a meio. Os casos têm página própria, `/casos`, com filtros por tema (`theme`) e nível. As miniaturas usam os símbolos do curso (`curso-imagem.js`).
 
 ## Curso de introdução
 
