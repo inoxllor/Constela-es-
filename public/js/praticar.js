@@ -26,7 +26,10 @@ function studyCard(s) {
   ...(s.note ? [el('details', {}, el('summary', { textContent: 'A sua nota' }), el('p', { textContent: s.note }))] : []), remove);
 }
 
-document.getElementById('free').addEventListener('click', () => { location.href = `${PATHS.session}#pratica.p.e${Date.now().toString(36)}`; });
+const newStudy = () => `${PATHS.session}#pratica.p.e${Date.now().toString(36)}`;
+document.getElementById('free').addEventListener('click', () => { location.href = newStudy(); });
+// O cartão é uma ligação: cada toque leva a um estudo novo, também noutro separador.
+document.getElementById('freeDoor').addEventListener('click', (e) => { e.currentTarget.href = newStudy(); });
 
 document.getElementById('importStudy').addEventListener('click', () => document.getElementById('studyFile').click());
 document.getElementById('studyFile').addEventListener('change', async (e) => {

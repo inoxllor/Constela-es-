@@ -65,7 +65,9 @@ test('praticar no GitHub Pages, no telemóvel', { timeout: 120000 }, async (t) =
   await page.tap('.menu >> text=Início');
   await page.waitForSelector('#start >> text=Próximo caso: A filha que faz de ponte');
 
-  await page.tap('#free');
+  // O campo livre é o primeiro dos caminhos e abre logo um estudo novo
+  assert.equal(await page.locator('.doors strong').first().innerText(), 'Campo livre');
+  await page.tap('.doors >> text=Campo livre');
   await page.waitForSelector('#caseBox >> text=O campo ainda está vazio');
   await page.tap('#add');
   await page.tap('#presets button:text-is("Mãe")');
