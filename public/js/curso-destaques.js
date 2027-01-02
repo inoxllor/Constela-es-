@@ -122,7 +122,7 @@ export default {
     'Um comentário solto pode doer durante semanas.',
     'Antes de dizer que vem do campo, pergunte se é seu.',
     'Encaminhar é parte do trabalho.',
-    'Os estudos são animadores, poucos e de baixa qualidade.',
+    'Os estudos são animadores, mas ainda foram produzidos poucos acerca do assunto e com questões discutíveis no método.',
     'Apresente-se com a formação que tem, e só com essa.',
     'Guarde o mínimo, proteja-o e apague o que já não precisa.',
     'Um curso escrito dá as bases. O resto aprende-se acompanhado.',
